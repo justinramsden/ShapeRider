@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 42</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 43</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -129,6 +129,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
     <label>Rail wobble <output id="o_rail"></output><input id="s_rail" type="range" min="0.3" max="2" step="0.1"></label>
     <div class="row">
       <button id="b_restart" type="button">Restart</button>
+      <button id="b_defaults" type="button">Reset to defaults</button>
       <button id="b_copy" type="button">Copy settings</button>
       <button id="b_bench" type="button">Test add-ons</button>
       <button id="b_place" type="button">Button test</button>
@@ -1579,7 +1580,7 @@ document.getElementById('b_bench').onclick=function(){
     box.textContent='testing '+k+' of '+names.length+'...\n'+out.join('\n');setTimeout(one,10)})()};
 document.getElementById('bench').onclick=function(){this.hidden=true};
 document.getElementById('b_copy').onclick=function(){
-  const d=sim.D,txt='challenge '+P.challenge+', gravity '+P.g+', heavy '+P.heavy+', spring '+P.pop+', hold '+P.hold+', spin '+P.spin+', float '+P.float+', rail '+P.rail+
+  const d=sim.D,ch=settingsChanged(),txt='build '+BUILD+', '+(ch.length?'changed from defaults: '+ch.join(', '):'all settings at defaults')+' | challenge '+P.challenge+', cycle '+P.cycle+', gravity '+P.g+', heavy '+P.heavy+', spring '+P.pop+', hold '+P.hold+', spin '+P.spin+', float '+P.float+', rail '+P.rail+
     ' | belt '+BELTS[beltOf(SAVE.life)][0]+', lifetime points '+Math.round(SAVE.life)+', minutes played '+SAVE.mins.toFixed(1)+', best per minute '+Math.round(SAVE.best)+', sound '+JSON.stringify(MOD)+
     ' | skill '+d.skill.toFixed(2)+', coins '+sim.r.coins+', style '+sim.r.score+', falls '+sim.r.falls+', hits '+sim.r.hits+', ultras '+sim.r.ults+', rushes '+sim.r.rushes+', loot '+sim.r.loots+', yo-yos '+sim.r.yos+' ('+sim.r.yoPts+' points), forks '+sim.r.forks+', boosts '+sim.r.pkGot+'/'+sim.r.pkAll+', grind tricks '+sim.r.grinds+', levels '+sim.r.lv.slice(1).join('/')+', time '+Math.round(sim.r.time)+'s';
   const done=m=>{this.textContent=m;setTimeout(()=>this.textContent='Copy settings',1400)};
@@ -1669,7 +1670,7 @@ const _=null,MUSIC={bpm:150,key:4,scale:[0,3,5,7,10],bars:[
   {root:3, chord:[3,7,10],  lead:[15,_,15,14,15,_,19,_,22,_,19,_,15,_,14,_]},
   {root:10,chord:[10,14,17],lead:[17,_,17,14,17,_,14,_,10,_,14,_,17,_,14,12]},
   {root:7, chord:[7,11,14], lead:[11,_,11,_,14,_,14,_,18,_,18,_,23,_,_,_]}]};
-const MOD={on:true,musicOn:true,music:0.5,sfx:0.7,tempo:1,bright:0.8,soft:0,echo:0.25,lift:0.3};
+const MOD={on:true,musicOn:true,music:0.5,sfx:0.7,tempo:1,bright:0.8,soft:0,echo:0.25,lift:0.3},MOD0=Object.assign({},MOD);
 const AU={ctx:null,out:null,lp:null,dl:null,mg:null,sg:null,nb:null,next:0,step:0,dens:0,made:0};
 function auStart(){
   if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}
@@ -1744,7 +1745,22 @@ const ED={pitch:{get:q=>(q.deg+4)/16,set:(q,v)=>{q.deg=Math.round(v*16-4)}},leng
   bend:{get:q=>(q.slide+24)/48,set:(q,v)=>{q.slide=Math.round(v*48-24)}},attack:{get:q=>Math.log(q.attack/0.002)/Math.log(100),set:(q,v)=>{q.attack=+(0.002*Math.pow(100,v)).toFixed(4)}},
   loud:{get:q=>q.vol,set:(q,v)=>{q.vol=+v.toFixed(2)}},wave:{get:q=>(WAVES.indexOf(q.wave)+0.5)/4,set:(q,v)=>{q.wave=WAVES[Math.min(3,v*4|0)]}}};
 var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.parse(JSON.stringify(SOUNDS));
+// SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
+// sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
+// points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
+const BUILD=43;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
+function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
+function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
+  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');
+  if((document.body.dataset.lay||'A')!=='A')out.push('buttons '+document.body.dataset.lay);const n=soundsEdited();if(n)out.push(n+' sounds edited');return out}
+function resetDefaults(){
+  for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail']){P[k]=DEF[k];document.getElementById('s_'+k).value=DEF[k];document.getElementById('o_'+k).textContent=DEF[k]}
+  Object.assign(MOD,MOD0);for(const k of['music','sfx','tempo','bright','soft','echo']){document.getElementById('s_m_'+k).value=MOD[k];document.getElementById('o_m_'+k).textContent=MOD[k]}
+  for(const k in SOUNDS0)Object.assign(SOUNDS[k],JSON.parse(JSON.stringify(SOUNDS0[k])));try{localStorage.removeItem('shapeRider.sounds')}catch(_){}
+  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true]]){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
+  setLay('A');const b=document.getElementById('b_defaults');b.textContent='Defaults restored';setTimeout(()=>b.textContent='Reset to defaults',1400)}
+document.getElementById('b_defaults').onclick=resetDefaults;
 function panelOpen(kind){if(PT)return;auStart();
   if(noteUp){if(noteUp.kind==='shop'){shopQueued=false;shopT=performance.now()}else if(noteUp.kind==='tip'||noteUp.kind==='open'||noteUp.kind==='story')notes.unshift(noteUp)}
   noteUp={kind,btn:null};noteHold=true;sim.hold(true);tipEl.hidden=false;tipEl.style.bottom='12px';if(kind==='sound'){edSound=SOUNDS[lastSound]?lastSound:'coin';edDraw()}else menuDraw()}
