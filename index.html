@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 41</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 42</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -1335,7 +1335,7 @@ function createSim(seed,P,packs){
 }
 //SIM-END
 
-const C={snow:'#e7edf1',ink:'#12222e',mute:'#6f818d',hot:'#d7263d',dot:'#c9d4db',paper:'#f6f9fb',back:'#b9dbe4',heavy:'#3b3f9e',air:'#1b8a9e',rail:'#b7791f',coin:'#f2c230'};
+const C={snow:'#e7edf1',ink:'#12222e',mute:'#6f818d',hot:'#d7263d',dot:'#c9d4db',paper:'#f6f9fb',back:'#b9dbe4',heavy:'#3b3f9e',air:'#1b8a9e',rail:'#b7791f',coin:'#f2c230',boost:'#c58f00',wall:'#f6cfd4'};      // red (hot) is kept for enemies and hazards
 const FONT='ui-monospace,Menlo,Consolas,monospace',TAU=Math.PI*2;
 const DEF={g:1400,heavy:1.9,float:0.45,pop:620,hold:1,spin:7,rail:1,challenge:1,cycle:1,vmin:180,look:1700};
 const P=Object.assign({},DEF);
@@ -1413,7 +1413,8 @@ function drawNPC(g,who,x,y,k,ph){
   const ink='#12202c',snow='#f6f7f9',gold='#f2c230',red='#d7263d',ci=(cx,cy,rr,f)=>{g.beginPath();g.arc(x+cx*k,y+cy*k,rr*k,0,7);if(f){g.fillStyle=f;g.fill()}g.stroke()},li=(a,b,c,d)=>{g.beginPath();g.moveTo(x+a*k,y+b*k);g.lineTo(x+c*k,y+d*k);g.stroke()};
   g.strokeStyle=ink;g.lineWidth=2*k;g.lineCap='round';
   ci(0,-7,7,snow);li(-7*Math.cos(ph),-7-7*Math.sin(ph),7*Math.cos(ph),-7+7*Math.sin(ph));        // the wheel
-  ci(0,-25,11,who==='herald'?red:snow);ci(2,-42,7,snow);                                       // body and head
+  ci(0,-25,11,who==='herald'?'#2f6db5':snow);                                  // red is for enemies: the herald wears blue
+  ci(2,-42,7,snow);                                       // body and head
   if(who==='granny'){ci(-5,-48,3.2,snow);g.lineWidth=1.4*k;ci(0,-42,2.2);ci(5.5,-42,2.2);li(-9,-30,9,-22);g.lineWidth=2*k;        // a bun, spectacles, a shawl
     li(8,-30,26,-54);for(const[t,d]of[[0.45,9],[0.72,12],[1,8]]){const px=8+18*t,py=-30-24*t;g.lineWidth=1.2*k;li(px,py,px,py+d);ci(px,py+d+3,3,gold);g.lineWidth=2*k}}   // her pole of wares
   else if(who==='herald'){li(9,-42,22,-48);ci(24,-49,3.5,gold);li(-4,-50,8,-50)}                // a horn and a flat cap
@@ -1774,10 +1775,10 @@ addEventListener('load',()=>{const mb=document.getElementById('b_menu');mb.addEv
 function drawWall(o,y){const r=sim.r,top=y-o.h,ink=C.ink;ctx.lineCap='round';ctx.strokeStyle=ink;
   const k=o.cut?Math.min(1,(r.time-o.cut)/0.7):0,fade=o.cut?1-k:1;
   if(o.kind==='paper'){ctx.lineWidth=2;
-    if(o.cut||o.torn){ctx.globalAlpha=o.cut?fade:0.5;for(const s of[-1,1]){ctx.save();ctx.translate(o.x+s*(4+30*k),y+60*k*k);ctx.rotate(s*(0.35+1.2*k));ctx.fillStyle='#f3eedf';ctx.beginPath();ctx.rect(s<0?-12:0,-o.h,12,o.h);ctx.fill();ctx.stroke();ctx.restore()}ctx.globalAlpha=1;return}
-    ctx.fillStyle='#f3eedf';ctx.beginPath();ctx.rect(o.x-12,top,24,o.h);ctx.fill();ctx.stroke();ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(o.x-3,top+4);ctx.lineTo(o.x+2,y-4);ctx.stroke();return}
-  ctx.lineWidth=3;ctx.globalAlpha=fade;for(const s of[-14,14]){ctx.beginPath();ctx.moveTo(o.x+s,y);ctx.lineTo(o.x+s,top);ctx.stroke();ctx.fillStyle=C.coin;ctx.beginPath();ctx.arc(o.x+s,top,4,0,7);ctx.fill();ctx.stroke()}
-  ctx.lineWidth=1.5;for(let i=0;i<4;i++){const yy=top+10+i*(o.h-18)/3;ctx.beginPath();ctx.moveTo(o.x-14,yy);if(o.cut||o.torn)ctx.quadraticCurveTo(o.x-8,yy+22+40*k,o.x-2,yy+30+50*k);else ctx.lineTo(o.x+14,yy);ctx.stroke();
+    if(o.cut||o.torn){ctx.globalAlpha=o.cut?fade:0.5;for(const s of[-1,1]){ctx.save();ctx.translate(o.x+s*(4+30*k),y+60*k*k);ctx.rotate(s*(0.35+1.2*k));ctx.fillStyle=C.wall;ctx.beginPath();ctx.rect(s<0?-12:0,-o.h,12,o.h);ctx.fill();ctx.stroke();ctx.restore()}ctx.globalAlpha=1;return}
+    ctx.fillStyle=C.wall;ctx.beginPath();ctx.rect(o.x-12,top,24,o.h);ctx.fill();ctx.stroke();ctx.strokeStyle=C.hot;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(o.x-3,top+4);ctx.lineTo(o.x+2,y-4);ctx.stroke();return}
+  ctx.lineWidth=3;ctx.globalAlpha=fade;for(const s of[-14,14]){ctx.beginPath();ctx.moveTo(o.x+s,y);ctx.lineTo(o.x+s,top);ctx.stroke();ctx.fillStyle=C.hot;ctx.beginPath();ctx.arc(o.x+s,top,4,0,7);ctx.fill();ctx.stroke()}
+  ctx.strokeStyle=C.hot;ctx.lineWidth=2;for(let i=0;i<4;i++){const yy=top+10+i*(o.h-18)/3;ctx.beginPath();ctx.moveTo(o.x-14,yy);if(o.cut||o.torn)ctx.quadraticCurveTo(o.x-8,yy+22+40*k,o.x-2,yy+30+50*k);else ctx.lineTo(o.x+14,yy);ctx.stroke();
     if(o.cut||o.torn){ctx.beginPath();ctx.moveTo(o.x+14,yy);ctx.quadraticCurveTo(o.x+8,yy+22+40*k,o.x+2,yy+30+50*k);ctx.stroke()}}ctx.globalAlpha=1}
 let npcW=null;const flyers=[],rings=[];
 // the sky takes the colour of the region under the rider, slowly, so a new region is felt before it is noticed
@@ -1875,11 +1876,11 @@ function draw(dt){
     if(p.curve){const c=p.curve;ctx.strokeStyle=LL.line;ctx.lineWidth=LL.w;ctx.beginPath();for(let j=0;j<=c.n;j++)ctx.lineTo(c.X[j],c.Y[j]);ctx.stroke();
       ctx.strokeStyle=C.rail;ctx.lineWidth=3;ctx.beginPath();for(let j=0;j<=c.n;j+=3){const nx=Math.sin(c.TH[j])*9,ny=-Math.cos(c.TH[j])*9;ctx.moveTo(c.X[j]-nx,c.Y[j]-ny);ctx.lineTo(c.X[j]+nx,c.Y[j]+ny)}ctx.stroke();
       if(p.picks)for(const k of p.picks){                                                   // boosts: a pulsing ring and a double arrow, on one face of the line
-        if(k.got){const a=(r.time-k.t)/0.3;if(a<1){ctx.strokeStyle=C.hot;ctx.globalAlpha=1-a;ctx.lineWidth=6;ctx.beginPath();ctx.arc(k.x,k.y,40+a*80,0,7);ctx.stroke();ctx.globalAlpha=1}continue}
+        if(k.got){const a=(r.time-k.t)/0.3;if(a<1){ctx.strokeStyle=C.boost;ctx.globalAlpha=1-a;ctx.lineWidth=6;ctx.beginPath();ctx.arc(k.x,k.y,40+a*80,0,7);ctx.stroke();ctx.globalAlpha=1}continue}
         const pu=0.5+0.5*Math.sin(r.time*9+k.s),al=k.miss?0.25:1;
-        ctx.globalAlpha=al*0.3;ctx.strokeStyle=C.hot;ctx.lineWidth=16;ctx.beginPath();for(let j=Math.max(0,k.i-30);j<=k.i;j+=2)ctx.lineTo(c.X[j]+Math.sin(c.TH[j])*18*k.side,c.Y[j]-Math.cos(c.TH[j])*18*k.side);ctx.stroke();   // a stripe down the face it sits on
+        ctx.globalAlpha=al*0.3;ctx.strokeStyle=C.boost;ctx.lineWidth=16;ctx.beginPath();for(let j=Math.max(0,k.i-30);j<=k.i;j+=2)ctx.lineTo(c.X[j]+Math.sin(c.TH[j])*18*k.side,c.Y[j]-Math.cos(c.TH[j])*18*k.side);ctx.stroke();   // a stripe down the face it sits on
         ctx.globalAlpha=al*(0.75-0.4*pu);ctx.lineWidth=7;ctx.beginPath();ctx.arc(k.x,k.y,52+16*pu,0,7);ctx.stroke();
-        ctx.globalAlpha=al;ctx.fillStyle=C.hot;ctx.beginPath();ctx.arc(k.x,k.y,34,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.lineJoin='miter';
+        ctx.globalAlpha=al;ctx.fillStyle=C.boost;ctx.beginPath();ctx.arc(k.x,k.y,34,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.lineJoin='miter';
         for(const o of[-10,10]){const cx=k.x+Math.cos(k.th)*o,cy=k.y+Math.sin(k.th)*o;ctx.beginPath();ctx.moveTo(cx+Math.cos(k.th+2.3)*16,cy+Math.sin(k.th+2.3)*16);ctx.lineTo(cx,cy);ctx.lineTo(cx+Math.cos(k.th-2.3)*16,cy+Math.sin(k.th-2.3)*16);ctx.stroke()}
         ctx.lineJoin='round';ctx.globalAlpha=1}
       ctx.fillStyle=C.mute;for(let j=14;j<c.n;j+=26){const a=c.TH[j],x=c.X[j],y=c.Y[j];ctx.beginPath();ctx.moveTo(x+Math.cos(a)*11,y+Math.sin(a)*11);ctx.lineTo(x+Math.cos(a+2.5)*10,y+Math.sin(a+2.5)*10);ctx.lineTo(x+Math.cos(a-2.5)*10,y+Math.sin(a-2.5)*10);ctx.fill()}}
@@ -1926,7 +1927,7 @@ function draw(dt){
   trace(rp.pts);ctx.fillStyle=r.state===3||flash?col:rp.back?C.back:C.paper;ctx.fill();
   ctx.strokeStyle=col;ctx.lineWidth=r.boostT>0||r.ult||r.rush>0?7:4;ctx.stroke();
   {const n2=rp.pts.length/2,i1=(n2/4|0)*2,i2=(3*n2/4|0)*2;ctx.lineWidth=2.5;ctx.globalAlpha*=0.55;ctx.beginPath();ctx.moveTo(rp.pts[i1],rp.pts[i1+1]);ctx.lineTo(rp.pts[i2],rp.pts[i2+1]);ctx.stroke();ctx.globalAlpha/=0.55}      // a belt across the body: spin and flips can be read at a glance
-  ctx.fillStyle=r.state===3&&!flash?C.paper:C.hot;ctx.beginPath();ctx.arc(r.bx+rp.A*0.55*rp.ca,r.by+rp.A*0.55*rp.sa,3.2,0,7);ctx.fill();
+  ctx.fillStyle=r.state===3&&!flash?C.paper:C.ink;ctx.beginPath();ctx.arc(r.bx+rp.A*0.55*rp.ca,r.by+rp.A*0.55*rp.sa,3.2,0,7);ctx.fill();
   // what is being carried rides on the body, so it turns with every spin, flip and roll: shield plates on the back, the sword held out front
   {const B=r.b*(1-r.sq)*r.scale,A=rp.A,k=r.scale;let cr=Math.cos(r.rollA);if(Math.abs(cr)<0.09)cr=cr<0?-0.09:0.09;
     const P=(lx,ly)=>[r.bx+lx*rp.ca-ly*cr*rp.sa,r.by+lx*rp.sa+ly*cr*rp.ca];
