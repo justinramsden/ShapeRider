@@ -105,13 +105,14 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 59</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 60</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
     <label class="chk"><input id="c_tut" type="checkbox" checked> Story text</label>
     <label class="chk"><input id="c_snd" type="checkbox" checked> Sound</label>
     <label class="chk"><input id="c_mus" type="checkbox" checked> Music</label>
+    <label class="chk"><input id="c_scene" type="checkbox" checked> Scenery</label>
     <label>Challenge <output id="o_challenge"></output><input id="s_challenge" type="range" min="0.4" max="1.6" step="0.05"></label>
     <label>Music volume <output id="o_m_music"></output><input id="s_m_music" type="range" min="0" max="1" step="0.05"></label>
     <label>Effects volume <output id="o_m_sfx"></output><input id="s_m_sfx" type="range" min="0" max="1" step="0.05"></label>
@@ -1426,7 +1427,7 @@ function pin(){if(window.scrollY||window.scrollX||document.documentElement.scrol
 addEventListener('scroll',pin,{passive:true});addEventListener('orientationchange',()=>{setTimeout(pin,60);setTimeout(()=>{pin();resize()},400)});
 if(window.visualViewport){visualViewport.addEventListener('resize',()=>{pin();resize()});visualViewport.addEventListener('scroll',pin)}
 function viewInfo(){const v=window.visualViewport;return'view '+innerWidth+'x'+innerHeight+(v?', visible '+Math.round(v.width)+'x'+Math.round(v.height)+' at '+Math.round(v.offsetLeft)+','+Math.round(v.offsetTop)+' scale '+(+v.scale.toFixed(2)):'')+', scrolled '+Math.round(window.scrollX)+','+Math.round(window.scrollY)+(navigator.standalone?', home screen app':'')}
-function reset(){seed=(seed*31+11)%100000;sim=createSim(seed,P,SHAPE_PACKS);startIdx=0;camYo=sim.r.y-300;camW=0;pox=300;poy=0;echo.length=0;airChain='';fx.length=0;wfx.length=0;glyphs.length=0;seenPop=0;seenCombo=0;upsWas=0;if(noteUp||noteHold){noteHold=true;sim.hold(true)}}
+function reset(){seed=(seed*31+11)%100000;sim=createSim(seed,P,SHAPE_PACKS);startIdx=0;camYo=sim.r.y-300;camW=0;pox=300;poy=0;echo.length=0;airChain='';fx.length=0;wfx.length=0;glyphs.length=0;scene=null;seenPop=0;seenCombo=0;upsWas=0;if(noteUp||noteHold){noteHold=true;sim.hold(true)}}
 
 // ---- input: every touch is either a hold or a stroke, read from the direction of motion ----
 const LEASH=28,FOLLOW=16,ARROW=['→','↓','←','↑'],LET='RDLU';
@@ -1636,6 +1637,7 @@ for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail
 }
 document.getElementById('c_card').addEventListener('change',e=>showCard=e.target.checked);
 document.getElementById('c_dir').addEventListener('change',e=>showDir=e.target.checked);
+document.getElementById('c_scene').addEventListener('change',e=>{showScene=e.target.checked;scene=null});
 addEventListener('load',()=>{document.getElementById('c_snd').addEventListener('change',e=>{MOD.on=e.target.checked});document.getElementById('c_mus').addEventListener('change',e=>{MOD.musicOn=e.target.checked});
   for(const k of['music','sfx','tempo','bright','soft','echo']){const sl=document.getElementById('s_m_'+k),o=document.getElementById('o_m_'+k);sl.value=MOD[k];o.textContent=MOD[k];sl.addEventListener('input',()=>{MOD[k]=+sl.value;o.textContent=sl.value})}});
 document.getElementById('b_restart').onclick=reset;
@@ -1829,17 +1831,17 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=59;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=60;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
-  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');
+  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');
   if((document.body.dataset.lay||'A')!=='A')out.push('buttons '+document.body.dataset.lay);const n=soundsEdited();if(n)out.push(n+' sounds edited');return out}
 function resetDefaults(){
   for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail']){P[k]=DEF[k];document.getElementById('s_'+k).value=DEF[k];document.getElementById('o_'+k).textContent=DEF[k]}
   Object.assign(MOD,MOD0);for(const k of['music','sfx','tempo','bright','soft','echo']){document.getElementById('s_m_'+k).value=MOD[k];document.getElementById('o_m_'+k).textContent=MOD[k]}
   for(const k in SOUNDS0)Object.assign(SOUNDS[k],JSON.parse(JSON.stringify(SOUNDS0[k])));try{localStorage.removeItem('shapeRider.sounds')}catch(_){}
-  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true]]){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
+  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true]]){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
   setLay('A');const b=document.getElementById('b_defaults');b.textContent='Defaults restored';setTimeout(()=>b.textContent='Reset to defaults',1400)}
 document.getElementById('b_defaults').onclick=resetDefaults;
 function panelOpen(kind){if(PT)return;auStart();
@@ -1881,6 +1883,52 @@ let npcW=null;const flyers=[],rings=[];
 // the sky takes the colour of the region under the rider, slowly, so a new region is felt before it is noticed
 let bgRGB=null;function bgNow(dt){const p=sim.pieces[sim.r.pi],L=(p&&sim.locales[p.loc])||sim.locales.meadow,h=L.bg,tg=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
   if(!bgRGB)bgRGB=tg.slice();const k=1-Math.exp(-(dt||0.016)*0.7);for(let i=0;i<3;i++)bgRGB[i]+=(tg[i]-bgRGB[i])*k;return'rgb('+bgRGB.map(Math.round).join(',')+')'}let coinStreak=0,coinLast=-9,coinBump=0;
+// SCENERY (build 60). Two far layers behind the line, drawn only: the simulation never sees them. Each moves at a fraction of the
+// camera (parallax) and is made in chunks as it comes into view at the right edge, in the style of the region and the land being ridden
+// at that moment, so nothing already on screen changes. Heights are fractions of the screen height (up is positive); a phase that runs
+// on at a rate set by the land keeps every join smooth, and a change of region blends over the first part of a chunk. Colours sit a
+// shade off the background, toward the region's line colour: never red, never a crisp ink line, so nothing back there reads as track.
+//   meadow: soft hills, round trees on the near layer.   dunes: long dunes with a steep lee side, and a pale sun.
+//   peaks: a jagged range with snow on the tops.          terraces: stepped mesas.          hollows: a low cave floor and teeth hanging from above.
+// The land (build 57) shows here too: a long descent makes the skyline fall away to the right, a plateau lifts it and lays it flat,
+// rolling hills swell it, broken ground makes it short and quick. Tune > Scenery turns it all off.
+let scene=null,showScene=true;
+const SCN=[{f:0.12,base:0.42,amp:0.2,ink:0.08},{f:0.3,base:0.58,amp:0.15,ink:0.14}];  // far, near: parallax, baseline (down from the top), height, shade toward the line colour. Each fades into the background toward the bottom, like haze
+const SREG={meadow:{W:520,A:1},dunes:{W:760,A:0.9},peaks:{W:330,A:1.25},terraces:{W:560,A:1.5},hollows:{W:320,A:0.45}};
+const SLAND={plain:{a:1,w:1,d:0.015},descent:{a:0.9,w:1.2,d:-0.045},plateau:{a:0.35,w:1.6,d:0.03,top:0.05},rollers:{a:1.45,w:1.6,d:0.015},broken:{a:0.8,w:0.5,d:0.015}};
+function sHash(i,k){let t=(i*374761393+k*668265263)>>>0;t=Math.imul(t^t>>>13,1274126177);return((t^t>>>16)>>>0)/4294967296}
+function sNoise(x,k){const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return sHash(i,k)*(1-u)+sHash(i+1,k)*u}
+function sShape(reg,ph,k){
+  if(reg==='dunes'){const i=Math.floor(ph),f=ph-i,a=0.55+0.45*sHash(i,k+7),c=0.72,y=f<c?f/c:(1-f)/(1-c);return a*y*y*(3-2*y)}
+  if(reg==='peaks'){const q=ph*1.4,i=Math.floor(q),f=q-i,a=0.45+0.55*sHash(i,k+3);return a*(1-Math.abs(2*f-1))+0.08*(1-Math.abs(2*((q*3.1)%1)-1))}
+  if(reg==='terraces'){const v=sNoise(ph,k)*3.5,lo=Math.floor(v),f=v-lo;return(lo+(f>0.88?(f-0.88)/0.12:0))/3.5}
+  if(reg==='hollows')return 0.6*sNoise(ph*2,k)+0.4*sNoise(ph*5,k+1);
+  return 0.65*sNoise(ph,k)+0.35*sNoise(ph*2.3+50,k+1)}
+function sceneChunk(L,li){const lay=SCN[li],CW=640,STEP=10,n=CW/STEP,p=sim.pieces[sim.r.pi]||{},reg=SREG[p.loc]?p.loc:'meadow',ld=SLAND[sim.D.rest?'plain':p.land]||SLAND.plain;
+  const R0=SREG[reg],W=R0.W*ld.w,A=R0.A*ld.a*lay.amp,lv0=L.level,lv1=Math.max(-0.2,Math.min(0.06,ld.top!=null?lv0+(ld.top-lv0)*0.5:lv0+(ld.d<0?ld.d:lv0<0?Math.min(ld.d,-lv0):Math.max(-ld.d,-lv0))));
+  const h=new Float32Array(n+1),k=li*17+1,blend=L.reg&&L.reg!==reg,items=[],ceil=reg==='hollows'?new Float32Array(n+1):null;
+  for(let j=0;j<=n;j++){const t=j/n,w=L.W+(W-L.W)*Math.min(1,t/0.4),a=L.A+(A-L.A)*Math.min(1,t/0.4);if(j>0)L.ph+=STEP/w;
+    let y=a*sShape(reg,L.ph,k);if(blend&&t<0.4){const b=t/0.4,s2=b*b*(3-2*b);y=L.A*sShape(L.reg,L.ph,k)*(1-s2)+y*s2}
+    h[j]=lv0+(lv1-lv0)*t+y;if(ceil){const q=L.ph*3.2,i=Math.floor(q),f=q-i;ceil[j]=(0.05+0.16*sHash(i,k+9))*(1-Math.abs(2*f-1))*Math.min(1,t/0.25+(L.reg==='hollows'?1:0))}}
+  if(reg==='meadow'&&li===1)for(let j=8;j<n-8;j+=12+((sHash(L.i,j)*20)|0))if(sHash(L.i,j+500)<0.6)items.push({j,r:0.02+0.016*sHash(L.i,j+900)});
+  L.W=W;L.A=A;L.level=lv1;L.reg=reg;L.i++;return{u0:L.uEnd,step:STEP,n,h,reg,items,ceil,u1:(L.uEnd+=CW)}}
+function drawScene(dt,sc,cw,ch){
+  if(!scene)scene={ys:camY,layers:SCN.map(()=>null),sun:0};
+  scene.ys+=(camY-scene.ys)*(1-Math.exp(-dt*0.6));const cur=(sim.pieces[sim.r.pi]||{}).loc;
+  scene.sun+=((cur==='dunes'?1:0)-scene.sun)*(1-Math.exp(-dt*0.8));
+  const mix=(hex,t)=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));return'rgb('+bgRGB.map((b,i)=>Math.round(b+(c[i]-b)*t)).join(',')+')'};
+  if(scene.sun>0.02){ctx.globalAlpha=scene.sun*0.5;ctx.fillStyle=mix('#ffffff',0.55);ctx.beginPath();ctx.arc(cw*0.78,ch*0.2,ch*0.11,0,7);ctx.fill();ctx.globalAlpha=1}
+  for(let li=0;li<SCN.length;li++){const lay=SCN[li],u0=camX*lay.f,uR=u0+viewW;
+    let L=scene.layers[li];if(!L||L.uEnd<u0-2000||L.chunks[0]&&L.chunks[0].u0>u0)L=scene.layers[li]={uEnd:Math.floor(u0/640)*640-640,ph:0,W:520,A:lay.amp,level:0,reg:'',i:0,chunks:[]};
+    while(L.uEnd<uR+100)L.chunks.push(sceneChunk(L,li));while(L.chunks.length&&L.chunks[0].u1<u0-50)L.chunks.shift();
+    const oy=Math.max(-0.06*ch,Math.min(0.06*ch,-(camY-scene.ys)*sc*lay.f));
+    for(const c of L.chunks){const line=(sim.locales[c.reg]||sim.locales.meadow).line,X=j=>(c.u0+j*c.step-u0)*sc,Y=j=>ch*(lay.base-c.h[j])+oy;
+      const gr=ctx.createLinearGradient(0,ch*(lay.base-lay.amp*1.3)+oy,0,ch);gr.addColorStop(0,mix(line,lay.ink));gr.addColorStop(0.55,mix(line,lay.ink*0.55));gr.addColorStop(1,mix(line,0));
+      ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(X(0)-1,ch);for(let j=0;j<=c.n;j++)ctx.lineTo(X(j),Y(j));ctx.lineTo(X(c.n)+1,ch);ctx.closePath();ctx.fill();
+      if(c.reg==='peaks'){const thr=0.5*SREG.peaks.A*lay.amp;ctx.fillStyle=mix('#ffffff',0.5);ctx.beginPath();let open=false;
+        for(let j=0;j<=c.n;j++){const top=c.h[j]-(c.h[0]+(c.h[c.n]-c.h[0])*j/c.n);if(top>thr){if(!open){ctx.moveTo(X(j),Y(j));open=true}else ctx.lineTo(X(j),Y(j))}else if(open){ctx.closePath();ctx.fill();ctx.beginPath();open=false}}if(open){ctx.closePath();ctx.fill()}}
+      if(c.ceil){ctx.fillStyle=mix(line,lay.ink);ctx.beginPath();ctx.moveTo(X(0)-1,0);for(let j=0;j<=c.n;j++)ctx.lineTo(X(j),ch*c.ceil[j]*(li?1.25:1)+oy*0.5);ctx.lineTo(X(c.n)+1,0);ctx.closePath();ctx.fill()}
+      if(c.items.length){ctx.fillStyle=mix(line,lay.ink+0.05);for(const it of c.items){const x=X(it.j),y=Y(it.j)+2,rr2=it.r*ch;ctx.fillRect(x-1.5,y-rr2*1.6,3,rr2*1.6);ctx.beginPath();ctx.arc(x,y-rr2*1.9,rr2,0,7);ctx.fill()}}}}}
 function coinGot(p,c,sx,sy){
   const r=sim.r;if(r.time-c.t>0.5)return;coinStreak=r.time-coinLast<1.2?coinStreak+1:0;coinLast=r.time;sfx('coin',{n:coinStreak});
   flyers.push({x:sx,y:sy,t:0,k:Math.min(1,coinStreak/10)});
@@ -1958,7 +2006,7 @@ function draw(dt){
   let ty=r.y*0.65+sim.lookY(r.x+viewWo*0.3)*0.35-vhO*0.36;if(lootY!==null)ty=Math.min(ty,lootY-vhO*0.36);if(skyY!==null)ty=Math.min(ty,skyY-vhO*0.22);camYo+=(ty-camYo)*0.08;
   if(r.y-camYo<vhO*0.2)camYo=r.y-vhO*0.2;else if(r.y-camYo>vhO*0.8)camYo=r.y-vhO*0.8;
   const ocx=r.x+viewWo*0.24,ocy=camYo+vhO/2;camX=ocx+(r.x+pox-ocx)*camW-viewW/2;camY=ocy+(r.y+poy-ocy)*camW-vh/2;
-  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=bgNow(dt);ctx.fillRect(0,0,cw,ch);
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=bgNow(dt);ctx.fillRect(0,0,cw,ch);if(showScene)drawScene(dt,sc,cw,ch);
   ctx.setTransform(sc,0,0,sc,-camX*sc,-camY*sc);
   for(const z of sim.zones){if(z.x1<camX||z.x0>camX+viewW)continue;const zx=Math.max(z.x0,camX-10),zw=Math.min(z.x1,camX+viewW+10)-zx;       // a zone: a tinted stretch with its name at the door
     ctx.fillStyle=z.tint||C.air;ctx.globalAlpha=0.09;ctx.fillRect(zx,camY-10,zw,vh+20);ctx.globalAlpha=0.5;ctx.fillRect(z.x0-4,camY-10,8,vh+20);ctx.fillRect(z.x1-4,camY-10,8,vh+20);
