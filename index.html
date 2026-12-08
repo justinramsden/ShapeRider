@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 53</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 54</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -1112,7 +1112,8 @@ function createSim(seed,P,packs){
     r.state=heavy?3:0;
     const f1=tS(t,r.x),q=Math.sqrt(1+f1*f1),cos=1/q,sin=f1/q,k=tC(t,r.x)/(q*q*q),geff=gAt(r.x)*(heavy?P.heavy:1);
     charge(heavy,dt);
-    let acc=ease(r.v,geff*sin-drag(r.v));if(D.textHold&&p.ph==='pause'&&r.v>420)acc-=0.9*(r.v-420);       // a rest stop: the ground grows soft and the rider eases downif(r.rush>0&&r.v<820*r.pace)acc+=420;
+    let acc=ease(r.v,geff*sin-drag(r.v));const resting=D.textHold&&p.ph==='pause';if(resting&&r.v>420)acc-=0.9*(r.v-420);       // a rest stop: the ground grows soft and the rider eases down
+    if(r.rush>0&&!resting&&r.v<820*r.pace)acc+=420;                                   // build 54: RUSH pushes for as long as it lasts. This line had been swallowed by the comment above since at least build 38
     r.v=Math.max(40,r.v+acc*dt);r.x+=r.v*cos*dt;r.speed=r.v;
     r.ang+=lev(Math.atan(f1)-r.ang)*Math.min(1,dt*18);
     for(const o of t.obs)if(!D.away&&!o.hit&&!o.off&&Math.abs(o.x-r.x)<14&&(r.sideS>0?1:-1)===o.side){
@@ -1773,7 +1774,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=53;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=54;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
