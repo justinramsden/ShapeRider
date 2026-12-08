@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 45</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 46</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -388,7 +388,7 @@ function createSim(seed,P,packs){
         for(let i=e.beams.length-1;i>=0;i--){const b=e.beams[i];b.t+=dt;if(b.t>b.warn+b.live){e.beams.splice(i,1);continue}
           if(b.t>=b.warn&&!b.hit&&r.x>=b.x0-12&&r.x<=b.x1+12&&r.side>0&&r.safeT<=0&&gy(r.x)-r.y<40){b.hit=true;
             if(r.own.shield>0){r.own.shield--;r.shT=r.time;r.safeT=1;say('SHIELD')}
-            else{r.hits++;r.hitT=0.45;r.safeT=1.2;r.v=Math.min(r.v,P.vmin*1.2);r.vx=Math.min(r.vx,P.vmin*1.2);r.pace=1+(r.pace-1)*0.5;r.paceT=-9;r.sqv+=8;say('BLASTED');e.gap=Math.max(e.gap,700)}}}
+            else{r.hits++;r.hitT=0.45;r.safeT=1.2;r.v=Math.min(r.v,P.vmin*1.2);r.vx=Math.min(r.vx,P.vmin*1.2);lose('hit');r.sqv+=8;say('BLASTED');e.gap=Math.max(e.gap,700)}}}
         if(e.t>90&&!e.dead){e.dead=1;e.deadT=r.time;e.beams.length=0;say('THE ARK SAILS AWAY');note('boss',0,'escaped')}},
       draw(g,e,time){const ink='#12202c',gold='#f2c230',red='#d7263d',dark='#b3122b',dt=time-e.deadT,X=e.x,Y=e.y;g.lineCap='round';g.lineJoin='round';
         // beams first: the warning is a dashed outline over the ground with a dotted line up to the port; then the beam itself
@@ -687,7 +687,7 @@ function createSim(seed,P,packs){
       if(r.on||alt<32){if(r.sword>0){e.dead=3;e.deadT=r.time;r.kills++;r.score+=150;r.tp+=60;r.sqv+=5;say('CUT');return}      // a sword kills anyone without a shield
         if(r.rush>0){e.dead=1;e.deadT=r.time;r.score+=150;r.tp+=60;say('SMASH');return}
         if(r.safeT>0)return;
-        e.hitDone=true;r.v=Math.min(r.v,P.vmin*1.1);r.vx=Math.min(r.vx,P.vmin*1.1);r.bumps++;r.sqv+=5;say('BUMPED');outcome(false,0.3)}},
+        e.hitDone=true;r.v=Math.min(r.v,P.vmin*1.1);r.vx=Math.min(r.vx,P.vmin*1.1);r.bumps++;r.sqv+=5;lose('bump');say('BUMPED');outcome(false,0.3)}},
     draw(g,e,time){const ink='#12202c',hot='#d7263d',X=e.x,Y=e.y;g.lineCap='round';
       if(e.dead===3){splat(g,X,Y-8,time-e.deadT,26);return}
       if(e.dead){const k=(time-e.deadT)/0.9;g.globalAlpha=1-k;g.strokeStyle=ink;g.lineWidth=2;
@@ -716,7 +716,7 @@ function createSim(seed,P,packs){
       e.met=true;
       const bump=()=>{r.v=Math.min(r.v,P.vmin*1.1);r.vx=Math.min(r.vx,P.vmin*1.1);r.sqv+=5;r.bumps++};
       if(r.sword>0&&!e.shield){e.dead=2;e.deadT=r.time;r.kills++;r.fear=1;r.sqv+=7;say('CUT DOWN');note('cleared',0.3,'guard');return}
-      if(r.sword>0||!e.armed){bump();say(r.sword>0?'BLOCKED':'BUMPED');outcome(false,0.2);return}
+      if(r.sword>0||!e.armed){bump();lose('bump');say(r.sword>0?'BLOCKED':'BUMPED');outcome(false,0.2);return}
       if(r.safeT>0){bump();return}
       if(r.own.shield>0){r.own.shield--;r.shT=r.time;r.safeT=1;bump();say('SHIELD');note('used',0,'SHIELD');return}
       bump();r.hits++;fail('hit',0.3)},
@@ -887,7 +887,7 @@ function createSim(seed,P,packs){
 
   // ---------- the rider ----------
   const INERTIA=[1,1,2.4,1],SHAPE=[[20,17],[20,17],[35,7],[19,13]];
-  const r={pace:1,paceT:-9,x:40,y:0,bx:40,by:0,vx:0,vy:0,v:260,on:true,pi:0,ti:0,side:1,sideS:1,ang:0,L:0,rot:0,air:0,cool:0,comp:0,state:0,
+  const r={pace:1,paceT:-9,lossT:-9,lossAmt:0,x:40,y:0,bx:40,by:0,vx:0,vy:0,v:260,on:true,pi:0,ti:0,side:1,sideS:1,ang:0,L:0,rot:0,air:0,cool:0,comp:0,state:0,
     a:20,b:17,av:0,bv:0,sq:0,sqv:0,hitT:0,safeT:0,msg:'',msgT:0,score:0,tp:0,coins:0,speed:260,hits:0,falls:0,forks:0,yoJ:0,yoT:0,yj:null,yos:0,yoPts:0,airs:0,arcs:[],time:0,
     tick:0,actT:-9,spun:false,chains:{},jbuf:0,rolls:0,roll:null,rollA:0,lobe:0,lobeP:0,scale:1,ult:null,ultLock:0,ultBad:0,ultCd:0,ultCdMax:1,ults:0,assist:false,tw:null,hang:false,recent:[],hole:null,wasHeavy:false,
     onRail:false,railIn:-1,balNext:0,rush:0,rushes:0,combo:null,comboN:0,loot:null,loots:0,cs:0,lv:[0,1,1,1],own:{},sword:0,shT:-9,bossWins:0,kills:0,bumps:0,fear:0,used:[0,0,0,0],ups:0,rushT:4,rushCd:0,rushCdMax:1,carry:1,bal:0,balT:0,balPh:0,railPts:0,railCool:0,railSlip:false,boostT:0,jmp:false,cutP:0,lch:{},lsh:{},holdT:0,form:0,fv:0,pop:null,popN:0,jn:0,shOf:{},charge:0,pkGot:0,pkAll:0,gr:null,gRoll:null,grinds:0,lastUlt:null};
@@ -906,7 +906,11 @@ function createSim(seed,P,packs){
   F.flow();F.flow();for(const q of pieces){q.ph='pause';q.pk='';q.int=0}r.y=r.by=tY(pieces[0].tracks[0],r.x);ensure(r.x+P.look);
 
   function say(m){r.msg=m;r.msgT=1.9}
-  function fail(m,d,w){r.hitT=0.45;r.safeT=1.6;say(m);outcome(false,d||0.3,w);r.paceWas=r.pace;r.pace=m==='fell'?1:1+(r.pace-1)*(m==='crash'?0.7:0.5);r.paceT=-9}
+  // WHAT A MISTAKE COSTS (build 46). Every mistake spends momentum, on one ladder: a rough landing 15% of what has been built above 1,
+  // a bump 25%, a crash landing 40%, a hit 50%, a fall all of it. The loss is remembered for a moment so the screen can show it.
+  const COST={rough:0.15,bump:0.25,crash:0.4,hit:0.5,fell:1};
+  function lose(kind){const f=COST[kind]==null?0.5:COST[kind],was=r.pace;r.pace=1+(r.pace-1)*(1-f);r.paceT=-9;if(was-r.pace>=0.005){r.lossAmt=(r.time-r.lossT<1.2?r.lossAmt:0)+was-r.pace;r.lossT=r.time}}
+  function fail(m,d,w){r.hitT=0.45;r.safeT=1.6;say(m);outcome(false,d||0.3,w);r.paceWas=r.pace;lose(m)}
   function pieceAt(x){let i=r.pi;while(i+1<pieces.length&&pieces[i+1].x0<=x)i++;return pieces[i]}
   function groundTrack(x){const p=pieceAt(x);let best=p.tracks[p.main],by=-1e9;
     if(p.fork){let b=null;for(const t of p.tracks){if(t.dead||x<t.x0||x>=t.x1)continue;const y=tY(t,x);if(y>=r.y-R-2&&(!b||y<tY(b,x)))b=t}if(b)return b}   // at a fork, the ground is the road under the rider
@@ -1099,7 +1103,7 @@ function createSim(seed,P,packs){
     for(const o of t.obs)if(!D.away&&!o.hit&&!o.off&&Math.abs(o.x-r.x)<14&&(r.sideS>0?1:-1)===o.side){
       if(o.kind&&r.sword>0){o.hit=o.done=true;o.cut=r.time;r.score+=60;r.tp+=40;r.sqv+=3;say('CUT')}       // a sword goes through walls
       else if(r.rush>0){o.hit=o.done=true;o.cut=o.kind?r.time:0;r.score+=20;r.sqv+=3}                      // rushing: spikes and walls just break
-      else if(o.soft){o.hit=true;o.torn=r.time;r.v=Math.min(r.v,P.vmin*1.1);r.sqv+=4;r.bumps++;say('TORN')}
+      else if(o.soft){o.hit=true;o.torn=r.time;r.v=Math.min(r.v,P.vmin*1.1);r.sqv+=4;r.bumps++;lose('bump');say('TORN')}
       else if(r.safeT<=0&&!shielded(o)){o.hit=true;o.torn=r.time;r.v*=o.kind?0:0.45;r.v=Math.max(r.v,o.kind?P.vmin*1.1:0);r.hits++;r.sqv+=6;fail('hit',o.d)}}
     if(rail){
       if(!r.onRail){r.onRail=true;r.jn=0;r.bal=0;r.balT=0;r.railPts=0;r.balPh=Math.random()*6;r.railCool=0.5;r.railSlip=false}
@@ -1133,7 +1137,7 @@ function createSim(seed,P,packs){
     const tl=tally();
     attach(r.pi,ti,1,vt,grade===0?1:grade===1?0.8:0.4);r.sqv+=Math.min(8,-vn*0.012);r.rolls=0;
     if(r.hole){if(r.pi>r.hole.i&&r.hole.d>=0.1&&r.hole.acted)outcome(true,r.hole.d);r.hole=null}
-    if(grade===2)fail('crash',0.3,0.3);
+    if(grade===2)fail('crash',0.3,0.3);else if(grade===1){lose('rough');say('rough')}
     else if(tl.air>0.3||u)pay(tl,grade,u);
     if(yoWas)yoLand(u);
     if(u)finishUlt();
@@ -1235,7 +1239,7 @@ function createSim(seed,P,packs){
         if(r.ult)finishUlt();rideCurve(p,{emits:[],heavy:false},0);return}}
     if(!r.on&&!D.away&&(r.safeT<=0||r.rush>0)&&!u)for(const t of p.tracks)for(const o of t.obs){
       if(o.hit||o.off||Math.abs(o.x-r.x)>=14||r.x<t.x0||r.x>=t.x1)continue;const alt=(tY(t,o.x)-r.y)*o.side;
-      if(alt>0&&alt<o.h+R-8){if(o.kind&&r.sword>0){o.hit=o.done=true;o.cut=r.time;r.score+=60;r.tp+=40;say('CUT')}else if(r.rush>0){o.hit=o.done=true;o.cut=o.kind?r.time:0;r.score+=20}else if(o.soft){o.hit=true;o.torn=r.time;r.vx=Math.min(r.vx,P.vmin*1.1);r.bumps++;say('TORN')}else if(!shielded(o)){o.hit=true;o.torn=r.time;r.vx*=o.kind?0.2:0.45;r.hits++;r.sqv+=6;fail('hit',o.d)}}}
+      if(alt>0&&alt<o.h+R-8){if(o.kind&&r.sword>0){o.hit=o.done=true;o.cut=r.time;r.score+=60;r.tp+=40;say('CUT')}else if(r.rush>0){o.hit=o.done=true;o.cut=o.kind?r.time:0;r.score+=20}else if(o.soft){o.hit=true;o.torn=r.time;r.vx=Math.min(r.vx,P.vmin*1.1);r.bumps++;lose('bump');say('TORN')}else if(!shielded(o)){o.hit=true;o.torn=r.time;r.vx*=o.kind?0.2:0.45;r.hits++;r.sqv+=6;fail('hit',o.d)}}}
     if(!r.on&&r.y-groundY(r.x)>480){
       r.falls++;note('fell');const was=pieces[r.pi];if(r.x>=was.x1-1&&r.pi+1<pieces.length)r.pi++;
       while(pieces[r.pi].curve&&r.pi+1<pieces.length)r.pi++;
@@ -1748,7 +1752,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=45;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=46;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -2010,7 +2014,8 @@ function draw(dt){
 
   ctx.fillStyle=C.ink;ctx.textBaseline='top';ctx.textAlign='left';ctx.font='700 22px '+FONT;ctx.fillText(String(Math.round(r.speed)),12,6);
   {let sx=16+ctx.measureText(String(Math.round(r.speed))).width;const pk=Math.max(0,1-(r.time-r.paceT)/0.6);       // momentum: shown once it is worth showing, and it swells as it grows
-    if(r.pace>=1.05){ctx.fillStyle=pk>0?C.hot:C.mute;ctx.font='700 '+(13+5*pk).toFixed(1)+'px '+FONT;const pt='\u00d7'+r.pace.toFixed(2);ctx.fillText(pt,sx,10-3*pk);sx+=ctx.measureText(pt).width+6}
+    const lk=Math.max(0,1-(r.time-r.lossT)/1.2);                                 // a loss shows in red for a moment; what was lost is written after the message in the middle of the screen
+    if(r.pace>=1.05||lk>0){ctx.fillStyle=lk>0?C.hot:pk>0?C.boost:C.mute;ctx.font='700 '+(13+5*Math.max(pk,lk)).toFixed(1)+'px '+FONT;const pt='\u00d7'+r.pace.toFixed(2);ctx.fillText(pt,sx,10-3*pk);sx+=ctx.measureText(pt).width+6}
     if(r.charge){ctx.fillStyle=C.hot;ctx.font='700 14px '+FONT;ctx.fillText('BOOST x'+r.charge,sx,12)}}
   {const z=sim.zones.find(q=>r.x>=q.x0&&r.x<q.x1);if(z){ctx.fillStyle=z.tint||C.air;ctx.font='700 13px '+FONT;ctx.fillText(z.name||'ZONE',132,r.yoJ>0?78:60)}}
   if(sim.D.idle&&!noteHold){ctx.fillStyle=C.mute;ctx.globalAlpha=0.5+0.3*Math.sin(r.time*3);ctx.fillRect(W/2-74,H*0.3,7,22);ctx.fillRect(W/2-61,H*0.3,7,22);ctx.font='700 14px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('touch to ride',W/2-44,H*0.3+12);ctx.globalAlpha=1;ctx.textBaseline='top'}
@@ -2044,8 +2049,8 @@ function draw(dt){
         if(it.n!==1){ctx.font='700 11px '+FONT;ctx.fillText('x'+it.n,x+24,cy+1)}}
       x+=wOf(it)}
     ctx.fillStyle=cb.grade?C.coin:'#fff';ctx.font='700 14px '+FONT;ctx.textAlign='right';ctx.fillText('+'+cb.pts,MX+wd/2-8,cy+1);ctx.restore();
-  }else if(r.msgT>0){ctx.globalAlpha=Math.min(1,r.msgT*2);ctx.fillStyle=/hit|crash|fell|slipped|misfire|need|no room|recharging/.test(r.msg)?C.hot:C.ink;ctx.textAlign='center';ctx.textBaseline='top';
-    ctx.font='700 15px '+FONT;ctx.fillText(r.msg,MX,68);ctx.globalAlpha=1}
+  }else if(r.msgT>0){ctx.globalAlpha=Math.min(1,r.msgT*2);const lost=r.time-r.lossT<1.6&&r.lossAmt>=0.005?'   \u2212\u00d7'+r.lossAmt.toFixed(2):'';ctx.fillStyle=lost||/hit|crash|rough|fell|slipped|misfire|need|no room|recharging/.test(r.msg)?C.hot:C.ink;ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.font='700 15px '+FONT;ctx.fillText(r.msg+lost,MX,68);ctx.globalAlpha=1}
   // THE MIRROR'S ROUTINE, on the screen: its shapes appear one by one as it performs them, then wait, pulsing, with the score to beat
   {const e=sim.D.enc;if(e&&e.seq&&e.seq.length&&(e.st==='show'||e.st==='turn')){const n=e.seq.length,shown=e.st==='turn'?n:Math.min(n,Math.floor(e.stT/0.42)+1),bw=n*54+(e.st==='turn'?96:16),bx=W/2-bw/2,by=106,pu=e.st==='turn'?0.5+0.5*Math.sin(r.time*6):1;
     ctx.save();ctx.globalAlpha=0.88;ctx.fillStyle=C.ink;ctx.beginPath();ctx.rect(bx,by,bw,46);ctx.fill();ctx.globalAlpha=1;
