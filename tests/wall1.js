@@ -13,7 +13,7 @@ for(const botName of['skilled','random','clumsy','idle']){const out={},times=[];
     if(!stop&&r.time-last>45&&(pa.phase==='relax'||pa.phase==='fade')&&r.on&&!pa.take&&!r.ult){stop={t0:r.time,w:null};sim.hold(true,'guard');stops++}
     if(stop){const w=sim.ents.find(e=>e.kind==='townwall'&&!e.counted);if(w&&!stop.w){stop.w=w;stop.tw=null}
       if(stop.w&&!stop.w.wait&&stop.tw==null)stop.tw=r.time;
-      if(stop.w&&stop.w.met&&!stop.w.counted){stop.w.counted=1;const how=stop.w.open?'through':r.msg.startsWith('OVER')?'over':r.msg==='UNDER'?'under':'passed('+r.msg+')';out[how]=(out[how]||0)+1;times.push(r.time-stop.tw);stop.pass=r.time}
+      if(stop.w&&stop.w.met&&!stop.w.counted){stop.w.counted=1;const how=stop.w.open?'through':stop.w.rode?'over, across the top':r.msg.startsWith('OVER')?'over':r.msg==='UNDER'?'under':'passed('+r.msg+')';out[how]=(out[how]||0)+1;times.push(r.time-stop.tw);stop.pass=r.time}
       const pc=sim.pieces[r.pi];
       if(stop.pass&&r.time-stop.pass>3&&pc.ready){sim.hold(false);last=r.time;stop=null}
       else if(r.time-stop.t0>40){stuck++;sim.hold(false);last=r.time;stop=null}}}

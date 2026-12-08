@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 68</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 69</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -750,14 +750,15 @@ function createSim(seed,P,packs){
         g.beginPath();g.arc(X-29,Y-60,6,Math.PI*0.6,Math.PI*1.6);g.stroke()}
       if(e.shield){g.beginPath();g.arc(X-12,Y-34,10,Math.PI,0);g.lineTo(X-2,Y-30);g.quadraticCurveTo(X-4,Y-22,X-12,Y-18);g.quadraticCurveTo(X-20,Y-22,X-22,Y-30);g.closePath();g.fillStyle=teal;g.fill();g.stroke()}}};
     ents.push(e);return e}
-  // THE TOWN WALL (build 68). A town on the Line never stops, so its wall rolls: a tall panel on two wheels, travelling the way you
+  // THE TOWN WALL (build 68; build 69: wooden logs with a flat top you can land on). A town on the Line never stops, so its wall rolls: a palisade on two wheels, travelling the way you
   // are going. You catch it from behind and pass it, and past it is the town, where Granny rolls in to sell. It is a boundary more
   // than a challenge: it always rolls slower than you (half your speed), so you always reach it.
-  //   over:   jump it (it is 92 tall; a guard is about 75). Points, more with tricks in the jump.
+  //   over:   jump it (it is 92 tall; a guard is about 75). Points, more with tricks in the jump. Come down on its flat top and it
+  //           holds you: you slide across and drop off the far side, still in your jump.
   //   under:  ride the underside of the Line. The wall has wheels on top only.
   //   into it: the panel is knocked flat and you ride through for a rough landing's worth of momentum (15%) and some speed.
   // D.gate is true until the wall is well behind you: the shop waits for it. Once passed it falls behind and is gone.
-  const WALLH=92;
+  const WALLH=92,WALLW=24;
   function townWall(x){const e={kind:'townwall',x,y:0,v:0,wait:true,met:false,open:0,rot:0,
     step(dt,e){
       if(e.wait&&e.x-r.x<380)e.wait=false;                                 // it starts rolling as you come up on it
@@ -766,20 +767,23 @@ function createSim(seed,P,packs){
       let y=null;try{y=groundY(e.x)}catch(_){}if(y==null||!isFinite(y)||e.x<r.x-1400){e.done=true;D.gate=false;return}e.y=y;
       if(e.met){if(r.x-e.x>260)D.gate=false;return}if(D.away)return;                  // the town begins a little way past its wall
       const dx=r.x-e.x;
-      if(dx>24){e.met=true;                                    // past it without a touch
+      if(dx>WALLW+8){e.met=true;                                    // past it without a touch
         if(!r.on){const k=1+trickCount();r.score+=200*k;r.tp+=80*k;r.sqv+=4;say(k>1?'OVER x'+k:'OVER');note('cleared',0.4,'townwall')}
         else if(r.sideS<0){r.score+=100;say('UNDER');note('cleared',0.3,'townwall')}
         return}
-      if(dx<-24||r.sideS<=0||e.y-r.y>=WALLH)return;
-      e.met=true;e.open=0.01;r.v*=0.75;r.vx*=0.75;r.sqv+=4;r.bumps++;lose('rough');say('THROUGH');outcome(false,0.1)},
-    draw(g,e,time){const ink='#12202c',snow='#f6f7f9',red='#d7263d',X=e.x,Y=e.y,W=11,H=WALLH,wr=11;g.lineCap='round';g.lineJoin='round';g.strokeStyle=ink;g.lineWidth=2.6;
-      for(const o of[-13,13]){g.beginPath();g.arc(X+o,Y-wr,wr,0,7);g.fillStyle=snow;g.fill();g.stroke();g.beginPath();g.moveTo(X+o-wr*Math.cos(e.rot),Y-wr-wr*Math.sin(e.rot));g.lineTo(X+o+wr*Math.cos(e.rot),Y-wr+wr*Math.sin(e.rot));g.stroke()}   // two wheels
-      g.beginPath();g.moveTo(X-26,Y-wr);g.lineTo(X+26,Y-wr);g.stroke();                                           // the axle bar
-      const a=e.open*1.45;g.translate(X,Y-2*wr);g.rotate(a);                                                     // the panel, hinged just above the wheels: it is knocked flat ahead of you when run into
-      g.beginPath();g.moveTo(-W,0);g.lineTo(-W,-(H-2*wr-W));g.arc(0,-(H-2*wr-W),W,Math.PI,0);g.lineTo(W,0);g.closePath();g.fillStyle=snow;g.fill();g.stroke();
-      g.save();g.clip();g.fillStyle=red;g.fillRect(-W,-(H-2*wr),2*W,16);g.restore();                               // a red cap: this can cost you
-      g.beginPath();g.moveTo(-W,-(H-2*wr)+16);g.lineTo(W,-(H-2*wr)+16);g.stroke();
-      for(const yy of[-18,-36]){g.beginPath();g.moveTo(-W,yy);g.lineTo(W,yy);g.stroke()}}};                        // courses
+      if(Math.abs(dx)<=WALLW+6&&!r.on&&r.vy>=0&&r.y<=e.y-WALLH+2&&r.y+R>=e.y-WALLH){r.y=e.y-WALLH-R;r.vy=0;e.rode=true;return}   // the flat top holds you: slide across it and drop off the far side, still in your jump
+      if(dx<-(WALLW+2)||r.sideS<=0||e.y-r.y>=WALLH)return;
+      e.met=true;e.open=0.01;r.v*=0.75;r.vx*=0.75;r.sqv+=4;r.bumps++;lose('rough');outcome(false,0.1)},
+    draw(g,e,time){const ink='#12202c',snow='#f6f7f9',red='#d7263d',wood='#cfa671',dark='#8a6234',X=e.x,Y=e.y,W=WALLW,H=WALLH,wr=11,ph=H-2*wr;g.lineCap='round';g.lineJoin='round';g.strokeStyle=ink;g.lineWidth=2.6;
+      for(const o of[-14,14]){g.beginPath();g.arc(X+o,Y-wr,wr,0,7);g.fillStyle=snow;g.fill();g.stroke();g.beginPath();g.moveTo(X+o-wr*Math.cos(e.rot),Y-wr-wr*Math.sin(e.rot));g.lineTo(X+o+wr*Math.cos(e.rot),Y-wr+wr*Math.sin(e.rot));g.stroke()}   // two wheels
+      g.beginPath();g.moveTo(X-27,Y-wr);g.lineTo(X+27,Y-wr);g.stroke();                                           // the axle bar
+      g.translate(X,Y-2*wr);g.rotate(e.open*1.45);                                                              // the palisade, hinged just above the wheels: knocked flat ahead of you when run into
+      for(let i=0;i<3;i++){const x0=-W+i*16;g.fillStyle=wood;g.beginPath();g.rect(x0,-ph+9,16,ph-9);g.fill();g.stroke();                 // three upright logs
+        g.strokeStyle=dark;g.lineWidth=1.6;g.beginPath();g.moveTo(x0+5,-ph+18+i*7);g.lineTo(x0+5,-ph+38+i*5);g.moveTo(x0+11,-24-i*6);g.lineTo(x0+11,-8);g.stroke();
+        g.beginPath();g.arc(x0+9,-ph+30+i*11,2.4,0,7);g.stroke();g.strokeStyle=ink;g.lineWidth=2.6}                                       // grain and a knot
+      g.strokeStyle=red;g.lineWidth=3.5;for(const yy of[-14,-ph+24]){g.beginPath();g.moveTo(-W,yy);g.lineTo(W,yy);g.stroke()}g.strokeStyle=ink;g.lineWidth=2.6;   // red lashings: this can cost you
+      g.fillStyle=wood;g.beginPath();g.rect(-W-4,-ph,2*W+8,9);g.fill();g.stroke();                                // a flat beam across the top: a place to land
+      g.strokeStyle=dark;g.lineWidth=1.6;g.beginPath();g.moveTo(-W+4,-ph+4.5);g.lineTo(-4,-ph+4.5);g.moveTo(6,-ph+4.5);g.lineTo(W-2,-ph+4.5);g.stroke()}};
     D.gate=true;ents.push(e);return e}
   // the ground at the edge of a town: gentle hills, no coins, and the town wall rolling ahead. The first town has only its wall. The
   // second posts an unarmed guard outside it, and every town after that an armed one (now and then two for a rider who is riding well).
@@ -1865,7 +1869,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=68;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=69;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
