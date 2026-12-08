@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 66</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 67</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -574,7 +574,7 @@ function createSim(seed,P,packs){
     if(r.on&&pieces[r.pi]===p)ti=r.ti;
     else{let bd=1e9;p.tracks.forEach((t,k)=>{if(t.live0&&r.x<t.live0)return;const d=tY(t,r.x)-r.y;if(d>=-R&&d<bd){bd=d;ti=k}})}       // in the air: the road underneath
     const t=p.tracks[ti];p.main=ti;p.tracks.forEach((o,k)=>{if(k!==ti)o.dead=true});p.path=[tS(t,p.x0+1),[[p.x1-p.x0,t.s1]]];
-    gx=t.x1;gy=t.y[t.n];gs=t.s1;D.forkP=null;D.route=ti===f.hi?'high':'low';D.routeLeft=34;r.forks++;say(D.route==='high'?'HIGH ROAD':'LOW ROAD');ensure(r.x+P.look);
+    gx=t.x1;gy=t.y[t.n];gs=t.s1;D.forkP=null;D.route=ti===f.hi?'high':'low';D.routeLeft=34;r.forks++;ensure(r.x+P.look);
   }
 
   // ---------- the yo-yo: a short-lived pickup ----------
@@ -1831,7 +1831,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=66;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=67;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -2104,7 +2104,6 @@ function draw(dt){
       for(const o of t.obs){if(o.x<camX-40||o.x>camX+viewW+40)continue;const y=sim.tY(t,o.x),bw=o.h>40?9:11;
         if(o.kind){drawWall(o,y);continue}
         ctx.fillStyle=C.hot;ctx.globalAlpha=o.hit||o.off?0.2:1;ctx.beginPath();ctx.moveTo(o.x-bw,y);ctx.lineTo(o.x+bw,y);ctx.lineTo(o.x,y-o.side*o.h);ctx.fill();ctx.globalAlpha=1}
-      if(p.fork&&sim.D.forkP===p){const f=p.fork,hi=bi===f.hi,lx=hi?f.lx:f.lx-280;ctx.fillStyle=C.mute;ctx.font='700 34px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(hi?'HIGH ROAD   air + loot':'LOW ROAD   speed + drops',lx,sim.tY(t,lx)+(hi?-54:60))}
       if(p.kinds){const gx=t.x0+(t.x1-t.x0)*0.12;glyph(p.kinds[bi],gx,sim.tY(t,gx)+(bi?48:-48))}
       if(t.lip||p.gap){ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(t.x1,t.y[t.n],6,0,7);ctx.fill()}
       if(p.ledge){ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(t.x0,t.y[0],6,0,7);ctx.fill()}
