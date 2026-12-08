@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 54</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 55</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -664,9 +664,7 @@ function createSim(seed,P,packs){
   //     in that jump. A sword reaches it from 40 lower. Harmless: it is there to be hunted.
   //   crawler: a shell that walks back along the line toward you. Jump it, come down on it from above (a stomp that bounces you), ride
   //     or ride the other side of the line. RUSH is speed and nothing more (build 53): it breaks nothing. It is ARMOURED: a sword breaks on it and you are hit; a shield takes the blow and is spent.
-  // THE TOUCHING RULE, for anyone on the Line: a sword kills anyone without a shield or armour, in a splatter. A sword against a shield,
-  // or no weapon on either side, is a bump: you lose your speed and they go on past behind you. An armed one against a rider with no
-  // sword is a hit, unless a shield takes it. Jumping over them is always the better way.
+  // What a touch does is THE TOUCHING RULE, further down: one table for every enemy. Jumping over them is always the better way.
   function splat(g,X,Y,k,n){const ink='#12202c',red='#d7263d';for(let i=0;i<n;i++){const a=i*2.399,sp=110+(i*53%230),px=X+Math.cos(a)*sp*k*0.7,py=Y+Math.sin(a)*sp*k*0.7-70*k+380*k*k;
     g.fillStyle=i%6?red:ink;g.beginPath();g.arc(px,py,(3+(i%5)*2.2)*Math.max(0.15,1-k/2.2),0,7);g.fill()}}
   function trickCount(){return Object.keys(r.chains).length+Object.keys(r.lch).length+(r.spun?1:0)+r.rolls}
@@ -688,12 +686,7 @@ function createSim(seed,P,packs){
       if(dx>=30||!top)return;
       const alt=e.y-r.y;if(e.side<0&&!r.on)return;                                         // one on the underside is only met by a rider on the underside
       if(e.side>0&&!r.on&&r.vy>0&&alt>=8&&alt<60){e.dead=2;e.deadT=r.time;r.vy=-430;r.score+=250+100*trickCount();r.tp+=120;r.sqv+=5;say('STOMP');note('cleared',0.4,'crawler');return}
-      if(r.on||alt<32){                                                                    // build 51: ARMOURED. No sword gets through; a shield takes the blow and is spent
-        if(r.safeT>0)return;
-        e.hitDone=true;
-        if(r.own.shield>0){r.own.shield--;r.shT=r.time;r.safeT=1;r.sqv+=4;say('SHIELD');note('used',0,'SHIELD');return}
-        const broke=r.sword>0;if(broke){r.sword=0;r.own.sword=0}
-        r.v=Math.min(r.v,P.vmin*1.1);r.vx=Math.min(r.vx,P.vmin*1.1);r.hits++;r.sqv+=6;fail('hit',0.3);if(broke)say('THE SWORD BREAKS')}},
+      if(r.on||alt<32){if(touch(FOES.crawler)!=='safe')e.hitDone=true}},               // armoured: see THE TOUCHING RULE
     draw(g,e,time){const ink='#12202c',hot='#d7263d',X=e.x,Y=e.y;g.lineCap='round';
       if(e.dead===3){splat(g,X,Y-8,time-e.deadT,26);return}
       if(e.dead){const k=(time-e.deadT)/0.9;g.globalAlpha=1-k;g.strokeStyle=ink;g.lineWidth=2;
@@ -720,18 +713,7 @@ function createSim(seed,P,packs){
         return}
       if(dx<=-26||r.sideS<=0||e.y-r.y>=70)return;
       e.met=true;
-      const bump=()=>{r.v=Math.min(r.v,P.vmin*1.1);r.vx=Math.min(r.vx,P.vmin*1.1);r.sqv+=5;r.bumps++};
-      if(r.safeT>0)return;                                                                 // still safe from the last hit or shield: nothing happens
-      // THE GUARD TABLE (build 52), for an armed guard with no shield. Nothing: a hit. Sword only: the guard dies, but you are hurt too
-      // (a crawl, 40% of momentum). Shield only: the shield is spent, the guard lives, a crawl and 10%. Both: the guard dies, the
-      // shield is spent, half your speed, no momentum lost.
-      const sw=r.sword>0,sh=r.own.shield>0,kill=()=>{e.dead=2;e.deadT=r.time;r.kills++;r.fear=1;r.sqv+=7;note('cleared',0.3,'guard')},spend=()=>{r.own.shield--;r.shT=r.time;r.safeT=1;note('used',0,'SHIELD')};
-      if(e.shield&&sw){bump();lose('bump');say('BLOCKED');outcome(false,0.2);return}       // a shielded guard (none are sent for now) still blocks a sword
-      if(!e.armed){bump();lose('bump');say('BUMPED');outcome(false,0.2);return}
-      if(sw&&sh){kill();spend();r.v*=0.5;r.vx*=0.5;say('CUT DOWN');return}
-      if(sw){kill();bump();r.bumps--;r.hitT=0.45;r.safeT=1;lose('duel');say('CUT DOWN');return}
-      if(sh){spend();bump();r.bumps--;lose('graze');say('SHIELD');return}
-      bump();r.hits++;fail('hit',0.3)},
+      if(touch(!e.armed?FOES.guardUnarmed:e.shield?FOES.guardShield:FOES.guard)==='kill'){e.dead=2;e.deadT=r.time;r.kills++;r.fear=1;note('cleared',0.3,'guard')}},   // see THE TOUCHING RULE
     draw(g,e,time){const ink='#12202c',steel='#9aa7b4',red='#d7263d',teal='#1b8a9e',snow='#f6f7f9',X=e.x,Y=e.y;g.lineCap='round';
       if(e.dead){const k=time-e.deadT;splat(g,X,Y-34,k,44);g.globalAlpha=Math.max(0,1-k/2.4);g.strokeStyle=ink;g.lineWidth=2;
         g.beginPath();g.moveTo(X-30,Y-3);g.lineTo(X+24,Y-7);g.stroke();g.globalAlpha=1;return}                  // the halberd left lying
@@ -926,6 +908,30 @@ function createSim(seed,P,packs){
   // SHIELD AND SWORD (build 47). A shield is insurance: it takes one hit of any kind and the rider keeps all speed and momentum.
   // A sword is aggression: an enemy cut down costs no speed and adds a notch of momentum. Neither helps with a bad landing.
   function notch(){r.pace+=0.03/r.pace;r.paceT=r.time}
+  // THE TOUCHING RULE (build 55): one place for what happens when the rider touches anyone on the Line. Every enemy is two facts:
+  //   attack   does it carry a weapon?            defence   'none', 'shield' or 'armour'
+  // and the rider is two facts: a sword and a shield. To add an enemy, add a line to FOES and call touch(FOES.name) where it is met.
+  //   armour:           a shield takes the blow and is spent (nothing else lost). Otherwise a hit, and a sword breaks on it.
+  //   shield vs sword:  blocked: a bump.
+  //   no attack:        a bump.
+  //   attack, no defence (the guard table): nothing: a hit. Sword only: it dies, you are hurt (a crawl, 40% of momentum).
+  //                     Shield only: shield spent, a crawl, 10%. Sword and shield: it dies, shield spent, half speed, no momentum lost.
+  // Nothing happens during the safe second after a hit or a shield. Jumping over, or riding the other side, never touches at all.
+  // touch() does everything to the rider and answers 'safe', 'pass', 'hurt', 'block' or 'kill'; the enemy itself decides how it dies.
+  const FOES={crawler:{attack:true,defence:'armour'},guard:{attack:true,defence:'none'},guardShield:{attack:true,defence:'shield'},guardUnarmed:{attack:false,defence:'none'}};
+  function touch(foe){
+    if(r.safeT>0)return'safe';
+    const sw=r.sword>0,sh=r.own.shield>0,crawl=()=>{r.v=Math.min(r.v,P.vmin*1.1);r.vx=Math.min(r.vx,P.vmin*1.1)},bump=()=>{crawl();r.sqv+=5;r.bumps++},spend=()=>{r.own.shield--;r.shT=r.time;r.safeT=1;note('used',0,'SHIELD')};
+    if(foe.defence==='armour'){
+      if(sh){spend();r.sqv+=4;say('SHIELD');return'pass'}
+      if(sw){r.sword=0;r.own.sword=0}
+      crawl();r.hits++;r.sqv+=6;fail('hit',0.3);if(sw)say('THE SWORD BREAKS');return'hurt'}
+    if(foe.defence==='shield'&&sw){bump();lose('bump');say('BLOCKED');outcome(false,0.2);return'block'}
+    if(!foe.attack){bump();lose('bump');say('BUMPED');outcome(false,0.2);return'block'}
+    if(sw&&sh){r.sqv+=7;spend();r.v*=0.5;r.vx*=0.5;say('CUT DOWN');return'kill'}
+    if(sw){r.sqv+=7;bump();r.bumps--;r.hitT=0.45;r.safeT=1;lose('duel');say('CUT DOWN');return'kill'}
+    if(sh){spend();bump();r.bumps--;lose('graze');say('SHIELD');return'pass'}
+    bump();r.hits++;fail('hit',0.3);return'hurt'}
   function pieceAt(x){let i=r.pi;while(i+1<pieces.length&&pieces[i+1].x0<=x)i++;return pieces[i]}
   function groundTrack(x){const p=pieceAt(x);let best=p.tracks[p.main],by=-1e9;
     if(p.fork){let b=null;for(const t of p.tracks){if(t.dead||x<t.x0||x>=t.x1)continue;const y=tY(t,x);if(y>=r.y-R-2&&(!b||y<tY(b,x)))b=t}if(b)return b}   // at a fork, the ground is the road under the rider
@@ -1774,7 +1780,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=54;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=55;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
