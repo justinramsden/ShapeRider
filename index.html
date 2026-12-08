@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 47</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 48</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -180,6 +180,10 @@ function createSim(seed,P,packs){
   // usual speed. The slopes it lays stay about as steep as ever, so a fast run looks like a normal run, only faster.
   const drag=v=>(0.08*v+0.00045*v*v)/(r.pace*r.pace);  // friction on the line: gentle when slow, firm when fast, so speed is spent rather than hoarded
   const airDrag=v=>(0.06*v+0.00015*v*v)/(r.pace*r.pace); // the air takes a little too
+  // THE CRAWL (build 48). A bump or a hit drops the rider to a crawl (P.vmin, 50). It never stops: below the crawl a hard push holds it,
+  // and below EASE_V the ground always gives at least EASE_A of acceleration, uphill and on the flat too, so a crawl lasts about two
+  // seconds and then the rider is back to the old slowest speed. Without it a slow rider would creep along flat decks and up ramps.
+  const EASE_V=180,EASE_A=70,ease=(v,acc)=>v<P.vmin?acc+900:v<EASE_V&&acc<EASE_A?EASE_A:acc;
 
   // ---------- track maths: a track is a row of heights, one every DX ----------
   function mkTrack(xs,y){return{x0:xs,x1:xs+(y.length-1)*DX,n:y.length-1,y,obs:[],kind:null,rail:null,lip:false,s1:0}}
@@ -201,7 +205,7 @@ function createSim(seed,P,packs){
   // speed a rider would have after coasting a slope program (optionally going heavy on every downhill)
   function coast(v0,s0,segs,heavy){
     let v=v0,x=0,L=0;for(const g of segs)L+=g[0];const sl=slopeWalker(s0,segs);
-    for(let i=0;i<4000&&x<L;i++){const m=sl(x),q=Math.sqrt(1+m*m);let acc=gPen()*(heavy&&m>0.05?P.heavy:1)*m/q-drag(v);if(v<P.vmin)acc+=900;v=Math.max(60,v+acc/60);x+=Math.max(1,v/q/60)}
+    for(let i=0;i<4000&&x<L;i++){const m=sl(x),q=Math.sqrt(1+m*m);let acc=ease(v,gPen()*(heavy&&m>0.05?P.heavy:1)*m/q-drag(v));v=Math.max(40,v+acc/60);x+=Math.max(1,v/q/60)}
     return v;
   }
   // how far a rider flies off a lip of slope m at speed v, with an upward kick J, before dropping `drop` below the lip
@@ -1100,8 +1104,8 @@ function createSim(seed,P,packs){
     r.state=heavy?3:0;
     const f1=tS(t,r.x),q=Math.sqrt(1+f1*f1),cos=1/q,sin=f1/q,k=tC(t,r.x)/(q*q*q),geff=gAt(r.x)*(heavy?P.heavy:1);
     charge(heavy,dt);
-    let acc=geff*sin-drag(r.v);if(r.v<P.vmin)acc+=900;if(D.textHold&&p.ph==='pause'&&r.v>420)acc-=0.9*(r.v-420);       // a rest stop: the ground grows soft and the rider eases downif(r.rush>0&&r.v<820*r.pace)acc+=420;
-    r.v=Math.max(60,r.v+acc*dt);r.x+=r.v*cos*dt;r.speed=r.v;
+    let acc=ease(r.v,geff*sin-drag(r.v));if(D.textHold&&p.ph==='pause'&&r.v>420)acc-=0.9*(r.v-420);       // a rest stop: the ground grows soft and the rider eases downif(r.rush>0&&r.v<820*r.pace)acc+=420;
+    r.v=Math.max(40,r.v+acc*dt);r.x+=r.v*cos*dt;r.speed=r.v;
     r.ang+=lev(Math.atan(f1)-r.ang)*Math.min(1,dt*18);
     for(const o of t.obs)if(!D.away&&!o.hit&&!o.off&&Math.abs(o.x-r.x)<14&&(r.sideS>0?1:-1)===o.side){
       if(o.kind&&r.sword>0){o.hit=o.done=true;o.cut=r.time;r.score+=60;r.tp+=40;r.sqv+=3;say('CUT')}       // a sword goes through walls
@@ -1125,7 +1129,7 @@ function createSim(seed,P,packs){
     }else if(r.onRail){r.onRail=false;r.bal=0;if(r.gr)grind();r.gRoll=null;r.rollA=0;if(r.railPts>5){const pts=Math.round(r.railPts);r.score+=pts;r.tp+=pts;say('rail  +'+pts);if(!r.railSlip)outcome(true,0.4,0.6)}}
     if(r.jbuf>0&&!rail&&r.side>0&&!p.grip){r.jbuf=0;launch(t,P.pop*(0.55+0.45*r.comp)*(r.cutP>0&&!p.gap?0.6:1));r.jmp=!p.gap;r.cutP=0}
     else if(r.x>=t.x1){
-      if(t.lip||p.gap){r.side=1;launch(t,0)}
+      if(t.lip||p.gap){r.side=1;launch(t,0);r.x=Math.max(r.x,t.x1+1)}            // off the end means past the end: at a crawl the rider used to drop straight back onto a steep lip and never leave it
       else{r.pi++;const np=pieces[r.pi];r.ti=np.enter!=null?np.enter:np.tracks.length>1?(r.side>0?0:1):0;if(np.curve){r.cs=Math.max(0,r.x-np.x0);return rideCurve(np,{emits:[],heavy:inp.heavy},0)}}
     }else if(!rail){if(r.side>0){if(r.v*r.v*k-geff*cos>0)launch(t,0)}else if(heavy&&p.tracks.some(o=>o!==t&&!o.dead&&!(o.live0&&r.x<o.live0)&&r.x>=o.x0&&r.x<o.x1&&tY(o,r.x)>r.y+90))launch(t,0)}   // only where the line below is far enough down to be landed on
     r.sideS+=(r.side-r.sideS)*Math.min(1,dt*22);
@@ -1222,7 +1226,7 @@ function createSim(seed,P,packs){
     if((!r.hole||r.hole.i<p.i)&&p.gap&&r.x>p.x1){r.hole={d:p.d,i:p.i,acted:r.time-r.actT<1.2};r.carry=1;
       const far=(r.lastOnPi||0)<p.i;
       if(!u&&(p.cls<=1||far||r.hole.acted||D.idle))for(const g2 of(p.cls<=1||D.idle||far?[1,0.93,0.86,0.8,0.7,0.6,0.5]:[1,0.93,0.86,0.8])){if(predict(r.vx,r.vy,g2).ok){r.carry=g2;if(g2<0.75){say('close');note('close',p.d)}break}
-        if(g2===0.5&&(p.cls<=1||far||D.idle)){r.carry=0.55;if(p.cls===0||D.idle)r.vx=Math.max(r.vx,P.vmin*1.6);const ld=pieces[p.i+1];let vyN=-140;          // just enough lift to reach the far ledge
+        if(g2===0.5&&(p.cls<=1||far||D.idle)){r.carry=0.55;r.vx=Math.max(r.vx,p.cls===0||D.idle?288:200);const ld=pieces[p.i+1];let vyN=-140;          // just enough lift to reach the far ledge
           if(ld&&ld.feat==='land'){const xl=ld.x0+40,yl=tY(ld.tracks[0],xl),tt=Math.max(0.15,(xl-r.x)/Math.max(200,r.vx)),gg=gAt(r.x)*0.55;vyN=(yl-30-r.y-0.5*gg*tt*tt)/tt}
           r.vy=Math.min(r.vy,vyN);say('close')}}}   // an easy gap met on the way down (a hop just before the lip): a breath of lift   // the easiest gaps are a promise: a crawl still gets carried over   // coming up a little short after doing the right thing: the air holds you a touch longer. The ground never moves.
     // the short pause after leaving the ground stops a jump re-landing on its own lip; a ball already falling may always land, or at
@@ -1246,7 +1250,7 @@ function createSim(seed,P,packs){
     if(!r.on&&r.y-groundY(r.x)>480){
       r.falls++;note('fell');const was=pieces[r.pi];if(r.x>=was.x1-1&&r.pi+1<pieces.length)r.pi++;
       while(pieces[r.pi].curve&&r.pi+1<pieces.length)r.pi++;
-      const np=pieces[r.pi],t=np.tracks[np.main];attach(r.pi,np.main,1,P.vmin*1.5,1);r.x=cl(r.x,t.x0+8,t.x1-1);r.y=tY(t,r.x);
+      const np=pieces[r.pi],t=np.tracks[np.main];attach(r.pi,np.main,1,270,1);r.x=cl(r.x,t.x0+8,t.x1-1);r.y=tY(t,r.x);
       r.ult=null;r.lobe=0;r.scale=1;r.rolls=0;fail('fell',r.hole?r.hole.d:was.d);r.hole=null;
     }
     r.bx=r.x;r.by=r.y;r.railIn=-1;
@@ -1345,7 +1349,7 @@ function createSim(seed,P,packs){
 
 const C={snow:'#e7edf1',ink:'#12222e',mute:'#6f818d',hot:'#d7263d',dot:'#c9d4db',paper:'#f6f9fb',back:'#b9dbe4',heavy:'#3b3f9e',air:'#1b8a9e',rail:'#b7791f',coin:'#f2c230',boost:'#c58f00',wall:'#f6cfd4',ult:'#7b3fd0'};   // FLOW and MEGA are violet      // red (hot) is kept for enemies and hazards
 const FONT='ui-monospace,Menlo,Consolas,monospace',TAU=Math.PI*2;
-const DEF={g:1400,heavy:1.9,float:0.45,pop:620,hold:1,spin:7,rail:1,challenge:1,cycle:1,vmin:180,look:1700};
+const DEF={g:1400,heavy:1.9,float:0.45,pop:620,hold:1,spin:7,rail:1,challenge:1,cycle:1,vmin:50,look:1700};   // vmin: the crawl. Build 48: 50 (was 180). Below it a push keeps the rider moving, uphill too
 const P=Object.assign({},DEF);
 let seed=(Date.now()%90000)+7,sim=createSim(seed,P,SHAPE_PACKS);
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -1755,7 +1759,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=47;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=48;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
