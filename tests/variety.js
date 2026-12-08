@@ -20,7 +20,7 @@ for(const seed of[7,42,1234,99,5]){
   for(let i=0;i<120*secs;i++){const inp={heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0};bots[botName](sim,st,inp);sim.step(inp,1/120)}
   let prev='',run=0;for(const p of sim.pieces){if(p.x0>r.x)break;totP++;if(p.phrase){inPh++;if(p.phrase!==prev||run===0){}}
     if(p.phrase&&p.phrase!==prev){const q=phr[p.phrase]=phr[p.phrase]||{start:0,steps:0};q.start++}if(p.phrase)phr[p.phrase].steps++;prev=p.phrase||''}
-  const fp=[];for(const p of sim.pieces){if(p.x0>r.x)break;if(p.curve||!p.tracks||p.feat==='idle')continue;fp.push(print(sim,p));if(p.shape)shapes[p.shape]=(shapes[p.shape]||0)+1;if(p.land){const t=p.tracks[p.main||0],q=lands[p.land]=lands[p.land]||{dx:0,dy:0};q.dx+=t.x1-t.x0;q.dy+=t.y[t.n]-t.y[0]}}
+  const fp=[];for(const p of sim.pieces){if(p.x0>r.x)break;if(p.curve||!p.tracks||p.feat==='idle'||p.course)continue;fp.push(print(sim,p));if(p.shape)shapes[p.shape]=(shapes[p.shape]||0)+1;if(p.land){const t=p.tracks[p.main||0],q=lands[p.land]=lands[p.land]||{dx:0,dy:0};q.dx+=t.x1-t.x0;q.dy+=t.y[t.n]-t.y[0]}}
   for(let i=WIN;i<fp.length;i++){let b=1e9;for(let j=i-WIN;j<i;j++)b=Math.min(b,dist(fp[i],fp[j]));all.push(b);n++;if(b<NEAR)near++;
     if(fp[i].feat==='flow'){flow.push(b);nF++;if(b<NEAR)nearF++}}
 }

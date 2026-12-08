@@ -1,4 +1,4 @@
-# Shape Rider Touch — build 73
+# Shape Rider Touch — build 74
 
 A phone-first, landscape, two-thumb freestyle trick game. One self-contained file: open `index.html` in a browser.
 
@@ -32,6 +32,7 @@ node tests/rest1.js 300
 node tests/playG.js sword
 node tests/variety.js
 node tests/wall1.js
+node tests/course1.js
 ```
 
 A pass is `falls 0` for every rider, `all cards pass` from the bench, and `errors []` from playX. Some results vary run to run because rail balance uses true chance, so run twice before trusting a change.

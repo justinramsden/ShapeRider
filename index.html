@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 73</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 74</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -233,6 +233,8 @@ function createSim(seed,P,packs){
     terraces:{lands:{plateau:1.8,rollers:0.6},line:'#22624a',bg:'#e0ede5',w:4,wave:1,   amp:1,   bumps:0,   under:0.3, single:40,chest:'top',  cards:{flow:1.6,kicker:1.3,hole:1.2,whoop:0.5,bowl:0.6,dive:0.6},shapes:{shelf:2.5,roll:1.2,sweep:0.6},step:1},
     hollows: {lands:{broken:1.8,descent:0.7},line:'#57317a',bg:'#eae3f0',w:4,wave:1.15,amp:0.85,bumps:0.5, under:0.75,single:46,chest:'under',cards:{split:1.8,spikes:1.2,fork:1.5,whoop:0.7},shapes:{ripple:1.8,double:1.5,sweep:0.7}}};
   const LDEF={line:'#12222e',bg:'#e7edf1',w:4,wave:1,amp:1,bumps:0,under:0.35,single:58,chest:'top',cards:{},shapes:{}};
+  // THE COURSE (build 74) is a place of its own on the Line: a bolder line on warm paper. It is never dealt as a region (hidden).
+  LOCS.course=Object.assign({},LDEF,{cards:{},shapes:{},line:'#0e1a24',bg:'#f4eede',w:5,hidden:true});
   // THE LAND (build 57). Over the swells and features lies a slower shape: the land itself. It changes every 15 to 35 seconds of riding
   // and is dealt from a shuffled deck, with ordinary land between each pair. For each kind: v, the speed it asks for (the mean slope
   // that holds a speed is steeper for a faster one, so a faster land is a steeper hillside); amp and wave, how tall and how long its
@@ -287,7 +289,7 @@ function createSim(seed,P,packs){
   //   I       intensity: one number, 0 to 1, for how much is going on for the player right now. Music and anything else may read it.
   // Before each new stretch of ground it turns those into a target difficulty d and a mean slope M, then picks one feature.
   const D={skill:0.25,attn:0.3,stress:0,phase:'relax',pk:'',rk:'gather',ph0:0,phEnd:0,tp:0,tpPrev:0,I:0,vLong:300,deck:[],rdeck:[],lastPk:'',lastRk:'',take:null,heldT:0,finWait:0,rich:0,bonusT:-99,rph:'',rpk:'',pk0:0,peaks:0,hist:[],histT:0,d:0,M:0.07,Mn:0.07,vt:400,over:1,v:260,vAvg:260,under:0,
-    lastInput:-9,failT:-99,streak:0,n:0,clear:false,cal:1,calPi:0,since:{air:5,hole:5,split:3,loot:8,curve:5,fork:10,yo:14,rare:6},loc:'meadow',locEnd:55,ldeck:[],yoGap:22,forkP:null,idle:true,rest:true,idleN:0,active:0,graceT:0,sinceCard:{},power:0,force:'',enc:null,route:'',routeLeft:0,lootGap:40,lootLead:false,textHold:false,warned:0,bossN:0,nextBoss:'knot',bossSeen:{},landing:false,last:'',last2:'',log:[],count:{},land:'plain',landEnd:30,landK:1,landA:1,landW:1,landDeck:[],phrase:null,phraseGap:8,lastPhrase:'',hint:null,towns:0,gate:false};
+    lastInput:-9,failT:-99,streak:0,n:0,clear:false,cal:1,calPi:0,since:{air:5,hole:5,split:3,loot:8,curve:5,fork:10,yo:14,rare:6},loc:'meadow',locEnd:55,ldeck:[],yoGap:22,forkP:null,idle:true,rest:true,idleN:0,active:0,graceT:0,sinceCard:{},power:0,force:'',enc:null,route:'',routeLeft:0,lootGap:40,lootLead:false,textHold:false,warned:0,bossN:0,nextBoss:'knot',bossSeen:{},landing:false,last:'',last2:'',log:[],count:{},land:'plain',landEnd:30,landK:1,landA:1,landW:1,landDeck:[],phrase:null,phraseGap:8,lastPhrase:'',hint:null,towns:0,gate:false,course:null,courseT:-1e9,courseDue:false,courseRes:null,courseN:0};
   function outcome(ok,d,w){note(ok?'cleared':'hit',d,D.last);
     D.n++;w=w||1;
     if(ok){D.streak++;D.skill=cl(D.skill+w*0.03*(D.streak>=4?2:1)*cl(d/Math.max(0.15,D.skill),0.3,1.3),0.05,1);D.stress=Math.min(1,D.stress+0.03+0.14*d)}
@@ -566,7 +568,7 @@ function createSim(seed,P,packs){
     const off=u=>type===0?380*S3(u/600)+0.25*Math.max(0,u-420):type===1?(u<c?-650*(1-u/c):tail(u-c,0.25,0.68)):(u<c?640*(1-u/c):-tail(u-c,0.4,0.15));
     for(let i=0;i<=nn;i++)yb[i]=A.y[i]+off(i*DX);
     const B=mkTrack(xs,yb);B.s1=(yb[nn]-yb[nn-1])/DX;if(type===1)B.live0=xs+c-160;if(type===2)B.live0=xs+c-230;
-    const p=push({feat:'fork',tracks:[A,B],path:[s0,segs],fork:{type,commitX:xs+cm,hi:type===2?1:0,lx:xs+c+(type===0?520:400)}});if(type)p.enter=0;adv(p);
+    const p=push({feat:'fork',tracks:[A,B],path:[s0,segs],fork:{type,commitX:xs+cm,hi:type===2?1:0,lx:xs+c+(type===0?520:400),course:D.courseDue}});if(type)p.enter=0;adv(p);
     for(const t of[A,B])for(let x=xs+(t===B&&type?c+60:240);x<xs+L-200;x+=330)for(let k=0;k<3;k++)p.coins.push({x:x+k*56,y:tY(t,x+k*56)-26,got:false});
     D.forkP=p;return p};
   function commitFork(){
@@ -574,7 +576,9 @@ function createSim(seed,P,packs){
     if(r.on&&pieces[r.pi]===p)ti=r.ti;
     else{let bd=1e9;p.tracks.forEach((t,k)=>{if(t.live0&&r.x<t.live0)return;const d=tY(t,r.x)-r.y;if(d>=-R&&d<bd){bd=d;ti=k}})}       // in the air: the road underneath
     const t=p.tracks[ti];p.main=ti;p.tracks.forEach((o,k)=>{if(k!==ti)o.dead=true});p.path=[tS(t,p.x0+1),[[p.x1-p.x0,t.s1]]];
-    gx=t.x1;gy=t.y[t.n];gs=t.s1;D.forkP=null;D.route=ti===f.hi?'high':'low';D.routeLeft=34;r.forks++;ensure(r.x+P.look);
+    gx=t.x1;gy=t.y[t.n];gs=t.s1;D.forkP=null;D.route=ti===f.hi?'high':'low';D.routeLeft=34;r.forks++;
+    if(f.course){if(ti===f.hi&&!D.rest&&!D.take&&!D.enc&&!zones.length)D.course={state:'gate',rs:COURSE_SEED,n:0,x0:null,xEnd:null,t0:0,s0:0,score:0,landing:false};else D.courseT=r.time-COURSE_GAP+50}   // the marked road leads to the course; the other road, and it is offered again in a while
+    ensure(r.x+P.look);
   }
 
   // ---------- the yo-yo: a short-lived pickup ----------
@@ -901,9 +905,39 @@ function createSim(seed,P,packs){
     callAnswer:{steps:[['whoop',{size:0.2}],['flow',{shape:'sweep'}],['whoop',{size:0.95}]],peak:{rhythm:1.5,air:1},weight:c=>c.att>0.45?0.45:0},   // a small jump, a breath, the big answer
     drumroll:  {steps:[['flow',{shape:'ripple'}],['flow',{shape:'ripple'}],['whoop',{size:1}]],peak:{rhythm:1.5,air:0.8},weight:c=>c.att>0.4?0.45:0}, // a washboard building to one big jump
     gatherRun: {steps:[['flow',{shape:'sweep'}],['bowl',{size:0.4}],['flow',{shape:'double'}]],relax:{gather:0.8},weight:c=>c.att>0.3?0.55:0}};      // an easy rolling run to collect on
-  card('fork',{build:()=>F.fork(),intensity:0.2,weight:c=>c.att>0.45&&c.S.fork>=18&&c.S.split>=3&&c.S.curve>=3&&!c.D.landing&&c.calm<=0?1.2:0});
+  card('fork',{build:()=>F.fork(),intensity:0.2,weight:c=>c.att>0.45&&c.S.fork>=(c.D.courseDue?6:18)&&c.S.split>=3&&c.S.curve>=3&&!c.D.landing&&c.calm<=0?(c.D.courseDue?4:1.2):0});   // a course that is due brings its fork sooner
 
+  // THE COURSE (build 74). A bounded stretch inside the endless ride: something with a start, an end and a score to beat.
+  //   the way in: when a course is due, a fork comes soon and its high road carries the course mark. Take it and the course begins;
+  //               take the other road and nothing is lost (it is offered again later).
+  //   the ground: after a short lead-in comes a gate, and past it the course's own ground. It is THE SAME EVERY TIME: built from its
+  //               own random stream (COURSE_SEED) and from fixed assumptions (speed 640, full attention, momentum 1, no power held),
+  //               never from how this rider is doing. Only cards with no hole to fall in: flow shapes, whoops, bowls, kickers, dives.
+  //   the clock:  COURSE_T seconds from the gate. The course score is everything scored (r.score) in that time. When time is up the
+  //               score is closed, the next piece laid is ordinary ground again, and the result shows as the rider reaches it.
+  // No rest stop, story line, shop, boss or region change happens inside a course. D.courseRes holds the last result for the page.
+  const COURSE_SEED=20261208,COURSE_T=45,COURSE_GAP=150,COURSE_M=0.11;
+  function courseNext(){const c=D.course,tp=penT(),dT=tp-D.tpPrev;D.phEnd+=dT;D.landEnd+=dT;D.locEnd+=dT;D.tpPrev=tp;        // the cycle, the land and the region wait
+    const first=pieces.length,label=(pk)=>{for(let i=first;i<pieces.length;i++){const q=pieces[i];q.land='';q.phrase='';q.ph='take';q.pk=pk;q.int=0.4;q.fin=false;q.ready=false;q.vRaw=0}};
+    if(c.state==='gate'||c.state==='end'){                                                         // ordinary calm ground: the run-in before the gate, and the run-out after time is up
+      const d=COURSE_M-gs,segs=[[Math.max(260,Math.abs(d)/(d>0?safeC(Math.max(D.vAvg,640)*1.25):0.0028)),COURSE_M],[c.state==='gate'?420:700,COURSE_M]];
+      const t=prog(gx,gy,gs,segs),p=push({feat:'flow',shape:'lead',tracks:[t],path:[gs,segs]});adv(p);label('course');
+      if(c.state==='gate')c.state='run';else{c.state='out';c.xEnd=p.x0+40;D.landing=false;D.last='flow';D.phrase=null}return}
+    const sv={rs,pace:r.pace,ul:r.ultLock,v:D.v,vt:D.vt,over:D.over,Mn:D.Mn,M:D.M,attn:D.attn,skill:D.skill,la:D.landA,lw:D.landW,loc:D.loc,rest:D.rest,landing:D.landing,phase:D.phase,rich:D.rich,d:D.d};
+    rs=c.rs;r.pace=1;r.ultLock=1;D.v=640;D.vt=640;D.over=1;D.Mn=D.M=COURSE_M;D.attn=1;D.skill=0.6;D.landA=1;D.landW=1;D.loc='course';D.rest=false;D.landing=c.landing;D.phase='build';D.rich=0.5;D.d=0.3;
+    const q=rnd(),sz=rnd(),sh=['roll','sweep','double','ripple','lean','kick','shelf'][(rnd()*7)|0];let kind='flow',hint={shape:sh};
+    if(c.landing){hint={shape:['sweep','roll','double'][(sz*3)|0]}}                                 // after a jump, room to land
+    else if(q<0.3){}else if(q<0.56){kind='whoop';hint={size:sz}}else if(q<0.72){kind='bowl';hint={size:sz}}else if(q<0.9){kind='kicker';hint={size:sz}}else{kind='dive';hint={size:sz*0.6}}
+    D.hint=hint;const p=cards[kind].build();D.hint=null;c.landing=!!p.landing;c.rs=rs;c.n++;if(c.x0==null)c.x0=p.x0+40;
+    rs=sv.rs;r.pace=sv.pace;r.ultLock=sv.ul;D.v=sv.v;D.vt=sv.vt;D.over=sv.over;D.Mn=sv.Mn;D.M=sv.M;D.attn=sv.attn;D.skill=sv.skill;D.landA=sv.la;D.landW=sv.lw;D.loc=sv.loc;D.rest=sv.rest;D.landing=sv.landing;D.phase=sv.phase;D.rich=sv.rich;D.d=sv.d;
+    label('course');for(let i=first;i<pieces.length;i++)pieces[i].course=c.n}
+  function courseTick(){const c=D.course;if(!c)return;
+    if(!c.t0&&c.x0!=null&&r.x>=c.x0){c.t0=r.time;c.s0=r.score}                                      // through the gate: the clock starts
+    if(c.state==='run'&&c.t0&&r.time-c.t0>=COURSE_T){c.state='end';c.score=Math.round(r.score-c.s0)}   // time: the score is closed
+    if(c.xEnd!=null&&r.x>=c.xEnd){D.courseN++;D.courseRes={n:D.courseN,score:c.score};D.course=null;D.courseT=r.time}}
   function next(){
+    D.courseDue=!D.course&&!D.rest&&!D.take&&!D.enc&&!zones.length&&D.active>25&&r.time-D.courseT>COURSE_GAP;
+    if(D.course&&D.course.state!=='out'){courseNext();return}
     const att=D.attn,cyc=P.cycle||1,tp=penT(),tk=takeLive();
     const warm=cl((D.active-6)/14,0,1);                             // a run warms up: nothing dangerous for the first six seconds of play, full strength by twenty
     const dOf=m=>warm*cl(D.skill*m*(0.3+0.7*att)*P.challenge,0,1);
@@ -943,7 +977,7 @@ function createSim(seed,P,packs){
           :(seen?'It is back. The Knot, dead ahead. Ride faster than you ever have and leap for the gold beneath it.':'Rider! Something is tied into the Line ahead. Outrun yourself to catch it, then leap for the gold beneath it.')})}
       else if(ph==='build'&&D.warned===1&&r.time-D.warnT>30)D.warned=2}                 // the page sets this as soon as the warning has been read; this is only the fallback when story text is off
     // a new region begins when this one has run its time, at a quiet seam: never in a takeover or a pause
-    if(!D.rest&&!tk&&tp>=D.locEnd){if(!D.ldeck.length){D.ldeck=Object.keys(LOCS).filter(k=>k!==D.loc);for(let i=D.ldeck.length-1;i>0;i--){const j=(rnd()*(i+1))|0,t2=D.ldeck[i];D.ldeck[i]=D.ldeck[j];D.ldeck[j]=t2}}
+    if(!D.rest&&!tk&&tp>=D.locEnd){if(!D.ldeck.length){D.ldeck=Object.keys(LOCS).filter(k=>k!==D.loc&&!LOCS[k].hidden);for(let i=D.ldeck.length-1;i>0;i--){const j=(rnd()*(i+1))|0,t2=D.ldeck[i];D.ldeck[i]=D.ldeck[j];D.ldeck[j]=t2}}
       D.loc=D.ldeck.pop()||'meadow';D.locEnd=tp+rr(75,135)*(P.cycle||1)}
     for(const k in cards)w[k]=cards[k].shop&&!r.own[k]?0:cards[k].weight(c);        // a card that is for sale stays out of the deck until it is bought
     // the road taken colours what comes next: the high road is air and loot at a calmer pace, the low road is speed, drops and rails
@@ -1411,6 +1445,7 @@ function createSim(seed,P,packs){
   function step(inp,dt){
     if(r.on)r.lastOnPi=r.pi;                                                   // the last ground touched: a gap met from far up the sky is not the gap's fault
     for(let i=ents.length-1;i>=0;i--){const e=ents[i];if(e.step)e.step(dt,e,api);if(e.done||e.x<r.x-2500){ents.splice(i,1);if(D.enc===e)D.enc=null}}      // creatures and encounters run their own small step
+    courseTick();
     while(zones.length&&zones[0].x1<r.x-2500)zones.shift();
     if(P.audit)audit();
     if(D.forkP&&r.x>=D.forkP.fork.commitX)commitFork();
@@ -1488,8 +1523,8 @@ function createSim(seed,P,packs){
   // is drawn ahead, the next change is known before it happens: music can build INTO a peak instead of reacting to one.
   function pace(){const pc=pieces[r.pi]||{};let nx=null;
     for(let i=r.pi+1;i<pieces.length;i++){const q=pieces[i];if(q.ph!==pc.ph||q.pk!==pc.pk||q.fin){nx={phase:q.fin?'finale':q.ph,kind:q.pk||'',eta:Math.max(0,q.x0-r.x)/Math.max(200,r.speed)};break}}
-    return{I:D.I,phase:pc.ph||'',kind:pc.pk||'',next:nx,take:D.rest?'pause':D.take?D.take.name:''}}
-  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,catalogue:()=>SHOP,hold:(v,bar)=>{bar=bar==='guard'?'guard':'';D.textHold=!!v;D.stop=v?{bar,n:0,at:bar?1:-1}:null},fearDone:()=>{r.fear=0},audit:()=>changed};
+    return{I:D.I,phase:pc.ph||'',kind:pc.pk||'',next:nx,take:D.course&&D.course.state!=='out'?'course':D.rest?'pause':D.take?D.take.name:''}}
+  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,COURSE_T,catalogue:()=>SHOP,hold:(v,bar)=>{bar=bar==='guard'?'guard':'';D.textHold=!!v;D.stop=v?{bar,n:0,at:bar?1:-1}:null},fearDone:()=>{r.fear=0},audit:()=>changed};
 }
 //SIM-END
 
@@ -1589,7 +1624,7 @@ function noteTick(){
   const r=sim.r,D=sim.D;for(const t of sim.told.splice(0))tip('s_'+t.key,t.text,null,'story',NPC[t.who]?t.who:'wayfarer');
   if(noteUp)return;
   if(!notes.length){if(noteHold){noteHold=false;sim.hold(false)}return}
-  if(!noteHold){const pa=sim.pace(),now=performance.now(),nt=notes[0];if(!nt.t0)nt.t0=now;
+  if(!noteHold){if(D.course)return;const pa=sim.pace(),now=performance.now(),nt=notes[0];if(!nt.t0)nt.t0=now;      // nothing is said or sold inside a course
     const calm=D.rest||((pa.phase==='relax'||pa.phase==='pause'||pa.phase==='fade')&&r.on&&(D.I<0.65||(now-nt.t0>90000&&D.I<0.8))&&!pa.take&&!r.ult&&!r.loot&&!D.enc);   // only ever from a calm stretch, never forced
     if(calm&&(D.rest||nt.kind==='open'||now-noteT>12000)){noteHold=true;sim.hold(true,nt.kind==='shop'?'guard':'')}return}
   const pc=sim.pieces[r.pi],st=D.stop;if(!r.on||pc.ph!=='pause'||(st&&st.bar&&!pc.ready)||r.speed>560||(D.gate&&notes[0].kind==='shop'))return;          // on the calm ground past the barrier, and slow
@@ -1930,7 +1965,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=73;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=74;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -2033,12 +2068,13 @@ const sMix=(hex,t)=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),b=bgR
 // and below, like beads on a string or bar lines on a stave. One kind per region, in a pale tint of its line colour, drawn before the
 // Line so the Line runs through them. Placed from the piece's number, so they never move. None near an obstacle, a lip or a ledge,
 // and none on rails or coloured track.
-//   meadow: a cross-tick.  dunes: a bead.  peaks: a diamond.  terraces: a double tick.  hollows: a ring.
+//   meadow: a cross-tick.  dunes: a bead.  peaks: a diamond.  terraces: a double tick.  hollows: a ring.  a course: a double chevron.
 function regionMark(reg,x,y,tx,ty,k){const nx=-ty,ny=tx,P=(a,b)=>[x+(a*tx+b*nx)*k,y+(a*ty+b*ny)*k];ctx.lineWidth=2.5*k;ctx.beginPath();   // a along the Line, b across it
   if(reg==='dunes'){ctx.arc(x,y,6*k,0,7);ctx.fill()}
   else if(reg==='peaks'){const [a,b]=P(-8,0),[c,d]=P(0,-8),[e,f]=P(8,0),[g,h]=P(0,8);ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.lineTo(e,f);ctx.lineTo(g,h);ctx.closePath();ctx.fill()}
   else if(reg==='terraces'){for(const o of[-3.5,3.5]){const [a,b]=P(o,-9),[c,d]=P(o,9);ctx.moveTo(a,b);ctx.lineTo(c,d)}ctx.stroke()}
   else if(reg==='hollows'){ctx.arc(x,y,8*k,0,7);ctx.stroke()}
+  else if(reg==='course'){for(const o of[-5,4]){const [a,b]=P(o-4,-8),[c,d]=P(o+4,0),[e,f]=P(o-4,8);ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.lineTo(e,f)}ctx.stroke()}   // the course: a double chevron
   else{const [a,b]=P(0,-10),[c,d]=P(0,10);ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}}
 function drawDecor(p,t,bi,LL){if(p.curve||t.kind||t.ghost||p.grip||t.rail)return;
   const x0=Math.max(t.x0+30,camX-30),x1=Math.min(t.x1-30,camX+viewW+30);if(x1<=x0)return;
@@ -2064,7 +2100,7 @@ function drawGate(p,LL){const t=p.tracks[p.main||0],x=t.x0+40;if(x<camX-300||x>c
 // as whatever the region is now. Off with Scenery, and off when the phone asks for reduced motion.
 //   meadow: dots.  dunes: dashes.  peaks: small triangles.  terraces: plus signs.  hollows: rings.
 let parts=null,partCam=null;
-const PKIND={meadow:'dot',dunes:'dash',peaks:'tri',terraces:'plus',hollows:'ring'};
+const PKIND={meadow:'dot',dunes:'dash',peaks:'tri',terraces:'plus',hollows:'ring',course:'dash'};
 function drawParticles(dt,cw,ch,sc){if(calm)return;
   const reg=(sim.pieces[sim.r.pi]||{}).loc||'meadow',N=Math.round(16+8*cw*ch/(1688*780));
   if(!parts){parts=[];partCam=[camX,camY];for(let i=0;i<N;i++)parts.push({x:Math.random()*cw,y:Math.random()*ch,life:Math.random()*8,reg,w:Math.random()*6,a:Math.random()*7,d:0.4+0.6*Math.random()})}
@@ -2083,6 +2119,26 @@ function drawParticles(dt,cw,ch,sc){if(calm)return;
     else if(kind==='plus'){ctx.moveTo(q.x-R2*1.2,q.y);ctx.lineTo(q.x+R2*1.2,q.y);ctx.moveTo(q.x,q.y-R2*1.2);ctx.lineTo(q.x,q.y+R2*1.2);ctx.stroke()}
     else{ctx.arc(q.x,q.y,R2*1.1,0,7);ctx.stroke()}}
   ctx.globalAlpha=1;ctx.lineCap='butt'}
+// THE COURSE ON SCREEN (build 74). While a course is on: the clock as a bar that drains, the score so far, and three medal marks that
+// fill as the score passes them. When it ends: the score, your best, and the medal, for a few seconds. The best is kept between games.
+const MEDALS=[['bronze','#b0703a',2000],['silver','#9aa7b0',5000],['gold','#f2c230',10000]];
+let courseSeen=0,courseShow=null;
+function courseHud(MX){const r=sim.r,D=sim.D,c=D.course,T=sim.COURSE_T;
+  if(D.courseN<courseSeen)courseSeen=D.courseN;
+  if(D.courseRes&&D.courseN!==courseSeen){courseSeen=D.courseN;const sc=D.courseRes.score,was=SAVE.course||0,best=sc>was;if(best){SAVE.course=sc;saveT=0}
+    let m=-1;MEDALS.forEach((q,i)=>{if(sc>=q[2])m=i});courseShow={t:performance.now(),sc,was,best,m};sfx(best||m>=0?'belt':'land');buzz(best?80:30)}
+  const dots=(x,y,sc,rad)=>{MEDALS.forEach((q,i)=>{ctx.beginPath();ctx.arc(x+(i-1)*rad*3,y,rad,0,7);ctx.fillStyle=sc>=q[2]?q[1]:'rgba(0,0,0,0)';ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke()})};
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  if(c&&c.state!=='out'){const run=c.t0>0,left=run?Math.max(0,T-(r.time-c.t0)):T,sc=c.state==='end'?c.score:run?Math.round(r.score-c.s0):0,w=190,x0=MX-w/2;
+    ctx.fillStyle='rgba(255,255,255,0.75)';ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.rect(x0,10,w,9);ctx.fill();
+    ctx.fillStyle=left<8?C.hot:C.ink;ctx.fillRect(x0,10,w*left/T,9);ctx.beginPath();ctx.rect(x0,10,w,9);ctx.stroke();
+    ctx.fillStyle=C.ink;ctx.font='700 22px '+FONT;ctx.fillText(run?fmtN(sc):Math.round(T)+' s',MX,36);dots(MX,56,sc,5);
+    if(SAVE.course){ctx.fillStyle=C.mute;ctx.font='11px '+FONT;ctx.textAlign='left';ctx.fillText('best '+fmtN(SAVE.course),MX+28,56)}}
+  else if(courseShow){const a=(performance.now()-courseShow.t)/1000;if(a>6){courseShow=null}else{const q=courseShow,al=a<5?1:6-a,w=230,h=74,y0=70;ctx.globalAlpha=al;
+    ctx.fillStyle=C.paper;ctx.strokeStyle=C.ink;ctx.lineWidth=2.5;ctx.beginPath();ctx.rect(MX-w/2,y0,w,h);ctx.fill();ctx.stroke();
+    ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.font='700 28px '+FONT;ctx.fillText(fmtN(q.sc),MX,y0+24);dots(MX,y0+48,q.sc,6);
+    ctx.font=(q.best?'700 ':'')+'12px '+FONT;ctx.fillStyle=q.best?C.ink:C.mute;ctx.fillText(q.best?(q.was?'new best (was '+fmtN(q.was)+')':'first best'):'best '+fmtN(q.was),MX,y0+64);ctx.globalAlpha=1}}
+  ctx.textAlign='left'}
 function coinGot(p,c,sx,sy){
   const r=sim.r;if(r.time-c.t>0.5)return;coinStreak=r.time-coinLast<1.2?coinStreak+1:0;coinLast=r.time;sfx('coin',{n:coinStreak});
   flyers.push({x:sx,y:sy,t:0,k:Math.min(1,coinStreak/10)});
@@ -2091,7 +2147,7 @@ function coinGot(p,c,sx,sy){
 // does not count). The best ever is kept. THE BELT is an honour for all the trick points ever scored, kept between games.
 const BELTS=[['WHITE','#ffffff',0],['YELLOW','#f2c230',5e3],['ORANGE','#ff8a1f',15e3],['GREEN','#2e9e5b',35e3],['BLUE','#2b6fd6',7e4],['PURPLE','#7b4bc4',12e4],['BROWN','#7a4a2a',18e4],
   ['BLACK','#12202c',25e4],['BLACK II','#12202c',6e5],['BLACK III','#12202c',12e5],['BLACK IV','#12202c',2e6],['BLACK V','#12202c',3e6]];
-let SAVE={life:0,best:0,mins:0};try{const q=JSON.parse(localStorage.getItem('shapeRider.v1'));if(q&&q.life>=0)SAVE=Object.assign(SAVE,q)}catch(e){}
+let SAVE={life:0,best:0,mins:0,course:0};try{const q=JSON.parse(localStorage.getItem('shapeRider.v1'));if(q&&q.life>=0)SAVE=Object.assign(SAVE,q)}catch(e){}
 const beltOf=v=>{let i=0;while(i+1<BELTS.length&&v>=BELTS[i+1][2])i++;return i};
 const bk=new Array(60).fill(0);let hScore=0,hT=0,rate=0,saveT=0,beltWas=beltOf(SAVE.life),beltFlash=null;
 function honour(dt){
@@ -2100,7 +2156,7 @@ function honour(dt){
   if(!sim.D.idle){hT+=dt;SAVE.mins+=dt/60;if(hT>=1){hT-=1;bk.pop();bk.unshift(0)}}
   rate=0;for(const v of bk)rate+=v;if(rate>SAVE.best)SAVE.best=rate;
   const b=beltOf(SAVE.life);if(b>beltWas){beltWas=b;beltFlash={t:performance.now(),i:b};sfx('belt');buzz(80);saveT=0}
-  if((saveT-=dt)<=0){saveT=5;try{localStorage.setItem('shapeRider.v1',JSON.stringify({life:Math.round(SAVE.life),best:Math.round(SAVE.best),mins:+SAVE.mins.toFixed(2)}))}catch(e){}}}
+  if((saveT-=dt)<=0){saveT=5;try{localStorage.setItem('shapeRider.v1',JSON.stringify({life:Math.round(SAVE.life),best:Math.round(SAVE.best),mins:+SAVE.mins.toFixed(2),course:Math.round(SAVE.course||0)}))}catch(e){}}}
 function beltChip(x,y,w,h,i){ctx.fillStyle=BELTS[i][1];ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(x,y,w,h);ctx.fill();ctx.stroke();
   ctx.fillStyle=C.coin;for(let k=0;k<i-7;k++)ctx.fillRect(x+w-5-k*4,y+1,2,h-2)}                 // a gold stripe for each degree past black
 const fmtN=v=>Math.round(v).toLocaleString('en-US');
@@ -2186,6 +2242,9 @@ function draw(dt){
     if(showScene&&p.i>0&&!p.curve&&ps[p.i-1]&&ps[p.i-1].loc!==p.loc)drawGate(p,LL);
     p.tracks.forEach((t,bi)=>{
       if(t.ghost)return;
+      if(p.fork&&p.fork.course&&bi===p.fork.hi&&sim.D.forkP===p){const fx=p.fork.lx,fy=sim.tY(t,fx)-34;ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.lineCap='round';       // the road to the course: a small arch under three medals
+        ctx.beginPath();ctx.moveTo(fx-16,fy+22);ctx.lineTo(fx-16,fy-6);ctx.arc(fx,fy-6,16,Math.PI,0);ctx.lineTo(fx+16,fy+22);ctx.stroke();ctx.lineCap='butt';
+        MEDALS.forEach((q,i)=>{ctx.beginPath();ctx.arc(fx+(i-1)*17,fy-40,6.5,0,7);ctx.fillStyle=q[1];ctx.fill();ctx.lineWidth=1.8;ctx.stroke()})}
       if(showScene)drawDecor(p,t,bi,LL);
       if(p.grip){ctx.strokeStyle=C.rail;ctx.lineWidth=3;ctx.beginPath();for(let j=1;j<t.n;j+=2){const x=t.x0+j*sim.DX,f1=sim.tS(t,x),q=Math.sqrt(1+f1*f1),nx=f1/q*9,ny=-9/q;ctx.moveTo(x-nx,t.y[j]-ny);ctx.lineTo(x+nx,t.y[j]+ny)}ctx.stroke()}
       const i0=Math.max(0,Math.floor((camX-t.x0)/sim.DX)),i1=Math.min(t.n,Math.ceil((camX+viewW-t.x0)/sim.DX));
@@ -2321,6 +2380,7 @@ function draw(dt){
   for(let i=rings.length-1;i>=0;i--){const g=rings[i];g.t+=dt;const k=g.t/0.45;if(k>=1){rings.splice(i,1);continue}ctx.strokeStyle=C.coin;ctx.globalAlpha=1-k;ctx.lineWidth=5*(1-k)+1;ctx.beginPath();ctx.arc(g.x,g.y,12+70*k,0,7);ctx.stroke();ctx.beginPath();ctx.arc(g.x,g.y,6+38*k,0,7);ctx.stroke();ctx.globalAlpha=1}
   if(beltFlash){const k=(performance.now()-beltFlash.t)/2600;if(k>=1)beltFlash=null;else{ctx.globalAlpha=Math.min(1,4*(1-k));const nm=BELTS[beltFlash.i][0]+' BELT';ctx.font='700 20px '+FONT;ctx.textAlign='center';const tw2=ctx.measureText(nm).width;beltChip(W/2-tw2/2-46,H*0.4-9,36,18,beltFlash.i);ctx.fillStyle=C.ink;ctx.fillText(nm,W/2+8,H*0.4+1);ctx.textAlign='left';ctx.globalAlpha=1}}
   const cb=r.combo,cage=cb?r.time-cb.t:9,MX=W*0.5;
+  courseHud(MX);
   if(cb&&cage<1.3){                                                              // what you just landed, flashed for a second: icons, not sentences
     const wOf=it=>it.k==='shape'?32:it.n===1?30:50;let wd=16+60+(cb.ult?48:0);for(const it of cb.items)wd+=wOf(it);
     const pop=1+0.45*Math.max(0,1-cage/0.14),y0=72,hh=34,cy=y0+hh/2;let x=MX-wd/2+8;
