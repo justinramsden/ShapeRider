@@ -9,7 +9,7 @@
 /* Cold snow field, navy ink line. One colour per idea: heavy indigo, air teal, rail amber, coins gold, danger red. The whole screen is the control surface; only the ultimates are buttons. */
 :root{--snow:#e7edf1;--ink:#12222e;--mute:#6f818d;--hot:#d7263d;--air:#1b8a9e;--panel:#f6f9fb;color-scheme:light;
 --body:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-html,body{height:100%;margin:0;background:var(--snow);color:var(--ink);font:13px/1.4 var(--body);overflow:hidden;overscroll-behavior:none;
+html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;background:var(--snow);color:var(--ink);font:13px/1.4 var(--body);overflow:hidden;overscroll-behavior:none;
 -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 48</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 49</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -1356,6 +1356,12 @@ const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let dpr=1,viewW=1300,viewWo=1300,camX=0,camY=0,camYo=sim.r.y-300,camW=0,pox=300,poy=0,pvw=1300,startIdx=0,showCard=true,showDir=false;
 function resize(){dpr=Math.min(3,window.devicePixelRatio||1);cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr)}
 addEventListener('resize',resize);resize();
+// THE PAGE MUST NEVER SIT SCROLLED (build 49). On a phone the browser can slide the page under its toolbar; then every button is drawn
+// in one place and answers touches in another, lower down. The page is pinned in CSS, and any slide that still happens is undone here.
+function pin(){if(window.scrollY||window.scrollX||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}}
+addEventListener('scroll',pin,{passive:true});addEventListener('orientationchange',()=>{setTimeout(pin,60);setTimeout(()=>{pin();resize()},400)});
+if(window.visualViewport){visualViewport.addEventListener('resize',()=>{pin();resize()});visualViewport.addEventListener('scroll',pin)}
+function viewInfo(){const v=window.visualViewport;return'view '+innerWidth+'x'+innerHeight+(v?', visible '+Math.round(v.width)+'x'+Math.round(v.height)+' at '+Math.round(v.offsetLeft)+','+Math.round(v.offsetTop)+' scale '+(+v.scale.toFixed(2)):'')+', scrolled '+Math.round(window.scrollX)+','+Math.round(window.scrollY)+(navigator.standalone?', home screen app':'')}
 function reset(){seed=(seed*31+11)%100000;sim=createSim(seed,P,SHAPE_PACKS);startIdx=0;camYo=sim.r.y-300;camW=0;pox=300;poy=0;echo.length=0;airChain='';fx.length=0;wfx.length=0;glyphs.length=0;seenPop=0;seenCombo=0;upsWas=0;if(noteUp||noteHold){noteHold=true;sim.hold(true)}}
 
 // ---- input: every touch is either a hold or a stroke, read from the direction of motion ----
@@ -1591,7 +1597,7 @@ document.getElementById('b_bench').onclick=function(){
     box.textContent='testing '+k+' of '+names.length+'...\n'+out.join('\n');setTimeout(one,10)})()};
 document.getElementById('bench').onclick=function(){this.hidden=true};
 document.getElementById('b_copy').onclick=function(){
-  const d=sim.D,ch=settingsChanged(),txt='build '+BUILD+', '+(ch.length?'changed from defaults: '+ch.join(', '):'all settings at defaults')+' | challenge '+P.challenge+', cycle '+P.cycle+', gravity '+P.g+', heavy '+P.heavy+', spring '+P.pop+', hold '+P.hold+', spin '+P.spin+', float '+P.float+', rail '+P.rail+
+  const d=sim.D,ch=settingsChanged(),txt='build '+BUILD+', '+viewInfo()+', '+(ch.length?'changed from defaults: '+ch.join(', '):'all settings at defaults')+' | challenge '+P.challenge+', cycle '+P.cycle+', gravity '+P.g+', heavy '+P.heavy+', spring '+P.pop+', hold '+P.hold+', spin '+P.spin+', float '+P.float+', rail '+P.rail+
     ' | belt '+BELTS[beltOf(SAVE.life)][0]+', lifetime points '+Math.round(SAVE.life)+', minutes played '+SAVE.mins.toFixed(1)+', best per minute '+Math.round(SAVE.best)+', sound '+JSON.stringify(MOD)+
     ' | skill '+d.skill.toFixed(2)+', coins '+sim.r.coins+', style '+sim.r.score+', falls '+sim.r.falls+', hits '+sim.r.hits+', ultras '+sim.r.ults+', rushes '+sim.r.rushes+', loot '+sim.r.loots+', yo-yos '+sim.r.yos+' ('+sim.r.yoPts+' points), forks '+sim.r.forks+', boosts '+sim.r.pkGot+'/'+sim.r.pkAll+', grind tricks '+sim.r.grinds+', levels '+sim.r.lv.slice(1).join('/')+', time '+Math.round(sim.r.time)+'s';
   const done=m=>{this.textContent=m;setTimeout(()=>this.textContent='Copy settings',1400)};
@@ -1759,7 +1765,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=48;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=49;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
