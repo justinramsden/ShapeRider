@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 64</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 65</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -1831,7 +1831,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=64;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=65;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -1901,7 +1901,18 @@ function sceneChunk(L,li){const lay=SCN[li],CW=640,STEP=10,n=CW/STEP,p=sim.piece
   const h=new Float32Array(n+1),k=li*17+1;
   for(let j=0;j<=n;j++){const t=j/n,e=Math.min(1,t/0.4),w=L.W+(W-L.W)*e,a=L.A+(A-L.A)*e;if(j>0)L.ph+=STEP/w;
     h[j]=lv0+(lv1-lv0)*t+a*(1.3*sNoise(L.ph,k)+0.7*sNoise(L.ph*2.3+50,k+1)-1)}
-  L.W=W;L.A=A;L.level=lv1;return{u0:L.uEnd,step:STEP,n,h,reg,u1:(L.uEnd+=CW)}}
+  let gl=null;if(li===0){if((L.glGap||0)<=0&&sHash(L.i||0,77)<0.3){gl={u:L.uEnd+CW/2,code:TRICKS[(sHash(L.i||0,78)*TRICKS.length)|0],y:0.2+0.12*sHash(L.i||0,79),ph:sHash(L.i||0,80)*9};L.glGap=2}else L.glGap=(L.glGap||0)-1;L.i=(L.i||0)+1}
+  L.W=W;L.A=A;L.level=lv1;return{u0:L.uEnd,step:STEP,n,h,reg,gl,u1:(L.uEnd+=CW)}}
+// GIANT TRICK SHAPES (build 65). The landmarks of this world are the shapes its riders draw. About once a minute one of the six trick
+// shapes (Scoop, Hook, Kick, Flick, Bowl, Wrap) hangs huge and faint in the far distance, behind the farthest Line, drawn the way
+// the trick card draws it: a dot where the stroke starts, an arrow where it ends. It bobs slowly (still under reduced motion).
+const TRICKS=['DR','DL','RU','LU','DRU','RDL'];
+function drawBigGlyph(code,x,y,s,w){const V={D:[0,1],U:[0,-1],R:[1,0],L:[-1,0]},pts=[[0,0]];for(const c of code){const v=V[c],q=pts[pts.length-1];pts.push([q[0]+v[0],q[1]+v[1]])}
+  let a=1e9,b=-1e9,c2=1e9,d=-1e9;for(const q of pts){a=Math.min(a,q[0]);b=Math.max(b,q[0]);c2=Math.min(c2,q[1]);d=Math.max(d,q[1])}
+  const P2=pts.map(q=>[x+(q[0]-(a+b)/2)*s,y+(q[1]-(c2+d)/2)*s]),e=P2[P2.length-1],f=P2[P2.length-2],ang=Math.atan2(e[1]-f[1],e[0]-f[0]);
+  ctx.lineWidth=w;ctx.beginPath();for(const q of P2)ctx.lineTo(q[0],q[1]);ctx.stroke();
+  ctx.beginPath();ctx.arc(P2[0][0],P2[0][1],w*1.5,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(e[0]+Math.cos(ang)*w*3,e[1]+Math.sin(ang)*w*3);ctx.lineTo(e[0]+Math.cos(ang+2.2)*w*2.6,e[1]+Math.sin(ang+2.2)*w*2.6);ctx.lineTo(e[0]+Math.cos(ang-2.2)*w*2.6,e[1]+Math.sin(ang-2.2)*w*2.6);ctx.closePath();ctx.fill()}
 function sceneY(L,u){for(const c of L.chunks)if(u>=c.u0&&u<c.u1){const q=(u-c.u0)/c.step,j=Math.floor(q),f=q-j;return c.h[j]*(1-f)+c.h[Math.min(c.n,j+1)]*f}return null}
 function drawScene(dt,sc,cw,ch){
   if(!scene)scene={ys:camY,layers:SCN.map(()=>null),t:0};
@@ -1912,6 +1923,8 @@ function drawScene(dt,sc,cw,ch){
     let L=scene.layers[li];if(!L||L.uEnd<u0-2000||L.chunks[0]&&L.chunks[0].u0>u0)L=scene.layers[li]={uEnd:Math.floor(u0/640)*640-640,ph:li*31,W:420,A:lay.amp,level:0,chunks:[],dots:null,uWas:u0};
     while(L.uEnd<uR+100)L.chunks.push(sceneChunk(L,li));while(L.chunks.length&&L.chunks[0].u1<u0-50)L.chunks.shift();
     const oy=Math.max(-0.06*ch,Math.min(0.06*ch,-(camY-scene.ys)*sc*lay.f));
+    if(li===0)for(const c of L.chunks)if(c.gl){const gx=(c.gl.u-u0)*sc;if(gx<-ch*0.3||gx>cw+ch*0.3)continue;
+      ctx.strokeStyle=ctx.fillStyle=mix((sim.locales[c.reg]||sim.locales.meadow).line,0.12);drawBigGlyph(c.gl.code,gx,ch*c.gl.y+oy+(calm?0:Math.sin(scene.t*0.5+c.gl.ph)*ch*0.012),ch*0.2,7*K)}
     ctx.lineWidth=lay.w*K;
     for(const c of L.chunks){ctx.strokeStyle=mix((sim.locales[c.reg]||sim.locales.meadow).line,lay.ink);ctx.beginPath();
       for(let j=0;j<=c.n;j++)ctx.lineTo((c.u0+j*c.step-u0)*sc,ch*(lay.base-c.h[j])+oy);ctx.stroke()}
@@ -1946,14 +1959,20 @@ function drawDecor(p,t,bi,LL){if(p.curve||t.kind||t.ghost||p.grip||t.rail)return
     else if(reg==='terraces'){for(let i=-1;i<=2;i++){const [ax,ay]=at(i*8,-7),[bx,by]=at(i*8-8,-19);ctx.moveTo(ax,ay);ctx.lineTo(bx,by)}ctx.stroke()}
     else{const r1=5+3*h2,[ax,ay]=at(0,-8-r1);ctx.arc(ax,ay,r1,0,7);if(h2>0.5){const [bx,by]=at(r1+8,-8-r1*0.6);ctx.moveTo(bx+2.5,by);ctx.arc(bx,by,2.5,0,7)}ctx.stroke()}}
   ctx.lineCap='butt'}
-// REGION GATES (build 62). Where a new region begins, a tall pale arch stands over the line with the region's name above it: the rider
-// passes through. Drawn behind the line in a faint tint of the new region's line colour, so it never reads as a wall to jump.
-const GATE={meadow:'MEADOW',dunes:'DUNES',peaks:'PEAKS',terraces:'TERRACES',hollows:'HOLLOWS'};
+// REGION GATES (build 62; build 65: the region's mark, not its name). Where a new region begins, a pale arch stands over the line with
+// that region's mark drawn large above it (ticks, dots, chevrons, hatching or rings: the same mark that runs under its ground). The
+// rider passes through. Drawn behind the line in a faint tint of the new region's line colour, so it never reads as a wall to jump.
 function drawGate(p,LL){const t=p.tracks[p.main||0],x=t.x0+40;if(x<camX-300||x>camX+viewW+300)return;
-  const y=sim.tY(t,x),W2=95,H=175,col=sMix(LL.line,0.3);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=7;ctx.lineCap='round';
+  const y=sim.tY(t,x),W2=95,H=175,col=sMix(LL.line,0.3);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';
   ctx.globalAlpha=0.55;ctx.beginPath();ctx.moveTo(x-W2,y+40);ctx.lineTo(x-W2,y-H+W2);ctx.arc(x,y-H+W2,W2,Math.PI,0);ctx.lineTo(x+W2,y+40);ctx.stroke();
   ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-H+W2,W2-14,Math.PI,0);ctx.stroke();
-  ctx.font='700 34px '+FONT;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(GATE[p.loc]||String(p.loc||'').toUpperCase(),x,y-H-14);ctx.globalAlpha=1;ctx.lineCap='butt'}
+  const reg=p.loc,my=y-H-34;ctx.lineWidth=5;ctx.beginPath();
+  if(reg==='dunes'){for(let i=-2;i<=2;i++){ctx.moveTo(x+i*24+6,my);ctx.arc(x+i*24,my,6,0,7)}ctx.fill()}
+  else if(reg==='peaks'){for(const d of[-10,10]){ctx.moveTo(x-22,my+d-10);ctx.lineTo(x,my+d+10);ctx.lineTo(x+22,my+d-10)}ctx.stroke()}
+  else if(reg==='terraces'){for(let i=-2;i<=1;i++){ctx.moveTo(x+i*20+22,my-18);ctx.lineTo(x+i*20,my+18)}ctx.stroke()}
+  else if(reg==='hollows'){ctx.arc(x-10,my,16,0,7);ctx.moveTo(x+30,my+6);ctx.arc(x+24,my+6,6,0,7);ctx.stroke()}
+  else{for(let i=-2;i<=2;i++){ctx.moveTo(x+i*18,my-12);ctx.lineTo(x+i*18,my+(i===0?20:6))}ctx.stroke()}
+  ctx.globalAlpha=1;ctx.lineCap='butt'}
 // MOTES (build 64; replaces the pollen, sand, snow, leaves and dust of build 61). A few small geometric marks float on the screen
 // behind the line, one kind per region, in a faint tint of its line colour. They barely drift on their own; they slide against the
 // camera and stretch into streaks as you speed up, so what they show is motion, not weather. Each lives a few seconds and comes back
