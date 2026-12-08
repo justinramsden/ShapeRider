@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 69</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 70</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -1126,6 +1126,9 @@ function createSim(seed,P,packs){
   // THE SHIELD takes the next hit for you and breaks. It works by itself, so there is never a decision to save it for later. Two at most,
   // and the second costs much more. THE SWORD reaches a boss's weak point from lower down and counts double; it lasts three strikes.
   sell({key:'shield',name:'SHIELD',cap:2,price:n=>n?900:300,say:'takes one hit for you, and is spent'});
+  // THE TORCH (build 70) is a light carried above the ball. On its own it does nothing: it is the answer to something that fears fire
+  // (FOES: weak:'torch'). It does not wear out and is cheap, so it is the first thing a new rider can afford.
+  sell({key:'torch',name:'TORCH',cap:1,price:()=>150,say:'a light to carry'});
   sell({key:'sword',name:'SWORD',cap:1,price:()=>500,need:2500,say:'cuts guards down, at a cost; bosses fall faster',got:()=>{r.sword=3}});
   function shielded(o){if(!(r.own.shield>0))return false;r.own.shield--;o.hit=o.done=true;r.safeT=1;r.shT=r.time;r.sqv+=4;say('SHIELD');note('used',0,'SHIELD');return true}
   function upgrade(i){
@@ -1596,11 +1599,11 @@ function shopDraw(){const r=sim.r,all=sim.shop(),mk=(key,html,no)=>{const b=docu
   sayPanel('granny',shopLine);const r1=document.createElement('div'),r2=document.createElement('div');r1.className=r2.className='row';
   for(const i of[1,2,3]){const o=all.find(q=>q.key==='up'+i);r1.appendChild(mk('up'+i,'<b>'+sim.PNAME[i]+'</b>'+(o?o.line+'<br>'+o.price+' coins':'top level'),!o||r.coins<o.price))}
   const lk=o=>fmtN(o.lock)+'/min';
-  for(const k of['shield','sword']){const o=all.find(q=>q.key===k);r2.appendChild(mk(k,'<b>'+k.toUpperCase()+'</b>'+(o?(o.lock?lk(o):o.price+' coins'):k==='shield'?'two held':'in hand'),!o||o.lock||r.coins<o.price))}
+  for(const k of['torch','shield','sword']){const o=all.find(q=>q.key===k);r2.appendChild(mk(k,'<b>'+k.toUpperCase()+'</b>'+(o?(o.lock?lk(o):o.price+' coins'):k==='shield'?'two held':k==='torch'?'lit':'in hand'),!o||o.lock||r.coins<o.price))}
   if(shopFeat){const o=all.find(q=>q.key===shopFeat.key);if(o&&o.lock){r2.appendChild(mk(shopFeat.key,'<b>'+shopFeat.name+'</b>'+lk(o),true))}else r2.appendChild(mk(shopFeat.key,'<b>'+shopFeat.name+'</b>'+(o?o.price+' coins':'sold'),!o||r.coins<o.price))}
   const g=document.createElement('button');g.className='go';g.dataset.go=1;g.innerHTML='<b>ride on</b>';r2.appendChild(g);tipEl.appendChild(r1);tipEl.appendChild(r2);shopSig=r.coins+'|'+all.map(o=>o.key).join()+'|'+r.lv.join()+'|'+shopLine}
 function shopTap(b){const r=sim.r,key=b.dataset.buy,o=sim.shop().find(q=>q.key===key);npcIcon={key,t:performance.now()};
-  if(!o)shopLine=/^up/.test(key)?'That one is as good as I can make it, dear.':key==='shield'?'Two is all you can carry, dear.':key==='sword'?'One sword at a time. You only have the one wheel.':'All gone, that one.';
+  if(!o)shopLine=/^up/.test(key)?'That one is as good as I can make it, dear.':key==='shield'?'Two is all you can carry, dear.':key==='sword'?'One sword at a time. You only have the one wheel.':key==='torch'?'It is still burning, dear. One is plenty.':'All gone, that one.';
   else if(o.lock)shopLine='Ride a best of '+fmtN(o.lock)+' a minute, dear, and I will have it for you.';
   else if(r.coins<o.price)shopLine='That is '+o.price+' coins, dear. You have '+r.coins+'.';
   else{buyFlag=key;shopLine=SHOPBUY[(Math.random()*SHOPBUY.length)|0]}
@@ -1612,6 +1615,7 @@ function drawIcon(g,key,x,y){const ink='#12202c',gold='#f2c230',teal='#1b8a9e',c
   else if(key==='lowg'){ci(0,8,6,'#f6f7f9');for(const[a,b,rr]of[[-10,-4,3],[2,-10,4],[11,-1,2.5]])ci(a,b,rr,teal)}
   else if(key==='shield'){g.beginPath();g.arc(x,y-2,13,Math.PI,0);g.lineTo(x+13,y+2);g.quadraticCurveTo(x+10,y+13,x,y+17);g.quadraticCurveTo(x-10,y+13,x-13,y+2);g.closePath();g.fillStyle=teal;g.fill();g.stroke();ci(0,2,4,'#f6f7f9')}
   else if(key==='sword'){li(-10,12,11,-13);li(-11,2,-1,12);ci(-12,14,2.5,gold)}
+  else if(key==='torch'){g.lineWidth=4;li(0,16,0,0);g.lineWidth=2;g.beginPath();g.moveTo(x,y-17);g.quadraticCurveTo(x+10,y-6,x,y+1);g.quadraticCurveTo(x-10,y-6,x,y-17);g.fillStyle='#f28c28';g.fill();g.stroke();ci(0,-4,2.5,gold)}
   else if(key==='up1'){ci(-9,2,5,teal);ci(1,-4,5,teal);ci(10,3,5,teal);li(-9,2,1,-4);li(1,-4,10,3)}
   else if(key==='up2'){ci(0,3,9,teal);for(let k=0;k<5;k++){const a=-Math.PI/2+(k-2)*0.5;li(13*Math.cos(a),3+13*Math.sin(a),19*Math.cos(a),3+19*Math.sin(a))}}
   else if(key==='up3'){ci(6,0,8,gold);li(-16,-6,-6,-6);li(-18,0,-5,0);li(-16,6,-6,6)}
@@ -1869,7 +1873,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=69;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=70;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -2189,7 +2193,14 @@ function draw(dt){
       ctx.strokeStyle='#cfd8de';ctx.lineWidth=2.4*k;ctx.beginPath();ctx.moveTo(h[0],h[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();
       ctx.strokeStyle=C.ink;ctx.lineWidth=3*k;ctx.beginPath();ctx.moveTo(g1[0],g1[1]);ctx.lineTo(g2[0],g2[1]);ctx.stroke();ctx.lineCap='butt';
       ctx.fillStyle=C.coin;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(pm[0],pm[1],3*k,0,7);ctx.fill();ctx.stroke();
-      for(let j=0;j<r.sword;j++){const q=P(hx+dx*(13+7*j)*k,hy+dy*(13+7*j)*k);ctx.fillStyle=C.coin;ctx.beginPath();ctx.arc(q[0],q[1],2*k,0,7);ctx.fill()}}}   // a gold stud for each strike left
+      for(let j=0;j<r.sword;j++){const q=P(hx+dx*(13+7*j)*k,hy+dy*(13+7*j)*k);ctx.fillStyle=C.coin;ctx.beginPath();ctx.arc(q[0],q[1],2*k,0,7);ctx.fill()}}   // a gold stud for each strike left
+    if(r.own.torch){const a0=-2.0,hx=A*0.95*Math.cos(a0),hy=B*0.95*Math.sin(a0),dx=Math.cos(-1.95),dy=Math.sin(-1.95),L=20*k;        // held up behind the crown, clear of the sword and the shield plates
+      const h=P(hx,hy),t=P(hx+dx*L,hy+dy*L),fl=calm?0:Math.sin(performance.now()/90)+0.6*Math.sin(performance.now()/37),F=(13+2*fl)*k;
+      ctx.strokeStyle=C.ink;ctx.lineWidth=6*k;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(h[0],h[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();
+      ctx.strokeStyle='#8a6234';ctx.lineWidth=3*k;ctx.beginPath();ctx.moveTo(h[0],h[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.lineCap='butt';
+      // the flame always points up the screen, whatever the ball is doing, and leans back with speed
+      const lean=-Math.min(8,r.speed/120)*k,tip=[t[0]+lean,t[1]-F*1.5];ctx.beginPath();ctx.moveTo(tip[0],tip[1]);ctx.quadraticCurveTo(t[0]+F*0.8,t[1]-F*0.4,t[0],t[1]+F*0.35);ctx.quadraticCurveTo(t[0]-F*0.8,t[1]-F*0.4,tip[0],tip[1]);
+      ctx.fillStyle='#f28c28';ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.8;ctx.stroke();ctx.fillStyle=C.coin;ctx.beginPath();ctx.arc(t[0]+lean*0.3,t[1]-F*0.25,F*0.3,0,7);ctx.fill()}}
   ctx.globalAlpha=1;
 
   // ---- screen space ----
