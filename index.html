@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 49</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 50</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -1142,9 +1142,10 @@ function createSim(seed,P,packs){
     let grade=u||!r.spun?0:d<0.55?0:d<1.1?1:2;if((r.assist||r.hang)&&grade>1)grade=1;   // a traced shape, or one still being traced, can land rough but never wipes out
     if(!u&&r.roll&&grade<1)grade=1;                                                // landing halfway through a roll is sketchy
     const tl=tally();
-    attach(r.pi,ti,1,vt,grade===0?1:grade===1?0.8:0.4);r.sqv+=Math.min(8,-vn*0.012);r.rolls=0;
+    const vxWas=r.vx;attach(r.pi,ti,1,vt,grade===0?1:grade===1?0.8:0.4);r.sqv+=Math.min(8,-vn*0.012);r.rolls=0;
+    const slam=!u&&grade===0&&f1<-0.1&&vxWas>220&&r.v<0.7*vxWas;               // build 50: landing into a rising slope that eats 30% or more of the forward speed costs momentum like a rough landing
     if(r.hole){if(r.pi>r.hole.i&&r.hole.d>=0.1&&r.hole.acted)outcome(true,r.hole.d);r.hole=null}
-    if(grade===2)fail('crash',0.3,0.3);else if(grade===1){lose('rough');say('rough')}
+    if(grade===2)fail('crash',0.3,0.3);else if(grade===1){lose('rough');say('rough')}else if(slam){r.slams=(r.slams||0)+1;lose('rough');say('hard landing')}
     else if(tl.air>0.3||u)pay(tl,grade,u);
     if(yoWas)yoLand(u);
     if(u)finishUlt();
@@ -1765,7 +1766,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=49;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=50;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -2062,7 +2063,7 @@ function draw(dt){
         if(it.n!==1){ctx.font='700 11px '+FONT;ctx.fillText('x'+it.n,x+24,cy+1)}}
       x+=wOf(it)}
     ctx.fillStyle=cb.grade?C.coin:'#fff';ctx.font='700 14px '+FONT;ctx.textAlign='right';ctx.fillText('+'+cb.pts,MX+wd/2-8,cy+1);ctx.restore();
-  }else if(r.msgT>0){ctx.globalAlpha=Math.min(1,r.msgT*2);const lost=r.time-r.lossT<1.6&&r.lossAmt>=0.005?'   \u2212\u00d7'+r.lossAmt.toFixed(2):'';ctx.fillStyle=lost||/hit|crash|rough|fell|slipped|misfire|need|no room|recharging/.test(r.msg)?C.hot:C.ink;ctx.textAlign='center';ctx.textBaseline='top';
+  }else if(r.msgT>0){ctx.globalAlpha=Math.min(1,r.msgT*2);const lost=r.time-r.lossT<1.6&&r.lossAmt>=0.005?'   \u2212\u00d7'+r.lossAmt.toFixed(2):'';ctx.fillStyle=lost||/hit|crash|rough|hard landing|fell|slipped|misfire|need|no room|recharging/.test(r.msg)?C.hot:C.ink;ctx.textAlign='center';ctx.textBaseline='top';
     ctx.font='700 15px '+FONT;ctx.fillText(r.msg+lost,MX,68);ctx.globalAlpha=1}
   // THE MIRROR'S ROUTINE, on the screen: its shapes appear one by one as it performs them, then wait, pulsing, with the score to beat
   {const e=sim.D.enc;if(e&&e.seq&&e.seq.length&&(e.st==='show'||e.st==='turn')){const n=e.seq.length,shown=e.st==='turn'?n:Math.min(n,Math.floor(e.stT/0.42)+1),bw=n*54+(e.st==='turn'?96:16),bx=W/2-bw/2,by=106,pu=e.st==='turn'?0.5+0.5*Math.sin(r.time*6):1;
