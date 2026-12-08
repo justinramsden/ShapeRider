@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 65</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 66</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -1831,7 +1831,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=65;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=66;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -1938,40 +1938,35 @@ function drawScene(dt,sc,cw,ch){
       ctx.beginPath();ctx.arc((d.u-u0)*sc,ch*(lay.base-y)+oy-lay.r*K-lay.w*K*0.5-hop,lay.r*K,0,7);ctx.fill()}}
   ctx.lineCap='butt'}
 const sMix=(hex,t)=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),b=bgRGB||c;return'rgb('+b.map((v,i)=>Math.round(v+(c[i]-v)*t)).join(',')+')'};
-// MARKS UNDER THE LINE (build 64; replaces the grass, sand ripples, rocks, stone and crystals of build 61). Each region has its own
-// abstract mark, repeated along ordinary ground in a pale tint of its line colour: nothing that looks like a thing from a place.
-// Every mark sits under the line, so nothing new stands on the riding surface where a hazard could be. Placed from the piece's
-// number, so they never move or change. None near an obstacle, a lip or a ledge, and none on rails or coloured track.
-//   meadow: ticks, like a ruler.  dunes: a row of dots.  peaks: open chevrons.  terraces: slanted hatching.  hollows: small rings.
+// BEADS ON THE LINE (build 66; replaces the marks under the line of build 64, which made the Line look like the top of a hill). The
+// Line is a wire in empty space, so its only decoration is threaded onto it: small marks centred on the Line, showing equally above
+// and below, like beads on a string or bar lines on a stave. One kind per region, in a pale tint of its line colour, drawn before the
+// Line so the Line runs through them. Placed from the piece's number, so they never move. None near an obstacle, a lip or a ledge,
+// and none on rails or coloured track.
+//   meadow: a cross-tick.  dunes: a bead.  peaks: a diamond.  terraces: a double tick.  hollows: a ring.
+function regionMark(reg,x,y,tx,ty,k){const nx=-ty,ny=tx,P=(a,b)=>[x+(a*tx+b*nx)*k,y+(a*ty+b*ny)*k];ctx.lineWidth=2.5*k;ctx.beginPath();   // a along the Line, b across it
+  if(reg==='dunes'){ctx.arc(x,y,6*k,0,7);ctx.fill()}
+  else if(reg==='peaks'){const [a,b]=P(-8,0),[c,d]=P(0,-8),[e,f]=P(8,0),[g,h]=P(0,8);ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.lineTo(e,f);ctx.lineTo(g,h);ctx.closePath();ctx.fill()}
+  else if(reg==='terraces'){for(const o of[-3.5,3.5]){const [a,b]=P(o,-9),[c,d]=P(o,9);ctx.moveTo(a,b);ctx.lineTo(c,d)}ctx.stroke()}
+  else if(reg==='hollows'){ctx.arc(x,y,8*k,0,7);ctx.stroke()}
+  else{const [a,b]=P(0,-10),[c,d]=P(0,10);ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}}
 function drawDecor(p,t,bi,LL){if(p.curve||t.kind||t.ghost||p.grip||t.rail)return;
   const x0=Math.max(t.x0+30,camX-30),x1=Math.min(t.x1-30,camX+viewW+30);if(x1<=x0)return;
-  const reg=p.loc||'meadow',col=sMix(LL.line,0.3);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';
+  const col=sMix(LL.line,0.42);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineCap='round';ctx.lineJoin='round';
   let x=t.x0+30,k=0;
-  while(x<x1){const h=sHash(p.i*7+bi,k),h2=sHash(p.i*7+bi,k+1000);x+=70+90*h;k++;if(x<x0||x>x1||x>t.x1-40)continue;
+  while(x<x1){const h=sHash(p.i*7+bi,k);x+=90+110*h;k++;if(x<x0||x>x1||x>t.x1-40)continue;
     if((t.lip||p.gap)&&x>t.x1-70||p.ledge&&x<t.x0+70)continue;
     let near=false;for(const o of t.obs)if(Math.abs(o.x-x)<80)near=true;if(near)continue;
-    const y=sim.tY(t,x),f=sim.tS(t,x),q=Math.sqrt(1+f*f),nx=f/q,ny=-1/q;          // (nx,ny): the normal pointing up out of the ground
-    const at=(a,b)=>[x+a/q+b*nx,y+a*f/q+b*ny];                                    // a along the slope, b out of it (negative = under the line)
-    ctx.beginPath();
-    if(reg==='meadow'){for(let i=-2;i<=2;i++){const [ax,ay]=at(i*7,-7),[bx,by]=at(i*7,i===0?-19:-13);ctx.moveTo(ax,ay);ctx.lineTo(bx,by)}ctx.stroke()}
-    else if(reg==='dunes'){const n=3+((h2*3)|0);for(let i=0;i<n;i++){const [ax,ay]=at((i-(n-1)/2)*11,-11);ctx.moveTo(ax+2.2,ay);ctx.arc(ax,ay,2.2,0,7)}ctx.fill()}
-    else if(reg==='peaks'){for(const d of[-9,-17]){const [ax,ay]=at(-8,d),[bx,by]=at(0,d-7),[cx,cy]=at(8,d);ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(cx,cy)}ctx.stroke()}
-    else if(reg==='terraces'){for(let i=-1;i<=2;i++){const [ax,ay]=at(i*8,-7),[bx,by]=at(i*8-8,-19);ctx.moveTo(ax,ay);ctx.lineTo(bx,by)}ctx.stroke()}
-    else{const r1=5+3*h2,[ax,ay]=at(0,-8-r1);ctx.arc(ax,ay,r1,0,7);if(h2>0.5){const [bx,by]=at(r1+8,-8-r1*0.6);ctx.moveTo(bx+2.5,by);ctx.arc(bx,by,2.5,0,7)}ctx.stroke()}}
+    const f=sim.tS(t,x),q=Math.sqrt(1+f*f);regionMark(p.loc||'meadow',x,sim.tY(t,x),1/q,f/q,1)}
   ctx.lineCap='butt'}
-// REGION GATES (build 62; build 65: the region's mark, not its name). Where a new region begins, a pale arch stands over the line with
-// that region's mark drawn large above it (ticks, dots, chevrons, hatching or rings: the same mark that runs under its ground). The
-// rider passes through. Drawn behind the line in a faint tint of the new region's line colour, so it never reads as a wall to jump.
+// REGION GATES (build 62; build 66: the region's bead). Where a new region begins, a pale arch stands over the line, and above it a
+// short piece of line carrying that region's bead, drawn large: the same bead that is threaded on its Line. The rider passes through.
+// Drawn behind the line in a faint tint of the new region's line colour, so it never reads as a wall to jump.
 function drawGate(p,LL){const t=p.tracks[p.main||0],x=t.x0+40;if(x<camX-300||x>camX+viewW+300)return;
   const y=sim.tY(t,x),W2=95,H=175,col=sMix(LL.line,0.3);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';
   ctx.globalAlpha=0.55;ctx.beginPath();ctx.moveTo(x-W2,y+40);ctx.lineTo(x-W2,y-H+W2);ctx.arc(x,y-H+W2,W2,Math.PI,0);ctx.lineTo(x+W2,y+40);ctx.stroke();
   ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-H+W2,W2-14,Math.PI,0);ctx.stroke();
-  const reg=p.loc,my=y-H-34;ctx.lineWidth=5;ctx.beginPath();
-  if(reg==='dunes'){for(let i=-2;i<=2;i++){ctx.moveTo(x+i*24+6,my);ctx.arc(x+i*24,my,6,0,7)}ctx.fill()}
-  else if(reg==='peaks'){for(const d of[-10,10]){ctx.moveTo(x-22,my+d-10);ctx.lineTo(x,my+d+10);ctx.lineTo(x+22,my+d-10)}ctx.stroke()}
-  else if(reg==='terraces'){for(let i=-2;i<=1;i++){ctx.moveTo(x+i*20+22,my-18);ctx.lineTo(x+i*20,my+18)}ctx.stroke()}
-  else if(reg==='hollows'){ctx.arc(x-10,my,16,0,7);ctx.moveTo(x+30,my+6);ctx.arc(x+24,my+6,6,0,7);ctx.stroke()}
-  else{for(let i=-2;i<=2;i++){ctx.moveTo(x+i*18,my-12);ctx.lineTo(x+i*18,my+(i===0?20:6))}ctx.stroke()}
+  const my=y-H-30;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-48,my);ctx.lineTo(x+48,my);ctx.stroke();regionMark(p.loc,x,my,1,0,2.2);
   ctx.globalAlpha=1;ctx.lineCap='butt'}
 // MOTES (build 64; replaces the pollen, sand, snow, leaves and dust of build 61). A few small geometric marks float on the screen
 // behind the line, one kind per region, in a faint tint of its line colour. They barely drift on their own; they slide against the
