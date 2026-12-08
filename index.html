@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 70</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 71</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -1449,7 +1449,7 @@ function createSim(seed,P,packs){
   function pace(){const pc=pieces[r.pi]||{};let nx=null;
     for(let i=r.pi+1;i<pieces.length;i++){const q=pieces[i];if(q.ph!==pc.ph||q.pk!==pc.pk||q.fin){nx={phase:q.fin?'finale':q.ph,kind:q.pk||'',eta:Math.max(0,q.x0-r.x)/Math.max(200,r.speed)};break}}
     return{I:D.I,phase:pc.ph||'',kind:pc.pk||'',next:nx,take:D.rest?'pause':D.take?D.take.name:''}}
-  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,hold:(v,bar)=>{D.textHold=!!v;D.stop=v?{bar:bar||'',n:0,at:bar?1:-1}:null},fearDone:()=>{r.fear=0},audit:()=>changed};
+  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,catalogue:()=>SHOP,hold:(v,bar)=>{D.textHold=!!v;D.stop=v?{bar:bar||'',n:0,at:bar?1:-1}:null},fearDone:()=>{r.fear=0},audit:()=>changed};
 }
 //SIM-END
 
@@ -1554,7 +1554,7 @@ function noteTick(){
     if(calm&&(D.rest||nt.kind==='open'||now-noteT>12000)){noteHold=true;sim.hold(true,nt.kind==='shop'?'guard':nt.kind==='story'?'wall':'')}return}
   const pc=sim.pieces[r.pi],st=D.stop;if(!r.on||pc.ph!=='pause'||(st&&st.bar&&!pc.ready)||r.speed>560||(D.gate&&notes[0].kind==='shop'))return;          // on the calm ground past the barrier, and slow
   noteUp=notes.shift();if(noteUp.who==='herald'&&(sim.D.enc||!sim.D.warned)){noteUp=null;return}          // a warning that arrives after the fact is not worth saying
-  if(noteUp.kind==='shop'){if(!shopCan()){noteUp=null;shopQueued=false;return}noteUp.who='granny';shopFear=!!r.fear;shopLine=shopFear?SHOPFEAR[(Math.random()*SHOPFEAR.length)|0]:SHOPHI[(Math.random()*SHOPHI.length)|0];{const all=sim.shop(),un=all.filter(o=>o.kind==='unlock'&&!o.lock).concat(all.filter(o=>o.kind==='unlock'&&o.lock).sort((a,b)=>a.lock-b.lock).slice(0,1));shopFeat=un.length?{key:un[shopN%un.length].key,name:un[shopN%un.length].name}:null;shopN++}shopDraw();shopTouch=performance.now()}
+  if(noteUp.kind==='shop'){if(!shopCan()||!shopRoll()){noteUp=null;shopQueued=false;return}noteUp.who='granny';shopFear=!!r.fear;shopLine=shopFear?SHOPFEAR[(Math.random()*SHOPFEAR.length)|0]:SHOPHI[(Math.random()*SHOPHI.length)|0];shopDraw();shopTouch=performance.now()}
   else{sayPanel(noteUp.who||'wayfarer',noteUp.text);const sm=document.createElement('small');sm.textContent='tap';tipEl.appendChild(sm)}
   tipEl.hidden=false;tipBtn=noteUp.btn;if(tipBtn)tipBtn.classList.add('nudge');sfx('note')}
 // THE BUTTON TEST. Four placements of the three power buttons, 45 seconds of real riding each. A button lights up (FLOW or MEGA as
@@ -1592,15 +1592,32 @@ addEventListener('load',()=>{document.getElementById('b_place').onclick=ptStart;
 // once every 100 seconds. It closes only when 'ride on' is tapped.
 const SHOPSAY=['','more tricks, sooner again','more height, sooner again','lasts longer'];let shopQueued=false,shopT=-1e9,shopTouch=0,shopSig='';
 const shopCan=()=>sim.shop().some(o=>!o.lock&&sim.r.coins>=o.price);
-// The three powers are always in the same three places, top row. Under them, ONE special item for this visit, and 'ride on'.
-// Nothing moves when something is bought. Tapping anything, affordable or not, makes Granny hold it up so you can see what it is.
-let shopFeat=null,shopN=0,npcIcon=null;
+// THE STALL'S STOCK (build 71). Granny does not carry everything every time: four offers at most, drawn by chance when the stall
+// opens and fixed until you ride on. Nothing moves when something is bought. Tapping anything makes Granny hold it up.
+//   shield 80%   torch 60% (until you carry one)   one power upgrade 50% (FLOW, MEGA, RUSH in turn)   sword 40%   one unlock 35%
+// Only things you could buy take a place: nothing you already hold in full, nothing still locked behind a score. There are always
+// at least two offers when two exist. The torch is certain by the second stall if it has not been offered yet; the simulation is
+// told once it has been (D.torchSeen), so what the torch answers can wait for it. A test may fix the stock with shopForce=[keys].
+let shopStock=[],shopN=0,npcIcon=null,shopForce=null;
+function shopRoll(){const r=sim.r,D=sim.D,all=sim.shop(),ok=k=>all.some(o=>o.key===k&&!o.lock);
+  if(shopForce){shopStock=shopForce.slice();shopN++;return true}
+  let up='';for(let q=0;q<3&&!up;q++){const i=1+(shopN+q)%3;if(ok('up'+i))up='up'+i}
+  const un=all.filter(o=>o.kind==='unlock'&&!o.lock).map(o=>o.key),unk=un.length?un[shopN%un.length]:'';
+  const cand=[['shield',0.8],['torch',0.6],[up,0.5],['sword',0.4],[unk,0.35]].filter(c=>c[0]&&ok(c[0]));
+  const pick=cand.filter(c=>Math.random()<c[1]).map(c=>c[0]);
+  if(ok('torch')&&!D.torchSeen&&(D.shops||0)>=1&&pick.indexOf('torch')<0)pick.push('torch');            // the second stall always has it
+  for(const k of[up,'torch','sword',unk,'shield']){if(pick.length>=2)break;if(k&&ok(k)&&pick.indexOf(k)<0)pick.push(k)}   // never a bare stall; the shield is the last thing used to fill one, so it stays 'usually'
+  while(pick.length>4)pick.splice(pick.indexOf(unk)>=0?pick.indexOf(unk):pick.length-1,1);
+  if(!pick.some(k=>all.some(o=>o.key===k&&r.coins>=o.price)))return false;                               // nothing here you can afford: she rolls on by
+  const order=['up1','up2','up3','torch','shield','sword'];shopStock=pick.sort((a,b)=>(order.indexOf(a)+1||9)-(order.indexOf(b)+1||9));
+  D.shops=(D.shops||0)+1;if(pick.indexOf('torch')>=0)D.torchSeen=true;shopN++;return true}
 function shopDraw(){const r=sim.r,all=sim.shop(),mk=(key,html,no)=>{const b=document.createElement('button');b.dataset.buy=key;if(no)b.className='no';b.innerHTML=html;return b};
   sayPanel('granny',shopLine);const r1=document.createElement('div'),r2=document.createElement('div');r1.className=r2.className='row';
-  for(const i of[1,2,3]){const o=all.find(q=>q.key==='up'+i);r1.appendChild(mk('up'+i,'<b>'+sim.PNAME[i]+'</b>'+(o?o.line+'<br>'+o.price+' coins':'top level'),!o||r.coins<o.price))}
   const lk=o=>fmtN(o.lock)+'/min';
-  for(const k of['torch','shield','sword']){const o=all.find(q=>q.key===k);r2.appendChild(mk(k,'<b>'+k.toUpperCase()+'</b>'+(o?(o.lock?lk(o):o.price+' coins'):k==='shield'?'two held':k==='torch'?'lit':'in hand'),!o||o.lock||r.coins<o.price))}
-  if(shopFeat){const o=all.find(q=>q.key===shopFeat.key);if(o&&o.lock){r2.appendChild(mk(shopFeat.key,'<b>'+shopFeat.name+'</b>'+lk(o),true))}else r2.appendChild(mk(shopFeat.key,'<b>'+shopFeat.name+'</b>'+(o?o.price+' coins':'sold'),!o||r.coins<o.price))}
+  for(const k of shopStock){const o=all.find(q=>q.key===k),no=!o||o.lock||r.coins<o.price;
+    if(/^up[123]$/.test(k))r1.appendChild(mk(k,'<b>'+sim.PNAME[+k[2]]+'</b>'+(o?o.line+'<br>'+o.price+' coins':'top level'),no));
+    else if(k==='torch'||k==='shield'||k==='sword')r1.appendChild(mk(k,'<b>'+k.toUpperCase()+'</b>'+(o?(o.lock?lk(o):o.price+' coins'):k==='shield'?'two held':k==='torch'?'lit':'in hand'),no));
+    else{const nm=(sim.catalogue().find(q=>q.key===k)||{name:k.toUpperCase()}).name;r1.appendChild(mk(k,'<b>'+nm+'</b>'+(o?(o.lock?lk(o):o.price+' coins'):'sold'),no))}}
   const g=document.createElement('button');g.className='go';g.dataset.go=1;g.innerHTML='<b>ride on</b>';r2.appendChild(g);tipEl.appendChild(r1);tipEl.appendChild(r2);shopSig=r.coins+'|'+all.map(o=>o.key).join()+'|'+r.lv.join()+'|'+shopLine}
 function shopTap(b){const r=sim.r,key=b.dataset.buy,o=sim.shop().find(q=>q.key===key);npcIcon={key,t:performance.now()};
   if(!o)shopLine=/^up/.test(key)?'That one is as good as I can make it, dear.':key==='shield'?'Two is all you can carry, dear.':key==='sword'?'One sword at a time. You only have the one wheel.':key==='torch'?'It is still burning, dear. One is plenty.':'All gone, that one.';
@@ -1873,7 +1890,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=70;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=71;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
