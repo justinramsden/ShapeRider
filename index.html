@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 50</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 51</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -663,7 +663,7 @@ function createSim(seed,P,packs){
   //   gnat: hovers over the line with a gold spot underneath. Leap up into it and it pops into coins, worth more the more tricks are
   //     in that jump. A sword reaches it from 40 lower. Harmless: it is there to be hunted.
   //   crawler: a shell that walks back along the line toward you. Jump it, come down on it from above (a stomp that bounces you), ride
-  //     under the line, or go through with RUSH. A sword kills it. Touch it with no sword and you bump: your speed is lost, it walks on.
+  //     under the line, or go through with RUSH. It is ARMOURED: a sword breaks on it and you are hit; a shield takes the blow and is spent.
   // THE TOUCHING RULE, for anyone on the Line: a sword kills anyone without a shield or armour, in a splatter. A sword against a shield,
   // or no weapon on either side, is a bump: you lose your speed and they go on past behind you. An armed one against a rider with no
   // sword is a hit, unless a shield takes it. Jumping over them is always the better way.
@@ -680,23 +680,26 @@ function createSim(seed,P,packs){
       g.fillStyle='#f6f7f9';g.beginPath();g.arc(X,Y,11,0,7);g.fill();g.stroke();g.fillStyle=ink;g.beginPath();g.arc(X+4,Y-3,2.2,0,7);g.fill();
       g.fillStyle=gold;g.beginPath();g.arc(X,Y+12,5,0,7);g.fill();g.stroke()}};                                                     // the spot to hit
     ents.push(e);return e}
-  function crawler(x,t,v){const e={kind:'crawler',x,t,v,y:0,dead:0,deadT:0,hitDone:false,passed:false,
+  function crawler(x,t,v,side){const e={kind:'crawler',x,t,v,side:side||1,y:0,dead:0,deadT:0,hitDone:false,passed:false,
     step(dt,e){if(e.dead){if(r.time-e.deadT>(e.dead===3?2:0.9))e.done=true;return}
       if(!D.away&&e.x>e.t.x0+30)e.x+=e.v*dt;e.y=tY(e.t,e.x);
-      if(D.away||e.hitDone)return;const dx=Math.abs(r.x-e.x),top=r.sideS>0;
+      if(D.away||e.hitDone)return;const dx=Math.abs(r.x-e.x),top=r.sideS*e.side>0;
       if(!e.passed&&r.x>e.x+20){e.passed=true;if(r.time-r.actT<1.2)outcome(true,0.4)}
       if(dx>=30||!top)return;
-      const alt=e.y-r.y;
-      if(!r.on&&r.vy>0&&alt>=8&&alt<60){e.dead=2;e.deadT=r.time;r.vy=-430;r.score+=250+100*trickCount();r.tp+=120;r.sqv+=5;say('STOMP');note('cleared',0.4,'crawler');return}
-      if(r.on||alt<32){if(r.sword>0){e.dead=3;e.deadT=r.time;r.kills++;r.score+=150;r.tp+=60;r.sqv+=5;notch();say('CUT');return}      // a sword kills anyone without a shield
+      const alt=e.y-r.y;if(e.side<0&&!r.on)return;                                         // one on the underside is only met by a rider on the underside
+      if(e.side>0&&!r.on&&r.vy>0&&alt>=8&&alt<60){e.dead=2;e.deadT=r.time;r.vy=-430;r.score+=250+100*trickCount();r.tp+=120;r.sqv+=5;say('STOMP');note('cleared',0.4,'crawler');return}
+      if(r.on||alt<32){                                                                    // build 51: ARMOURED. No sword gets through; a shield takes the blow and is spent
         if(r.rush>0){e.dead=1;e.deadT=r.time;r.score+=150;r.tp+=60;say('SMASH');return}
         if(r.safeT>0)return;
-        e.hitDone=true;r.v=Math.min(r.v,P.vmin*1.1);r.vx=Math.min(r.vx,P.vmin*1.1);r.bumps++;r.sqv+=5;lose('bump');say('BUMPED');outcome(false,0.3)}},
+        e.hitDone=true;
+        if(r.own.shield>0){r.own.shield--;r.shT=r.time;r.safeT=1;r.sqv+=4;say('SHIELD');note('used',0,'SHIELD');return}
+        const broke=r.sword>0;if(broke){r.sword=0;r.own.sword=0}
+        r.v=Math.min(r.v,P.vmin*1.1);r.vx=Math.min(r.vx,P.vmin*1.1);r.hits++;r.sqv+=6;fail('hit',0.3);if(broke)say('THE SWORD BREAKS')}},
     draw(g,e,time){const ink='#12202c',hot='#d7263d',X=e.x,Y=e.y;g.lineCap='round';
       if(e.dead===3){splat(g,X,Y-8,time-e.deadT,26);return}
       if(e.dead){const k=(time-e.deadT)/0.9;g.globalAlpha=1-k;g.strokeStyle=ink;g.lineWidth=2;
         if(e.dead===2){g.beginPath();g.ellipse(X,Y-4,22+10*k,5*(1-k)+1,0,0,7);g.stroke()}else for(const s of[-1,1]){g.beginPath();g.arc(X+s*14*k,Y-12+30*k*k,14,s<0?Math.PI:Math.PI*1.5,s<0?Math.PI*1.5:Math.PI*2);g.stroke()}g.globalAlpha=1;return}
-      g.translate(X,Y);g.scale(1.35,1.35);g.translate(-X,-Y);const w=Math.sin(time*14+e.x*0.05);g.strokeStyle=ink;g.lineWidth=2;
+      g.translate(X,Y);g.scale(1.35,1.35*e.side);g.translate(-X,-Y);const w=Math.sin(time*14+e.x*0.05);g.strokeStyle=ink;g.lineWidth=2;   // one on the underside hangs upside down
       for(let i=0;i<4;i++){const lx=X-12+i*8;g.beginPath();g.moveTo(lx,Y-4);g.lineTo(lx+(i%2?3:-3)*w,Y);g.stroke()}                   // legs
       g.fillStyle=hot;g.beginPath();g.arc(X,Y-5,15,Math.PI,0);g.closePath();g.fill();g.stroke();                                     // the shell
       for(const a of[-2.4,-1.57,-0.74]){g.beginPath();g.moveTo(X+Math.cos(a)*15,Y-5+Math.sin(a)*15);g.lineTo(X+Math.cos(a)*23,Y-5+Math.sin(a)*23);g.stroke()}
@@ -751,8 +754,8 @@ function createSim(seed,P,packs){
     for(let i=0;i<k;i++)gnat(t.x0+(t.x1-t.x0)*(k>1?0.25+0.5*i/(k-1):0.55),t);p.feat='gnats';return p};
   F.crawler=()=>{const m=D.Mn,ds=m+0.03-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),L=rr(560,720);
     const segs=[[e,m+0.03],[L,m+0.02]],t=prog(gx,gy,gs,segs),p=push({feat:'crawler',tracks:[t],path:[gs,segs],d:0.4,cls:2});adv(p);
-    const k=D.d>0.5&&rnd()<0.5?2:1;for(let i=0;i<k;i++)crawler(t.x1-60-i*170,t,-rr(70,140));
-    for(const kk of[-81,-27,27,81])p.coins.push({x:t.x0+e+L*0.45+kk,y:tY(t,t.x0+e+L*0.45+kk)+26,got:false});return p};
+    const k=D.d>0.5&&rnd()<0.5?2:1,sd=rnd()<0.3?-1:1;for(let i=0;i<k;i++)crawler(t.x1-60-i*170,t,-rr(70,140),sd);         // now and then they walk the underside; the coins mark the safe side
+    for(const kk of[-81,-27,27,81])p.coins.push({x:t.x0+e+L*0.45+kk,y:tY(t,t.x0+e+L*0.45+kk)+26*sd,got:false});return p};
   // a choice: a sign, then two branches that each suit one way of riding
   F.split=()=>{
     const pre=F.flow(),m=D.M,kinds=['heavy','air','rail'];kinds.splice((rnd()*2)|0,1);if(rnd()<0.5)kinds.reverse();
@@ -1766,7 +1769,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=50;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=51;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);

@@ -1,4 +1,4 @@
-# Shape Rider Touch — build 50
+# Shape Rider Touch — build 51
 
 A phone-first, landscape, two-thumb freestyle trick game. One self-contained file: open `index.html` in a browser.
 
