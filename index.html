@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 71</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 72</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -798,6 +798,33 @@ function createSim(seed,P,packs){
   F.restwall=()=>{const m=D.Mn,ds=m+0.03-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),lead=rr(320,400),L=lead+rr(300,380);
     const segs=[[e,m+0.03],[L,m+0.02]],t=prog(gx,gy,gs,segs),p=push({feat:'restwall',tracks:[t],path:[gs,segs],d:0.2,cls:2});adv(p);
     t.obs.push({x:t.x0+e+lead,side:1,h:62,d:0.2,hit:false,done:false,kind:'paper',soft:true});return p};
+  // SPIDER WEBS (build 72). A fan of thread strung up from one point on the Line, 70 tall. It never hurts.
+  //   no torch: riding or flying into it is sticky. It tears, and takes 40% of your speed and a graze of momentum (10%).
+  //   a torch:  it burns away just before you reach it, for a few points, and you ride straight on.
+  // Jumping over it (a guard-height jump clears it) or riding the underside of the Line never touches it. Nothing during the safe second.
+  const WEBH=70;
+  function web(x,t){const e={kind:'web',x,y:tY(t,x),state:0,t0:0,seed:rnd()*9,
+    step(dt,e){if(e.state){if(r.time-e.t0>0.9)e.done=true;return}if(D.away)return;
+      const dx=r.x-e.x;
+      if(r.own.torch&&dx>-95&&dx<30){e.state=2;e.t0=r.time;r.score+=40;r.tp+=20;r.sqv+=2;note('cleared',0.2,'web');return}   // the torch gets there first
+      if(Math.abs(dx)>14||r.sideS<=0||e.y-r.y>=WEBH||e.y-r.y<-R)return;
+      e.state=1;e.t0=r.time;if(r.safeT>0)return;
+      r.v*=0.6;r.vx*=0.6;r.sqv+=4;r.bumps++;lose('graze');outcome(false,0.2)},
+    draw(g,e,time){const ink='#12202c',red='#d7263d',X=e.x,Y=e.y,k=e.state?(time-e.t0)/0.9:0,N=6,H=WEBH;g.lineCap='round';
+      const P=(i,f)=>{const a=-Math.PI*(0.14+0.72*i/(N-1)),sw=0.03*Math.sin(time*1.7+e.seed+i);return[X+Math.cos(a+sw)*H*f*1.05,Y+Math.sin(a+sw)*H*f]};
+      if(e.state===2){g.globalAlpha=Math.max(0,1-k*2.2);g.fillStyle='#f28c28';g.strokeStyle=ink;g.lineWidth=1.5;                       // burning: a flare that rises and thins, a few sparks
+        g.beginPath();g.arc(X,Y-H*0.45-30*k,(10+46*k),0,7);g.fill();g.globalAlpha=Math.max(0,1-k*1.4);g.fillStyle='#f2c230';
+        for(let i=0;i<N;i++){const q=P(i,0.5+0.5*((i*37%10)/10));g.beginPath();g.arc(q[0],q[1]-50*k,3*(1-k)+1,0,7);g.fill()}g.globalAlpha=1;return}
+      const f1=e.state===1?Math.max(0,1-k*1.6):1;g.globalAlpha=e.state===1?Math.max(0,1-k):1;                                         // torn: the threads fall slack and fade
+      g.strokeStyle='#5c6b78';g.lineWidth=1.6;
+      for(let i=0;i<N;i++){const q=P(i,e.state===1?0.35+0.65*f1:1);g.beginPath();g.moveTo(X,Y-3);g.lineTo(q[0],q[1]+(e.state===1?26*k:0));g.stroke()}
+      if(!e.state)for(const f of[0.38,0.66,0.92]){g.beginPath();for(let i=0;i<N;i++){const q=P(i,f),m=i?P(i-0.5,f*0.93):null;if(!i)g.moveTo(q[0],q[1]);else g.quadraticCurveTo(m[0],m[1],q[0],q[1])}g.stroke()}
+      g.fillStyle=red;g.strokeStyle=ink;g.lineWidth=1.5;g.beginPath();g.arc(X,Y-4,4,0,7);g.fill();g.stroke();g.globalAlpha=1}};         // a red knot where it is tied on: this can cost you
+    ents.push(e);return e}
+  // calm, nearly level ground with one to three webs strung along it
+  F.web=()=>{const m=D.Mn,ds=m+0.03-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),n=1+(rnd()<0.5?1:0)+(D.d>0.45&&rnd()<0.4?1:0),gap=rr(190,260),L=rr(300,380)+gap*(n-1)+rr(180,240);
+    const segs=[[e,m+0.03],[L,m+0.02]],t=prog(gx,gy,gs,segs),p=push({feat:'web',tracks:[t],path:[gs,segs],d:0.2,cls:2});adv(p);
+    for(let i=0;i<n;i++)web(t.x0+e+rr(300,380)+gap*i,t);return p};
   F.crawler=()=>{const m=D.Mn,ds=m+0.03-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),L=rr(560,720);
     const segs=[[e,m+0.03],[L,m+0.02]],t=prog(gx,gy,gs,segs),p=push({feat:'crawler',tracks:[t],path:[gs,segs],d:0.4,cls:2});adv(p);
     const k=D.d>0.5&&rnd()<0.5?2:1,sd=rnd()<0.3?-1:1;for(let i=0;i<k;i++)crawler(t.x1-60-i*170,t,-rr(70,140),sd);         // now and then they walk the underside; the coins mark the safe side
@@ -832,6 +859,7 @@ function createSim(seed,P,packs){
   card('kicker',{build:()=>F.kicker(),fin:()=>F.kicker({big:1,c:cl(0.005*Math.pow(650/Math.max(300,D.v),2),0.0011,0.005)}),air:true,gives:'air',intensity:0.3,peak:{air:3,threat:0.2},finale:{air:1,threat:1,speed:0.2,rhythm:0.2},route:{high:1.7,low:0.7},weight:c=>c.att>0.25&&(c.S.air>=1||(c.att>0.7&&c.D.skill>0.5))?0.8*c.att+(c.fast?1:0)+(c.ult()&&c.S.air>=2?2.4:0):0});
   card('split',{build:()=>F.split(),gives:'points',intensity:0.3,finale:{rhythm:1},route:{low:1.5},weight:c=>c.att>0.5&&c.S.split>=6&&(c.D.phase!=='peak'||c.fin)?0.7:0});
   card('wall',{build:()=>F.wall(),hard:0.5,intensity:0.5,peak:{threat:1.2,air:0.5},route:{high:1.2},weight:c=>c.D.d>=0.15&&!c.D.landing&&c.D.last!=='spikes'&&c.D.last!=='wall'?c.hz*0.6:0});
+  card('web',{build:()=>F.web(),intensity:0.2,relax:{gather:0.5},peak:{threat:1,rhythm:0.7,speed:0.6,air:0.4},weight:c=>c.att>0.35&&c.D.active>8&&!c.D.landing&&c.since('web')>=5&&!/spikes|wall|crawler/.test(c.D.last)?0.55:0});   // from the first minutes: you meet webs before you can buy the torch that answers them
   card('crawler',{build:()=>F.crawler(),hard:0.4,intensity:0.5,peak:{threat:1},weight:c=>c.D.d>=0.2&&!c.D.landing&&c.D.last!=='spikes'&&c.since('crawler')>=6?c.hz*0.5:0});
   card('spikes',{build:()=>F.spikes(),hard:0.5,intensity:0.6,peak:{threat:1},route:{high:0.7,low:1.3},weight:c=>c.D.d>=0.12&&!c.D.landing?c.hz:0});
   card('hole',{build:()=>F.hole(),air:true,hard:0.6,intensity:0.7,peak:{threat:1},finale:{threat:0.8},weight:c=>c.D.d>=0.1&&c.S.hole>=2&&!c.D.landing&&!/spikes|wall|crawler/.test(c.D.last+' '+c.D.last2)?c.hz*0.8:0});   // never straight after spikes: a hit there must not cost the speed a gap was cut for
@@ -1126,9 +1154,9 @@ function createSim(seed,P,packs){
   // THE SHIELD takes the next hit for you and breaks. It works by itself, so there is never a decision to save it for later. Two at most,
   // and the second costs much more. THE SWORD reaches a boss's weak point from lower down and counts double; it lasts three strikes.
   sell({key:'shield',name:'SHIELD',cap:2,price:n=>n?900:300,say:'takes one hit for you, and is spent'});
-  // THE TORCH (build 70) is a light carried above the ball. On its own it does nothing: it is the answer to something that fears fire
-  // (FOES: weak:'torch'). It does not wear out and is cheap, so it is the first thing a new rider can afford.
-  sell({key:'torch',name:'TORCH',cap:1,price:()=>150,say:'a light to carry'});
+  // THE TORCH (build 70) is a light carried above the ball. On its own it does nothing: it is the answer to spider webs (build 72),
+  // which burn away before a torch carrier reaches them. It does not wear out and is cheap, so it is the first thing a new rider can afford.
+  sell({key:'torch',name:'TORCH',cap:1,price:()=>150,say:'burns spider webs away'});
   sell({key:'sword',name:'SWORD',cap:1,price:()=>500,need:2500,say:'cuts guards down, at a cost; bosses fall faster',got:()=>{r.sword=3}});
   function shielded(o){if(!(r.own.shield>0))return false;r.own.shield--;o.hit=o.done=true;r.safeT=1;r.shT=r.time;r.sqv+=4;say('SHIELD');note('used',0,'SHIELD');return true}
   function upgrade(i){
@@ -1890,7 +1918,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=71;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=72;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
