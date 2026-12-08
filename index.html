@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 44</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 45</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -1142,14 +1142,14 @@ function createSim(seed,P,packs){
   const tally=()=>({spins:Math.round(Math.abs(r.rot)/Math.PI)/2,tricks:Object.keys(r.chains).map(k=>shapeOf(r.chains[k])).filter(Boolean),left:Object.keys(r.lch).map(k=>shapeOf(r.lch[k])).filter(Boolean),rolls:r.rolls,air:r.air});
   function pay(tl,grade,u){
     const spins=tl.spins,tricks=tl.tricks,rolls=tl.rolls;
-    let pts=spins*100+tl.air*30+rolls*80,boost=spins*50+rolls*30;
+    let pts=spins*100+tl.air*30+rolls*80,boost=spins*30+rolls*20;
     const both=tricks.map(c=>[c,c]).concat(tl.left.map(c=>[c,'L'+c])),two=Math.min(tricks.length,tl.left.length);      // each hand's shapes are remembered apart, so using both is never 'a repeat'
-    for(const[c,key]of both){const seen=r.recent.filter(x=>x===key).length;pts+=60*c.length*c.length*DEC[seen];boost+=40*c.length;r.recent.push(key);if(r.recent.length>6)r.recent.shift()}   // the same shape again and again is worth less, quickly
+    for(const[c,key]of both){const seen=r.recent.filter(x=>x===key).length;pts+=60*c.length*c.length*DEC[seen];boost+=25*c.length*DEC[seen];r.recent.push(key);if(r.recent.length>6)r.recent.shift()}   // the same shape again and again is worth less, quickly
     if(two&&!grade){pts+=150*two;say('2 HANDS  +'+150*two)}
     pts=Math.round(pts*(grade?0.5:1));r.score+=pts;if(!u)r.tp+=pts;r.airs++;
     if(u)r.lastUlt={lvl:u.lvl,Lv:u.Lv,pts,est:u.est,ceil:u.ceil,T:u.T,shapes:tricks.length,spins,yo:0};
     r.lastLand={t:r.time,pts,shapes:tricks.concat(tl.left),air:tl.air,grade,tricked:spins>0||rolls>0||tricks.length+tl.left.length>0};
-    if(!grade&&boost>0){r.v=Math.max(r.v,Math.min(r.v+Math.min(220,boost)*r.pace,850*r.pace));r.boostT=0.5}   // landed tricks pay back as speed at once
+    if(!grade&&boost>=1){r.v=Math.max(r.v,Math.min(r.v+Math.min(140,boost)*r.pace,850*r.pace));if(boost>=20)r.boostT=0.5}   // landed tricks pay back as speed at once. Build 45: a smaller payback, and a repeated shape pays less speed just as it pays fewer points
     if(!grade&&pts>0){r.pace+=Math.min(0.05,pts/(u?72000:36000))/r.pace;r.paceT=r.time}                                     // ...and as momentum, which stays
     const items=tricks.concat(tl.left).map(c=>({k:'shape',code:c,v:60*c.length*c.length}));if(spins)items.push({k:'spin',n:spins,v:spins*100});if(rolls)items.push({k:'roll',n:rolls,v:rolls*80});
     if(items.length){items.sort((a,b)=>b.v-a.v);r.combo={t:r.time,grade,pts,ult:u?u.lvl:0,items:items.slice(0,3)};r.comboN++;       // flashed for a second after landing: the best three things, nothing more
@@ -1748,7 +1748,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=44;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=45;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
