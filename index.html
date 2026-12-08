@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 62</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 63</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -1831,7 +1831,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=62;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=63;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -1883,73 +1883,47 @@ let npcW=null;const flyers=[],rings=[];
 // the sky takes the colour of the region under the rider, slowly, so a new region is felt before it is noticed
 let bgRGB=null;function bgNow(dt){const p=sim.pieces[sim.r.pi],L=(p&&sim.locales[p.loc])||sim.locales.meadow,h=L.bg,tg=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
   if(!bgRGB)bgRGB=tg.slice();const k=1-Math.exp(-(dt||0.016)*0.7);for(let i=0;i<3;i++)bgRGB[i]+=(tg[i]-bgRGB[i])*k;return'rgb('+bgRGB.map(Math.round).join(',')+')'}let coinStreak=0,coinLast=-9,coinBump=0;
-// SCENERY (build 60). Two far layers behind the line, drawn only: the simulation never sees them. Each moves at a fraction of the
-// camera (parallax) and is made in chunks as it comes into view at the right edge, in the style of the region and the land being ridden
-// at that moment, so nothing already on screen changes. Heights are fractions of the screen height (up is positive); a phase that runs
-// on at a rate set by the land keeps every join smooth, and a change of region blends over the first part of a chunk. Colours sit a
-// shade off the background, toward the region's line colour: never red, never a crisp ink line, so nothing back there reads as track.
-//   meadow: soft hills, round trees on the near layer.   dunes: long dunes with a steep lee side, and a pale sun.
-//   peaks: a jagged range with snow on the tops.          terraces: stepped mesas.          hollows: a low cave floor and teeth hanging from above.
-// The land (build 57) shows here too: a long descent makes the skyline fall away to the right, a plateau lifts it and lays it flat,
-// rolling hills swell it, broken ground makes it short and quick. Tune > Scenery turns it all off.
+// SCENERY: OTHER LINES (build 63; replaces the hills, trees, sun, peaks and landmarks of builds 60 to 62). This world is nothing but
+// lines, and everything on them is always moving. Far behind the Line you ride run other Lines, pale and thin, at three depths, each
+// with small riders on it that never stop: some pull ahead of you, some fall behind, and they go on riding while you rest. Drawn only:
+// the simulation never sees any of it. Each far Line moves at a fraction of the camera (parallax) and is made in chunks as it comes
+// into view at the right edge, so nothing already on screen changes. The land (build 57) shows in them: on a long descent they run
+// downhill with you, on a plateau they lie flat, rolling hills swell them, broken ground makes them short and quick. Their colour is a
+// faint tint of the region's line colour: never red, and far thinner and paler than the Line itself, so they never read as track.
+// Tune > Scenery turns it all off.
 let scene=null,showScene=true;
-const SCN=[{f:0.12,base:0.42,amp:0.2,ink:0.08},{f:0.3,base:0.58,amp:0.15,ink:0.14}];  // far, near: parallax, baseline (down from the top), height, shade toward the line colour. Each fades into the background toward the bottom, like haze
-const SREG={meadow:{W:520,A:1},dunes:{W:760,A:0.9},peaks:{W:330,A:1.25},terraces:{W:560,A:1.5},hollows:{W:320,A:0.45}};
-const SLAND={plain:{a:1,w:1,d:0.015},descent:{a:0.9,w:1.2,d:-0.045},plateau:{a:0.35,w:1.6,d:0.03,top:0.05},rollers:{a:1.45,w:1.6,d:0.015},broken:{a:0.8,w:0.5,d:0.015}};
+const SCN=[{f:0.08,base:0.3,amp:0.045,ink:0.1,w:2,r:3},{f:0.16,base:0.5,amp:0.06,ink:0.16,w:3,r:4.5},{f:0.3,base:0.72,amp:0.08,ink:0.24,w:4,r:6}];  // far to near: parallax, baseline (down from the top), swell height, shade, line width, rider size
+const SLAND={plain:{a:1,w:1,d:0.012},descent:{a:0.8,w:1.3,d:-0.05},plateau:{a:0.25,w:1.6,d:0.03,top:0.04},rollers:{a:1.7,w:1.5,d:0.012},broken:{a:0.9,w:0.4,d:0.012}};
 function sHash(i,k){let t=(i*374761393+k*668265263)>>>0;t=Math.imul(t^t>>>13,1274126177);return((t^t>>>16)>>>0)/4294967296}
 function sNoise(x,k){const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return sHash(i,k)*(1-u)+sHash(i+1,k)*u}
-function sShape(reg,ph,k){
-  if(reg==='dunes'){const i=Math.floor(ph),f=ph-i,a=0.55+0.45*sHash(i,k+7),c=0.72,y=f<c?f/c:(1-f)/(1-c);return a*y*y*(3-2*y)}
-  if(reg==='peaks'){const q=ph*1.4,i=Math.floor(q),f=q-i,a=0.45+0.55*sHash(i,k+3);return a*(1-Math.abs(2*f-1))+0.08*(1-Math.abs(2*((q*3.1)%1)-1))}
-  if(reg==='terraces'){const v=sNoise(ph,k)*3.5,lo=Math.floor(v),f=v-lo;return(lo+(f>0.88?(f-0.88)/0.12:0))/3.5}
-  if(reg==='hollows')return 0.6*sNoise(ph*2,k)+0.4*sNoise(ph*5,k+1);
-  return 0.65*sNoise(ph,k)+0.35*sNoise(ph*2.3+50,k+1)}
-function sceneChunk(L,li){const lay=SCN[li],CW=640,STEP=10,n=CW/STEP,p=sim.pieces[sim.r.pi]||{},reg=SREG[p.loc]?p.loc:'meadow',ld=SLAND[sim.D.rest?'plain':p.land]||SLAND.plain;
-  const R0=SREG[reg],W=R0.W*ld.w,A=R0.A*ld.a*lay.amp,lv0=L.level,lv1=Math.max(-0.2,Math.min(0.06,ld.top!=null?lv0+(ld.top-lv0)*0.5:lv0+(ld.d<0?ld.d:lv0<0?Math.min(ld.d,-lv0):Math.max(-ld.d,-lv0))));
-  const h=new Float32Array(n+1),k=li*17+1,blend=L.reg&&L.reg!==reg,items=[],ceil=reg==='hollows'?new Float32Array(n+1):null;
-  for(let j=0;j<=n;j++){const t=j/n,w=L.W+(W-L.W)*Math.min(1,t/0.4),a=L.A+(A-L.A)*Math.min(1,t/0.4);if(j>0)L.ph+=STEP/w;
-    let y=a*sShape(reg,L.ph,k);if(blend&&t<0.4){const b=t/0.4,s2=b*b*(3-2*b);y=L.A*sShape(L.reg,L.ph,k)*(1-s2)+y*s2}
-    h[j]=lv0+(lv1-lv0)*t+y;if(ceil){const q=L.ph*3.2,i=Math.floor(q),f=q-i;ceil[j]=(0.05+0.16*sHash(i,k+9))*(1-Math.abs(2*f-1))*Math.min(1,t/0.25+(L.reg==='hollows'?1:0))}}
-  if(reg==='meadow'&&li===1)for(let j=8;j<n-8;j+=12+((sHash(L.i,j)*20)|0))if(sHash(L.i,j+500)<0.6)items.push({j,r:0.02+0.016*sHash(L.i,j+900)});
-  let lm=null;if(li===0){if((L.lmGap||0)<=0&&!blend&&sHash(L.i,77)<0.13){lm={j:n>>1,kind:LMK[reg]};L.lmGap=5}else L.lmGap=(L.lmGap||0)-1}   // LANDMARKS: about one a minute, never two close together
-  L.W=W;L.A=A;L.level=lv1;L.reg=reg;L.i++;return{u0:L.uEnd,step:STEP,n,h,reg,items,ceil,lm,u1:(L.uEnd+=CW)}}
-// LANDMARKS (build 62). Now and then the far layer carries one big shape standing on the skyline, so a run has places you remember:
-// "past the windmill". One kind per region, drawn in the layer's own shade, a little stronger. The windmill's sails turn slowly
-// (still when the phone asks for reduced motion).
-const LMK={meadow:'windmill',dunes:'skeleton',peaks:'tower',terraces:'aqueduct',hollows:'mushroom'};
-function drawLandmark(kind,x,y,s){ctx.beginPath();
-  if(kind==='windmill'){ctx.moveTo(x-s*0.14,y+4);ctx.lineTo(x-s*0.08,y-s);ctx.lineTo(x+s*0.08,y-s);ctx.lineTo(x+s*0.14,y+4);ctx.closePath();ctx.fill();
-    ctx.beginPath();ctx.moveTo(x-s*0.11,y-s);ctx.lineTo(x,y-s*1.14);ctx.lineTo(x+s*0.11,y-s);ctx.fill();
-    const a0=calm?0.4:performance.now()/2500,hx=x,hy=y-s*0.98;ctx.lineWidth=Math.max(2,s*0.025);
-    for(let i=0;i<4;i++){const a=a0+i*Math.PI/2,ex=hx+Math.cos(a)*s*0.62,ey=hy+Math.sin(a)*s*0.62;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(ex,ey);ctx.stroke();
-      const px=-Math.sin(a)*s*0.09,py=Math.cos(a)*s*0.09;ctx.beginPath();ctx.moveTo(hx+Math.cos(a)*s*0.2,hy+Math.sin(a)*s*0.2);ctx.lineTo(ex,ey);ctx.lineTo(ex+px,ey+py);ctx.lineTo(hx+Math.cos(a)*s*0.2+px,hy+Math.sin(a)*s*0.2+py);ctx.fill()}}
-  else if(kind==='skeleton'){ctx.lineWidth=Math.max(3,s*0.05);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-s*0.9,y-s*0.05);ctx.quadraticCurveTo(x,y-s*0.75,x+s*0.8,y-s*0.15);ctx.stroke();
-    for(let i=0;i<7;i++){const t=0.12+i*0.11,bx=x-s*0.9+t*s*1.7,by=y-s*0.05-Math.sin(t*Math.PI)*s*0.36;ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo(bx+s*0.18,by+s*0.15,bx+s*0.05,y+4);ctx.stroke()}
-    ctx.beginPath();ctx.ellipse(x+s*0.92,y-s*0.16,s*0.17,s*0.11,0.3,0,7);ctx.fill();ctx.lineCap='butt'}
-  else if(kind==='tower'){const w=s*0.32;ctx.rect(x-w/2,y-s,w,s+4);for(let i=0;i<3;i++)ctx.rect(x-w/2+i*w*0.4,y-s-s*0.09,w*0.2,s*0.1);ctx.fill();
-    ctx.fillStyle=sMix('#ffffff',0.0);ctx.beginPath();ctx.ellipse(x,y-s*0.68,w*0.13,s*0.09,0,0,7);ctx.fill()}
-  else if(kind==='aqueduct'){const w=s*1.8,h=s*0.62,n=4,aw=w/n;ctx.rect(x-w/2,y-h,w,s*0.12);for(let i=0;i<=n;i++)ctx.rect(x-w/2+i*aw-s*0.05,y-h,s*0.1,h+4);ctx.fill();
-    ctx.beginPath();for(let i=0;i<n;i++){const cx=x-w/2+(i+0.5)*aw;ctx.moveTo(cx-aw/2,y-h+s*0.12);ctx.arc(cx,y-h+s*0.12,aw/2-s*0.05,Math.PI,0,true)}ctx.fill()}
-  else{ctx.rect(x-s*0.08,y-s*0.7,s*0.16,s*0.7+4);ctx.fill();ctx.beginPath();ctx.ellipse(x,y-s*0.7,s*0.5,s*0.3,0,Math.PI,0);ctx.closePath();ctx.fill();
-    ctx.beginPath();ctx.ellipse(x+s*0.42,y-s*0.22,s*0.2,s*0.12,0,Math.PI,0);ctx.closePath();ctx.fill();ctx.fillRect(x+s*0.39,y-s*0.22,s*0.06,s*0.22+4)}}
+function sceneChunk(L,li){const lay=SCN[li],CW=640,STEP=10,n=CW/STEP,p=sim.pieces[sim.r.pi]||{},reg=p.loc||'meadow',ld=SLAND[sim.D.rest?'plain':p.land]||SLAND.plain;
+  const W=420*ld.w,A=ld.a*lay.amp,lv0=L.level,lv1=Math.max(-0.14,Math.min(0.06,ld.top!=null?lv0+(ld.top-lv0)*0.5:lv0+(ld.d<0?ld.d:lv0<0?Math.min(ld.d,-lv0):Math.max(-ld.d,-lv0))));
+  const h=new Float32Array(n+1),k=li*17+1;
+  for(let j=0;j<=n;j++){const t=j/n,e=Math.min(1,t/0.4),w=L.W+(W-L.W)*e,a=L.A+(A-L.A)*e;if(j>0)L.ph+=STEP/w;
+    h[j]=lv0+(lv1-lv0)*t+a*(1.3*sNoise(L.ph,k)+0.7*sNoise(L.ph*2.3+50,k+1)-1)}
+  L.W=W;L.A=A;L.level=lv1;return{u0:L.uEnd,step:STEP,n,h,reg,u1:(L.uEnd+=CW)}}
+function sceneY(L,u){for(const c of L.chunks)if(u>=c.u0&&u<c.u1){const q=(u-c.u0)/c.step,j=Math.floor(q),f=q-j;return c.h[j]*(1-f)+c.h[Math.min(c.n,j+1)]*f}return null}
 function drawScene(dt,sc,cw,ch){
-  if(!scene)scene={ys:camY,layers:SCN.map(()=>null),sun:0};
-  scene.ys+=(camY-scene.ys)*(1-Math.exp(-dt*0.6));const cur=(sim.pieces[sim.r.pi]||{}).loc;
-  scene.sun+=((cur==='dunes'?1:0)-scene.sun)*(1-Math.exp(-dt*0.8));
+  if(!scene)scene={ys:camY,layers:SCN.map(()=>null),t:0};
+  scene.ys+=(camY-scene.ys)*(1-Math.exp(-dt*0.6));scene.t+=Math.min(dt,0.05);const K=ch/780,u=Math.min(dt,0.05);
   const mix=(hex,t)=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));return'rgb('+bgRGB.map((b,i)=>Math.round(b+(c[i]-b)*t)).join(',')+')'};
-  if(scene.sun>0.02){ctx.globalAlpha=scene.sun*0.5;ctx.fillStyle=mix('#ffffff',0.55);ctx.beginPath();ctx.arc(cw*0.78,ch*0.2,ch*0.11,0,7);ctx.fill();ctx.globalAlpha=1}
+  ctx.lineCap='round';ctx.lineJoin='round';
   for(let li=0;li<SCN.length;li++){const lay=SCN[li],u0=camX*lay.f,uR=u0+viewW;
-    let L=scene.layers[li];if(!L||L.uEnd<u0-2000||L.chunks[0]&&L.chunks[0].u0>u0)L=scene.layers[li]={uEnd:Math.floor(u0/640)*640-640,ph:0,W:520,A:lay.amp,level:0,reg:'',i:0,chunks:[]};
+    let L=scene.layers[li];if(!L||L.uEnd<u0-2000||L.chunks[0]&&L.chunks[0].u0>u0)L=scene.layers[li]={uEnd:Math.floor(u0/640)*640-640,ph:li*31,W:420,A:lay.amp,level:0,chunks:[],dots:null,uWas:u0};
     while(L.uEnd<uR+100)L.chunks.push(sceneChunk(L,li));while(L.chunks.length&&L.chunks[0].u1<u0-50)L.chunks.shift();
     const oy=Math.max(-0.06*ch,Math.min(0.06*ch,-(camY-scene.ys)*sc*lay.f));
-    for(const c of L.chunks){const line=(sim.locales[c.reg]||sim.locales.meadow).line,X=j=>(c.u0+j*c.step-u0)*sc,Y=j=>ch*(lay.base-c.h[j])+oy;
-      const gr=ctx.createLinearGradient(0,ch*(lay.base-lay.amp*1.3)+oy,0,ch);gr.addColorStop(0,mix(line,lay.ink));gr.addColorStop(0.55,mix(line,lay.ink*0.55));gr.addColorStop(1,mix(line,0));
-      ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(X(0)-1,ch);for(let j=0;j<=c.n;j++)ctx.lineTo(X(j),Y(j));ctx.lineTo(X(c.n)+1,ch);ctx.closePath();ctx.fill();
-      if(c.reg==='peaks'){const thr=0.5*SREG.peaks.A*lay.amp;ctx.fillStyle=mix('#ffffff',0.5);ctx.beginPath();let open=false;
-        for(let j=0;j<=c.n;j++){const top=c.h[j]-(c.h[0]+(c.h[c.n]-c.h[0])*j/c.n);if(top>thr){if(!open){ctx.moveTo(X(j),Y(j));open=true}else ctx.lineTo(X(j),Y(j))}else if(open){ctx.closePath();ctx.fill();ctx.beginPath();open=false}}if(open){ctx.closePath();ctx.fill()}}
-      if(c.ceil){ctx.fillStyle=mix(line,lay.ink);ctx.beginPath();ctx.moveTo(X(0)-1,0);for(let j=0;j<=c.n;j++)ctx.lineTo(X(j),ch*c.ceil[j]*(li?1.25:1)+oy*0.5);ctx.lineTo(X(c.n)+1,0);ctx.closePath();ctx.fill()}
-      if(c.lm){const x=X(c.lm.j);if(x>-ch&&x<cw+ch){ctx.fillStyle=ctx.strokeStyle=mix(line,lay.ink+0.06);drawLandmark(c.lm.kind,x,Y(c.lm.j)+ch*0.02,ch*0.24)}}
-      if(c.items.length){ctx.fillStyle=mix(line,lay.ink+0.05);for(const it of c.items){const x=X(it.j),y=Y(it.j)+2,rr2=it.r*ch;ctx.fillRect(x-1.5,y-rr2*1.6,3,rr2*1.6);ctx.beginPath();ctx.arc(x,y-rr2*1.9,rr2,0,7);ctx.fill()}}}}}
+    ctx.lineWidth=lay.w*K;
+    for(const c of L.chunks){ctx.strokeStyle=mix((sim.locales[c.reg]||sim.locales.meadow).line,lay.ink);ctx.beginPath();
+      for(let j=0;j<=c.n;j++)ctx.lineTo((c.u0+j*c.step-u0)*sc,ch*(lay.base-c.h[j])+oy);ctx.stroke()}
+    // the riders on this Line. Each keeps its own pace; one that leaves the screen is replaced by another coming in from an edge.
+    const vCam=u>0?(u0-L.uWas)/u:0;L.uWas=u0;const pace=()=>lay.f*(430+640*Math.random());
+    if(!L.dots){L.dots=[];for(let i=0;i<3+li;i++)L.dots.push({u:u0+viewW*Math.random(),v:pace(),ph:Math.random()*9})}
+    const reg=(sim.pieces[sim.r.pi]||{}).loc;ctx.fillStyle=mix((sim.locales[reg]||sim.locales.meadow).line,lay.ink+0.14);
+    for(const d of L.dots){d.u+=d.v*u;
+      if(d.u<u0-60||d.u>uR+60){d.v=pace();if(Math.abs(d.v-vCam)<lay.f*60)d.v+=lay.f*120;d.u=d.v>vCam?u0-50:uR+50;d.ph=Math.random()*9}
+      const y=sceneY(L,d.u);if(y===null)continue;const hop=calm?0:Math.pow(Math.max(0,Math.sin(scene.t*1.3+d.ph)),10)*lay.r*5*K;
+      ctx.beginPath();ctx.arc((d.u-u0)*sc,ch*(lay.base-y)+oy-lay.r*K-lay.w*K*0.5-hop,lay.r*K,0,7);ctx.fill()}}
+  ctx.lineCap='butt'}
 const sMix=(hex,t)=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),b=bgRGB||c;return'rgb('+b.map((v,i)=>Math.round(v+(c[i]-v)*t)).join(',')+')'};
 // DETAILS BY THE LINE (build 61). Small marks along ordinary ground, in the region's style and a pale tint of its line colour. Almost all
 // sit below the line, so nothing new stands on the riding surface where a hazard could be; only meadow grass pokes up, short and faint.
