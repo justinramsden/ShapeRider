@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 51</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 52</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -722,10 +722,16 @@ function createSim(seed,P,packs){
       if(dx<=-26||r.sideS<=0||e.y-r.y>=70)return;
       e.met=true;
       const bump=()=>{r.v=Math.min(r.v,P.vmin*1.1);r.vx=Math.min(r.vx,P.vmin*1.1);r.sqv+=5;r.bumps++};
-      if(r.sword>0&&!e.shield){e.dead=2;e.deadT=r.time;r.kills++;r.fear=1;r.sqv+=7;notch();say('CUT DOWN');note('cleared',0.3,'guard');return}
-      if(r.sword>0||!e.armed){bump();lose('bump');say(r.sword>0?'BLOCKED':'BUMPED');outcome(false,0.2);return}
-      if(r.safeT>0)return;                                                                 // still safe from the last hit or shield: an armed guard passes without cost, as spikes already do
-      if(r.own.shield>0){r.own.shield--;r.shT=r.time;r.safeT=1;r.sqv+=4;say('SHIELD');note('used',0,'SHIELD');return}
+      if(r.safeT>0)return;                                                                 // still safe from the last hit or shield: nothing happens
+      // THE GUARD TABLE (build 52), for an armed guard with no shield. Nothing: a hit. Sword only: the guard dies, but you are hurt too
+      // (a crawl, 40% of momentum). Shield only: the shield is spent, the guard lives, a crawl and 10%. Both: the guard dies, the
+      // shield is spent, half your speed, no momentum lost.
+      const sw=r.sword>0,sh=r.own.shield>0,kill=()=>{e.dead=2;e.deadT=r.time;r.kills++;r.fear=1;r.sqv+=7;note('cleared',0.3,'guard')},spend=()=>{r.own.shield--;r.shT=r.time;r.safeT=1;note('used',0,'SHIELD')};
+      if(e.shield&&sw){bump();lose('bump');say('BLOCKED');outcome(false,0.2);return}       // a shielded guard (none are sent for now) still blocks a sword
+      if(!e.armed){bump();lose('bump');say('BUMPED');outcome(false,0.2);return}
+      if(sw&&sh){kill();spend();r.v*=0.5;r.vx*=0.5;say('CUT DOWN');return}
+      if(sw){kill();bump();r.bumps--;r.hitT=0.45;r.safeT=1;lose('duel');say('CUT DOWN');return}
+      if(sh){spend();bump();r.bumps--;lose('graze');say('SHIELD');return}
       bump();r.hits++;fail('hit',0.3)},
     draw(g,e,time){const ink='#12202c',steel='#9aa7b4',red='#d7263d',teal='#1b8a9e',snow='#f6f7f9',X=e.x,Y=e.y;g.lineCap='round';
       if(e.dead){const k=time-e.deadT;splat(g,X,Y-34,k,44);g.globalAlpha=Math.max(0,1-k/2.4);g.strokeStyle=ink;g.lineWidth=2;
@@ -745,7 +751,7 @@ function createSim(seed,P,packs){
     const d0=segs[0][1]-gs;segs[0][0]=Math.max(segs[0][0],Math.abs(d0)/(d0>0?safeC(D.v*1.25):0.0028));
     for(let i=1;i<segs.length;i++){const d=segs[i][1]-segs[i-1][1];if(d>0)segs[i][0]=Math.max(segs[i][0],d/safeC(Math.max(D.v,420)*1.25))}
     const t=prog(gx,gy,gs,segs),p=push({feat:'guardpost',tracks:[t],path:[gs,segs]});adv(p);
-    const n=D.skill>0.6&&rnd()<0.15?2:1;for(let i=0;i<n;i++)guard(t.x1-80-i*280,r.sword>0&&rnd()<0.35);return p};
+    const n=D.skill>0.6&&rnd()<0.15?2:1;for(let i=0;i<n;i++)guard(t.x1-80-i*280,false);return p};   // early game: a weapon and no shield. Shielded guards come back as a later enemy type
   // the ground before a story line: a low paper wall across calm ground. Jump it, or tear through and lose your speed.
   F.restwall=()=>{const m=D.Mn,ds=m+0.03-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),lead=rr(320,400),L=lead+rr(300,380);
     const segs=[[e,m+0.03],[L,m+0.02]],t=prog(gx,gy,gs,segs),p=push({feat:'restwall',tracks:[t],path:[gs,segs],d:0.2,cls:2});adv(p);
@@ -915,7 +921,7 @@ function createSim(seed,P,packs){
   function say(m){r.msg=m;r.msgT=1.9}
   // WHAT A MISTAKE COSTS (build 46). Every mistake spends momentum, on one ladder: a rough landing 15% of what has been built above 1,
   // a bump 25%, a crash landing 40%, a hit 50%, a fall all of it. The loss is remembered for a moment so the screen can show it.
-  const COST={rough:0.15,bump:0.25,crash:0.4,hit:0.5,fell:1};
+  const COST={graze:0.1,rough:0.15,bump:0.25,crash:0.4,duel:0.4,hit:0.5,fell:1};
   function lose(kind){const f=COST[kind]==null?0.5:COST[kind],was=r.pace;r.pace=1+(r.pace-1)*(1-f);r.paceT=-9;if(was-r.pace>=0.005){r.lossAmt=(r.time-r.lossT<1.2?r.lossAmt:0)+was-r.pace;r.lossT=r.time}}
   function fail(m,d,w){r.hitT=0.45;r.safeT=1.6;say(m);outcome(false,d||0.3,w);r.paceWas=r.pace;lose(m)}
   // SHIELD AND SWORD (build 47). A shield is insurance: it takes one hit of any kind and the rider keeps all speed and momentum.
@@ -1026,8 +1032,8 @@ function createSim(seed,P,packs){
   sell({key:'yo',name:'YO-YO',price:120,need:4000,say:'yo-yo crates appear'});
   // THE SHIELD takes the next hit for you and breaks. It works by itself, so there is never a decision to save it for later. Two at most,
   // and the second costs much more. THE SWORD reaches a boss's weak point from lower down and counts double; it lasts three strikes.
-  sell({key:'shield',name:'SHIELD',cap:2,price:n=>n?900:300,say:'takes one hit: you keep your speed and momentum'});
-  sell({key:'sword',name:'SWORD',cap:1,price:()=>500,need:2500,say:'enemies cut down build momentum; bosses fall faster',got:()=>{r.sword=3}});
+  sell({key:'shield',name:'SHIELD',cap:2,price:n=>n?900:300,say:'takes one hit for you, and is spent'});
+  sell({key:'sword',name:'SWORD',cap:1,price:()=>500,need:2500,say:'cuts guards down, at a cost; bosses fall faster',got:()=>{r.sword=3}});
   function shielded(o){if(!(r.own.shield>0))return false;r.own.shield--;o.hit=o.done=true;r.safeT=1;r.shT=r.time;r.sqv+=4;say('SHIELD');note('used',0,'SHIELD');return true}
   function upgrade(i){
     if(r.lv[i]>=MAXLV){say(PNAME[i]+' is at its top level');return}
@@ -1769,7 +1775,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=51;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=52;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
