@@ -1,4 +1,4 @@
-// rest stops: a page-like loop asks for a stop at calm moments, alternating shop (guard) and story (paper wall), and reports
+// rest stops: a page-like loop asks for a stop at calm moments, alternating shop (a guard and the town wall) and story (no barrier since build 73), and reports
 // how long until the text could show, how fast the rider was going at the barrier and when the text came, and how each barrier was passed.
 // usage: node rest1.js [secs] [sword]
 const fs=require('fs');const t5=fs.readFileSync(__dirname+'/test5.js','utf8').split('function run(')[0];
