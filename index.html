@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 83</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 84</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -116,6 +116,11 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
     <label class="chk"><input id="c_snd" type="checkbox" checked> Sound</label>
     <label class="chk"><input id="c_mus" type="checkbox" checked> Music</label>
     <label class="chk"><input id="c_scene" type="checkbox" checked> Scenery</label>
+    <label class="chk"><input id="c_mx_idle" type="checkbox" checked> Idle line octave up</label>
+    <label class="chk"><input id="c_mx_town" type="checkbox" checked> Town music</label>
+    <label class="chk"><input id="c_mx_fill" type="checkbox" checked> Wall drum fill</label>
+    <label class="chk"><input id="c_mx_drive" type="checkbox" checked> Driving music</label>
+    <label class="chk"><input id="c_mx_bar" type="checkbox" checked> Change on bar lines</label>
     <label>Challenge <output id="o_challenge"></output><input id="s_challenge" type="range" min="0.4" max="1.6" step="0.05"></label>
     <label>Upgrade life, minutes <output id="o_wear"></output><input id="s_wear" type="range" min="2" max="20" step="1"></label>
     <label>Music volume <output id="o_m_music"></output><input id="s_m_music" type="range" min="0" max="1" step="0.05"></label>
@@ -1836,6 +1841,7 @@ document.getElementById('c_card').addEventListener('change',e=>showCard=e.target
 document.getElementById('c_dir').addEventListener('change',e=>showDir=e.target.checked);
 document.getElementById('c_scene').addEventListener('change',e=>{showScene=e.target.checked;scene=null;parts=null});
 addEventListener('load',()=>{document.getElementById('c_snd').addEventListener('change',e=>{MOD.on=e.target.checked});document.getElementById('c_mus').addEventListener('change',e=>{MOD.musicOn=e.target.checked});
+  for(const[k,id]of MX)document.getElementById(id).addEventListener('change',e=>{MOD[k]=e.target.checked});
   for(const k of['music','sfx','tempo','bright','soft','echo']){const sl=document.getElementById('s_m_'+k),o=document.getElementById('o_m_'+k);sl.value=MOD[k];o.textContent=MOD[k];sl.addEventListener('input',()=>{MOD[k]=+sl.value;o.textContent=sl.value})}});
 document.getElementById('b_restart').onclick=reset;
 // ---- the test bench ----
@@ -1951,14 +1957,15 @@ const _=null,MUSIC={bpm:150,key:4,scale:[0,3,5,7,10],bars:[
   {root:3, chord:[3,7,10],  lead:[15,_,15,14,15,_,19,_,22,_,19,_,15,_,14,_]},
   {root:10,chord:[10,14,17],lead:[17,_,17,14,17,_,14,_,10,_,14,_,17,_,14,12]},
   {root:7, chord:[7,11,14], lead:[11,_,11,_,14,_,14,_,18,_,18,_,23,_,_,_]}]};
-const MOD={on:true,musicOn:true,music:0.5,sfx:0.7,tempo:1,bright:0.8,soft:0,echo:0.25,lift:0.3},MOD0=Object.assign({},MOD);
-const AU={ctx:null,out:null,lp:null,dl:null,mg:null,sg:null,nb:null,next:0,step:0,dens:0,made:0};
+const MOD={on:true,musicOn:true,music:0.5,sfx:0.7,tempo:1,bright:0.8,soft:0,echo:0.25,lift:0.3,mxIdle:true,mxTown:true,mxFill:true,mxDrive:true,mxBar:true},MOD0=Object.assign({},MOD);
+const MX=[['mxIdle','c_mx_idle'],['mxTown','c_mx_town'],['mxFill','c_mx_fill'],['mxDrive','c_mx_drive'],['mxBar','c_mx_bar']];   // build 84: the music test switches, one per change
+const AU={ctx:null,out:null,lp:null,dl:null,fb:null,mg:null,sg:null,nb:null,next:0,step:0,dens:0,made:0,sec:'idle',ks:0,dBar0:0,fillBar:-1,town:false,townBar:-1,leadEnd:0};
 function auStart(){
   if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}
   try{const A=window.AudioContext||window.webkitAudioContext,c=AU.ctx=new A();
     AU.out=c.createDynamicsCompressor();AU.out.connect(c.destination);
     AU.lp=c.createBiquadFilter();AU.lp.type='lowpass';AU.lp.connect(AU.out);
-    AU.dl=c.createDelay(1);AU.dl.delayTime.value=0.28;const fb=c.createGain();fb.gain.value=0.35;AU.dl.connect(fb);fb.connect(AU.dl);AU.dl.connect(AU.lp);
+    AU.dl=c.createDelay(1);AU.dl.delayTime.value=0.28;const fb=AU.fb=c.createGain();fb.gain.value=0.35;AU.dl.connect(fb);fb.connect(AU.dl);AU.dl.connect(AU.lp);
     AU.mg=c.createGain();AU.sg=c.createGain();AU.mg.connect(AU.lp);AU.sg.connect(AU.lp);
     AU.ms=c.createGain();AU.ss=c.createGain();AU.ms.connect(AU.dl);AU.ss.connect(AU.dl);          // each group's echo goes through its own tap, so switching a group off silences its echo too
     AU.nb=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=AU.nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -1973,7 +1980,7 @@ function tone(dest,o){
   src.connect(f);f.connect(g);g.connect(dest);
   if(o.echo>0){const e=c.createGain();e.gain.value=o.echo*MOD.echo*1.2;g.connect(e);e.connect(dest===AU.mg?AU.ms:AU.ss)}
   src.start(t);src.stop(end+0.05)}
-const hz=(deg,oct)=>{const sc=MUSIC.scale,m=sc.length,d=Math.round(deg);return 261.63*Math.pow(2,(MUSIC.key+sc[((d%m)+m)%m]+12*Math.floor(d/m))/12+oct)};
+const hz=(deg,oct)=>{const sc=MUSIC.scale,m=sc.length,d=Math.round(deg);return 261.63*Math.pow(2,(MUSIC.key+(AU.ks||0)+sc[((d%m)+m)%m]+12*Math.floor(d/m))/12+oct)};   // AU.ks: the key step at a peak, so game sounds stay in the music's key
 function sfx(name,opt){
   if(name!=='note'&&!(opt&&opt.pv))lastSound=name;
   const q=SOUNDS[name];if(!q||!AU.ctx||!MOD.on)return;const now=AU.ctx.currentTime,k=(opt&&opt.n)||0,base=q.deg+Math.min(12,k*q.climb);
@@ -1981,20 +1988,81 @@ function sfx(name,opt){
 function buzz(ms){try{if(MOD.on&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
 // The music is played a sixteenth note at a time, a moment ahead of the clock. How busy it is follows the pacing cycle, and because the
 // course is drawn ahead, it gets busy a couple of seconds BEFORE a peak arrives.
+//
+// BUILD 84, a music test. Five switches in Tune, each on by default, so each can be turned off and compared:
+//   Idle line octave up   The bug where the idle music seemed to stop in towns: it never stopped (every note was scheduled and sounded at a
+//                         steady level in tests), but the idle line is one note per bar two octaves under middle C (82 to 147 Hz) for half
+//                         of each bar, and through a phone-sized speaker the bars on the lowest notes come out about 8 dB quieter, three of
+//                         them in a row. Towns are where the game sits in idle music longest. This plays the same line an octave higher.
+//   Town music            Past the town wall: the idle line as a slow, dark lead over a simple bass; no drums, only the tick; some bars
+//                         bass only or nothing but the echo; slower, darker, longer echo; phrases left hanging.
+//   Wall drum fill        Passing the town wall: one short fill on the next bar, then the drums drop out.
+//   Driving music         Build and peak get their own parts, A and B, in the same key and scale: a bass that never rests, short
+//                         syncopated lead phrases, broken chords in the gaps, snare on 2 and 4, a fill every 4 bars. At a peak the lead
+//                         is doubled a fourth higher and the key steps up a tone, then back down after. No faster tempo.
+//   Change on bar lines   Moving between idle, town, relax, build and peak waits for the next bar line; nothing restarts.
+const DRIVE={                                       // original parts for fast play; numbers are semitones above the key note, _ holds, '.' rests
+  roots:[0,0,8,10, 3,3,10,7],                       // A part, then B part
+  chord:{0:[0,3,7],8:[8,12,15],10:[10,14,17],3:[3,7,10],7:[7,11,14]},
+  lead:[
+    [12,_,'.',12,'.','.',15,'.','.','.',17,_,15,'.','.','.'],
+    [12,_,'.',12,'.','.',10,'.','.','.',7,_,_,'.','.','.'],
+    [15,_,'.',15,'.','.',17,'.','.','.',15,_,12,'.','.','.'],
+    [14,_,'.',14,'.','.',17,'.','.','.',22,_,_,_,'.','.'],
+    ['.','.',19,'.',19,'.',22,'.','.','.',19,'.',17,_,15,'.'],
+    ['.','.',19,'.',19,'.',22,'.','.','.',24,_,_,'.',22,'.'],
+    ['.','.',17,'.',17,'.',22,'.','.','.',17,'.',14,_,10,'.'],
+    [11,_,'.',11,'.','.',14,'.',19,_,_,'.','.','.','.','.']]};
+const TOWNMASK=[[2,2,2,1,2,2,2,0],[2,2,2,0,2,1,2,0]];   // per idle bar: 2 lead and bass, 1 bass only, 0 nothing new (the echo rings); two passes alternate
+let mTown=false;
 function auTick(){
-  const c=AU.ctx;if(!c)return;const D=sim.D,pa=sim.pace(),I=D.I;
+  const c=AU.ctx;if(!c)return;const D=sim.D,r=sim.r,pa=sim.pace(),I=D.I;
   const mOn=MOD.on&&MOD.musicOn;AU.mg.gain.value=mOn?MOD.music*0.6:0;AU.ms.gain.value=mOn?1:0;AU.sg.gain.value=MOD.on?MOD.sfx:0;AU.ss.gain.value=MOD.on?1:0;AU.lp.frequency.value=500+Math.pow(Math.min(1,MOD.bright+MOD.lift*0.5*I),2)*9000;
-  let dn=D.idle?0:pa.phase==='peak'?3:pa.phase==='build'?2:1;if(!D.idle&&pa.next&&(pa.next.phase==='peak'||pa.next.phase==='finale')&&pa.next.eta<2.5)dn=3;AU.dens=dn;
-  const spb=60/(MUSIC.bpm*MOD.tempo*(dn>=3?1+0.2*MOD.lift:1)),s16=spb/4,fq=(semi,oct)=>261.63*Math.pow(2,(MUSIC.key+semi)/12+oct);
-  if(!mOn){AU.next=c.currentTime+0.05;return}
-  if(AU.next<c.currentTime-0.2)AU.next=c.currentTime+0.05;
-  // paused: bass and a tick. relax: bass, drums, arpeggio. build: the lead comes in. peak: everything, doubled up.
-  while(AU.next<c.currentTime+0.15){const st=AU.step++,B=MUSIC.bars[Math.floor(st/16)%MUSIC.bars.length],p=st%16,t=AU.next;
-    if(dn===0){if(p===0)tone(AU.mg,{t,f:fq(B.root,-2),len:spb*2,attack:0.01,slide:0,wave:'triangle',vol:0.3,bright:0.5,echo:0})}
+  let dn=D.idle?0:pa.phase==='peak'?3:pa.phase==='build'?2:1;if(!D.idle&&pa.next&&(pa.next.phase==='peak'||pa.next.phase==='finale')&&pa.next.eta<2.5)dn=3;
+  // the town: from the moment the wall is behind you until the game lets go of the resting ground
+  const held=D.textHold&&D.stop&&D.stop.bar==='guard',wall=held&&sim.ents.find(e=>e.kind==='townwall');
+  if(!held)mTown=false;else if(!mTown&&wall&&r.x>wall.x+20){mTown=true;if(MOD.mxFill)AU.fillBar=Math.floor(AU.step/16)+(AU.step%16?1:0);AU.townBar=Math.max(AU.fillBar,Math.floor(AU.step/16))+1}
+  const tgt=mTown&&MOD.mxTown?'town':['idle','relax','build','peak'][dn];
+  if(!mOn){AU.next=c.currentTime+0.05;AU.sec=tgt;AU.dens=dn;AU.ks=MOD.mxDrive&&tgt==='peak'?2:0;return}
+  if(AU.next<c.currentTime-0.2){const lost=Math.ceil((c.currentTime+0.05-AU.next)/(60/(MUSIC.bpm*MOD.tempo)/4));AU.step+=lost;AU.next+=lost*60/(MUSIC.bpm*MOD.tempo)/4}   // behind after a stall: skip ahead in time, keeping the bar lines where they were
+  while(AU.next<c.currentTime+0.15){const st=AU.step,p=st%16,bar=Math.floor(st/16),t=AU.next;
+    if(!MOD.mxBar||p===0){if(tgt!==AU.sec&&!(tgt==='town'&&bar<AU.townBar)){const was=AU.sec;AU.sec=tgt;
+        if((tgt==='build'||tgt==='peak')&&was!=='build'&&was!=='peak')AU.dBar0=bar;                                   // the driving parts start from their A part
+        AU.ks=MOD.mxDrive&&tgt==='peak'?2:0;                                                                            // a peak steps the key up a tone; anything else brings it home
+        const tw=tgt==='town';AU.dl.delayTime.setTargetAtTime(tw?0.36:0.28,t,0.3);AU.fb.gain.setTargetAtTime(tw?0.5:0.35,t,0.3)}}
+    const sec=AU.sec,town=sec==='town',drive=MOD.mxDrive&&(sec==='build'||sec==='peak'),pk=sec==='peak',d0=sec==='idle'?0:sec==='relax'?1:sec==='build'?2:sec==='peak'?3:0;AU.dens=d0;
+    const spb=60/(MUSIC.bpm*MOD.tempo*(town?0.85:!drive&&d0>=3?1+0.2*MOD.lift:1)),s16=spb/4,ks=AU.ks,fq=(semi,oct)=>261.63*Math.pow(2,(MUSIC.key+ks+semi)/12+oct);
+    const B=MUSIC.bars[bar%MUSIC.bars.length];AU.step++;
+    if(bar===AU.fillBar){                                                                                                // the wall's drum fill: one bar
+      if(p===0)tone(AU.mg,{t,f:150,len:0.12,attack:0.001,slide:-24,wave:'sine',vol:0.42,bright:0.5,echo:0});
+      if(p>=8){const k=(p-8)/7;tone(AU.mg,{t,noise:1,f:1700+600*k,len:0.07,attack:0.001,slide:-6,vol:0.06+0.12*k,bright:1,echo:0.1});
+        if(p%2===0)tone(AU.mg,{t,f:fq([12,10,7,3][(p-8)/2],-1),len:s16*1.6,attack:0.002,slide:-5,wave:'sine',vol:0.3,bright:0.5,echo:0})}}   // falling toms
+    if(town){                                                                                                            // TOWN: two voices and the tick
+      const m=TOWNMASK[Math.floor(bar/8)%2][bar%8];
+      if(p===0&&m>=1)tone(AU.mg,{t,f:fq(B.root,-1),len:spb*2.2,attack:0.02,slide:0,wave:'triangle',vol:0.3,bright:0.35,echo:0.2});
+      if(p===0&&m===2)tone(AU.mg,{t,f:fq(B.root,0),len:spb*3,attack:0.05,slide:0,wave:'square',vol:0.075,bright:0.25,echo:0.9});
+      if(p%4===2&&bar!==AU.fillBar)tone(AU.mg,{t,noise:1,f:8000,len:0.02,attack:0.001,slide:0,vol:0.04,bright:1,echo:0});
+      AU.next+=s16;continue}
+    if(drive){                                                                                                           // BUILD and PEAK: the driving parts
+      const db=((bar-AU.dBar0)%8+8)%8,root=DRIVE.roots[db],ch=DRIVE.chord[root],L=DRIVE.lead[db],fill=(db===3&&p>=12)||(db===7&&p>=8);
+      tone(AU.mg,{t,f:fq(root+((pk?p%4===2:p%4===2||p%8===6)?12:0),-1),len:s16*(pk?0.7:0.85),attack:0.003,slide:0,wave:'triangle',vol:0.36,bright:0.6,echo:0});   // bass: never rests, octave jumps
+      if(p%8===0||(pk&&p===10))tone(AU.mg,{t,f:150,len:0.09,attack:0.001,slide:-24,wave:'sine',vol:0.42,bright:0.5,echo:0});                                    // kick
+      if(fill){const k=(p-(db===3?12:8))/(db===3?3:7);tone(AU.mg,{t,noise:1,f:1700+700*k,len:0.06,attack:0.001,slide:-6,vol:0.08+0.1*k,bright:1,echo:0.05})}       // fill: 16th snares rising
+      else{if(p===4||p===12)tone(AU.mg,{t,noise:1,f:1900,len:0.1,attack:0.001,slide:-6,vol:0.18,bright:1,echo:0.1});                                              // snare on 2 and 4
+        if(pk||p%2===0)tone(AU.mg,{t,noise:1,f:8000,len:0.02,attack:0.001,slide:0,vol:pk?0.045:0.05,bright:1,echo:0})}                                          // hats
+      const ld=L[p];if(typeof ld==='number'){let k=1;while(p+k<16&&L[p+k]===_)k++;const len=s16*k*0.85;AU.leadEnd=t+len;
+        tone(AU.mg,{t,f:fq(ld,0),len,attack:0.002,slide:0,wave:'square',vol:0.1,bright:0.9,echo:0.25});
+        if(pk)tone(AU.mg,{t,f:fq(ld+5,0),len,attack:0.002,slide:0,wave:'square',vol:0.06,bright:0.9,echo:0.25})}                                                // at a peak, doubled a fourth higher
+      else if(ld==='.'&&t>=AU.leadEnd-0.01)tone(AU.mg,{t,f:fq(ch[[0,1,2,1][p%4]],1),len:s16*0.7,attack:0.002,slide:0,wave:'square',vol:pk?0.05:0.04,bright:0.75,echo:0.15});   // broken chords in the gaps
+      AU.next+=s16;continue}
+    // IDLE and RELAX (and build and peak with Driving music off): the music as it was before build 84
+    const dn=d0;
+    if(dn===0){if(p===0)tone(AU.mg,{t,f:fq(B.root,MOD.mxIdle?-1:-2),len:spb*2,attack:0.01,slide:0,wave:'triangle',vol:0.3,bright:0.5,echo:0})}
     else if(dn>=3||p%2===0)tone(AU.mg,{t,f:fq(B.root+([0,0,12,0,0,12,0,12][(p>>1)%8]),-2),len:s16*(dn>=3?0.9:1.7),attack:0.004,slide:0,wave:'triangle',vol:0.34,bright:0.6,echo:0});          // bass
+    if(bar!==AU.fillBar){
     if(dn>=1&&p%8===0)tone(AU.mg,{t,f:150,len:0.09,attack:0.001,slide:-24,wave:'sine',vol:0.4,bright:0.5,echo:0});                                                                     // kick
     if(dn>=1&&p%8===4)tone(AU.mg,{t,noise:1,f:1900,len:0.09,attack:0.001,slide:-6,vol:dn>=2?0.16:0.09,bright:1,echo:0.1});                                                             // snare
-    if(dn>=3||(dn===2&&p%2===0)||(dn<=1&&p%4===2))tone(AU.mg,{t,noise:1,f:8000,len:0.02,attack:0.001,slide:0,vol:0.05,bright:1,echo:0});                                              // hat
+    if(dn>=3||(dn===2&&p%2===0)||(dn<=1&&p%4===2))tone(AU.mg,{t,noise:1,f:8000,len:0.02,attack:0.001,slide:0,vol:0.05,bright:1,echo:0})}                                             // hat
     if(dn>=1&&(dn>=2||p%2===0))tone(AU.mg,{t,f:fq(B.chord[st%3],0),len:s16*0.8,attack:0.002,slide:0,wave:'square',vol:0.045,bright:0.7,echo:0.3});                                   // arpeggio
     const ld=B.lead[p];if(dn>=2&&ld!==null){let k=1;while(p+k<16&&B.lead[p+k]===null)k++;
       tone(AU.mg,{t,f:fq(ld,0),len:s16*k*0.92,attack:0.003,slide:0,wave:'square',vol:0.1,bright:0.85,echo:0.35});
@@ -2029,7 +2097,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=83;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=84;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -2039,7 +2107,7 @@ function resetDefaults(){
   for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail']){P[k]=DEF[k];document.getElementById('s_'+k).value=DEF[k];document.getElementById('o_'+k).textContent=DEF[k]}
   Object.assign(MOD,MOD0);for(const k of['music','sfx','tempo','bright','soft','echo']){document.getElementById('s_m_'+k).value=MOD[k];document.getElementById('o_m_'+k).textContent=MOD[k]}
   for(const k in SOUNDS0)Object.assign(SOUNDS[k],JSON.parse(JSON.stringify(SOUNDS0[k])));try{localStorage.removeItem('shapeRider.sounds')}catch(_){}
-  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true]]){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
+  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true]].concat(MX.map(([k,id])=>[id,MOD0[k]]))){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
   setLay('A');const b=document.getElementById('b_defaults');b.textContent='Defaults restored';setTimeout(()=>b.textContent='Reset to defaults',1400)}
 document.getElementById('b_defaults').onclick=resetDefaults;
 function panelOpen(kind){if(PT)return;auStart();
