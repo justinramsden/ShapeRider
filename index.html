@@ -84,8 +84,8 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) hue-rotate(180deg)}
 </style>
 <div id="ult">
-  <div class="pw"><button class="ult" id="u1" type="button">FLOW<i><u></u><u></u><u></u><u></u></i><small><svg viewBox="0 0 10 10"><path d="M5 0L10 5L5 10L0 5Z"/></svg><span>250</span></small></button><button class="up" id="p1" type="button" hidden aria-label="Upgrade ULTRA"><svg viewBox="0 0 10 10"><path d="M5 1L9.5 8H.5Z"/></svg><span>60</span></button></div>
-  <div class="pw"><button class="ult" id="u2" type="button">MEGA<i><u></u><u></u><u></u><u></u></i><small><svg viewBox="0 0 10 10"><path d="M5 0L10 5L5 10L0 5Z"/></svg><span>600</span></small></button><button class="up" id="p2" type="button" hidden aria-label="Upgrade MEGA"><svg viewBox="0 0 10 10"><path d="M5 1L9.5 8H.5Z"/></svg><span>80</span></button></div>
+  <div class="pw"><button class="ult" id="u1" type="button">FLOW<i><u></u><u></u><u></u><u></u></i><small><svg viewBox="0 0 10 10"><path d="M5 0L10 5L5 10L0 5Z"/></svg><span>free</span></small></button><button class="up" id="p1" type="button" hidden aria-label="Upgrade ULTRA"><svg viewBox="0 0 10 10"><path d="M5 1L9.5 8H.5Z"/></svg><span>60</span></button></div>
+  <div class="pw"><button class="ult" id="u2" type="button">MEGA<i><u></u><u></u><u></u><u></u></i><small><svg viewBox="0 0 10 10"><path d="M5 0L10 5L5 10L0 5Z"/></svg><span>2500</span></small></button><button class="up" id="p2" type="button" hidden aria-label="Upgrade MEGA"><svg viewBox="0 0 10 10"><path d="M5 1L9.5 8H.5Z"/></svg><span>80</span></button></div>
   <div class="pw"><button class="ult gold" id="u3" type="button">RUSH<i><u></u><u></u><u></u><u></u></i><small><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5"/></svg><span>20</span></small></button><button class="up" id="p3" type="button" hidden aria-label="Upgrade RUSH"><svg viewBox="0 0 10 10"><path d="M5 1L9.5 8H.5Z"/></svg><span>50</span></button></div>
 </div>
 <div id="tip" hidden></div>
@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 80</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 81</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -176,7 +176,7 @@ function createSim(seed,P,packs){
   const rnd=()=>{rs=rs+0x6D2B79F5|0;let t=Math.imul(rs^rs>>>15,1|rs);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   const rr=(a,b)=>a+(b-a)*rnd(),cl=(v,a,b)=>v<a?a:v>b?b:v;
   const lev=a=>{a%=Math.PI;return a>Math.PI/2?a-Math.PI:a<-Math.PI/2?a+Math.PI:a};
-  const DX=16,R=17,TAU=Math.PI*2,PI=Math.PI,DS=10,GRIP=0.45,BASE=[0,500,2000,20],UPC=[0,80,100,60],MAXLV=4,PNAME=['','FLOW','MEGA','RUSH'];
+  const DX=16,R=17,TAU=Math.PI*2,PI=Math.PI,DS=10,GRIP=0.45,BASE=[0,0,2500,20],UPC=[0,80,100,60],MAXLV=4,PNAME=['','FLOW','MEGA','RUSH'];
   const NAMES={DR:'Scoop',DL:'Hook',RU:'Kick',LU:'Flick',DRU:'Bowl',RDL:'Wrap'};
   const shapeOf=c=>NAMES[c.slice(0,3)]?c.slice(0,3):NAMES[c.slice(0,2)]?c.slice(0,2):'';   // a touch counts as the card shape it starts with; a scribble counts as nothing
   // MOMENTUM (r.pace, 1 and up, no ceiling). Every landed trick raises it a little, and less the faster you already are, so the first
@@ -443,7 +443,7 @@ function createSim(seed,P,packs){
     D.take=null;if(t.exit==='relax')setPhase('relax',rr(7,11)*(P.cycle||1),D.rk);else if(t.exit==='fade'||D.phase==='fade')setPhase('fade',1);return null}
   // speed the rider should have on reaching the pen, coasting everything already drawn
   function arrive(){let v=Math.max(160,D.vAvg);for(let i=r.pi;i<pieces.length;i++){const q=pieces[i];if(q.curve)v=coastCurve(v,q.curve,i===r.pi&&r.on?Math.floor(r.cs/DS):0);else v=coast(v,q.path[0],q.path[1],false)}return v}
-  const ultReady=()=>r.tp>=price(1)&&r.ultLock<=0&&r.ultCd<=0;
+  const UREADY=500,ultReady=()=>r.tp>=UREADY&&r.ultLock<=0&&r.ultCd<=0;
   const ez=()=>cl(1.9-0.9*D.over,0.35,1);        // how much downhill to hand out: less when the rider is already quick
 
   const F={};
@@ -906,7 +906,7 @@ function createSim(seed,P,packs){
   card('thicket',{build:()=>F.thicket(),intensity:0.4,peak:{threat:1.2,speed:0.5},route:{low:1.2},weight:c=>c.D.d>=0.15&&!c.D.landing&&c.D.last!=='spikes'&&c.D.last!=='thicket'&&c.D.last!=='web'?c.hz*0.6:0});
   card('web',{build:()=>F.web(),intensity:0.2,relax:{gather:0.5},peak:{threat:1,rhythm:0.7,speed:0.6,air:0.4},weight:c=>c.att>0.35&&c.D.active>8&&!c.D.landing&&c.since('web')>=5&&!/spikes|thicket|crawler/.test(c.D.last)?0.55:0});   // from the first minutes: you meet webs before you can buy the torch that answers them
   card('crawler',{build:()=>F.crawler(),hard:0.4,intensity:0.5,peak:{threat:1},weight:c=>c.D.d>=0.2&&!c.D.landing&&c.D.last!=='spikes'&&c.since('crawler')>=6?c.hz*0.5:0});
-  card('nail',{build:()=>F.nail(),hard:0.5,intensity:0.6,peak:{threat:1},weight:c=>c.D.d>=0.3&&!c.D.landing&&!/spikes|nail|thicket|crawler|hole/.test(c.D.last+' '+c.D.last2)&&c.since('nail')>=12?c.hz*0.12:0});   // rare, and never crowded
+  card('nail',{build:()=>F.nail(),hard:0.5,intensity:0.6,peak:{threat:1},weight:c=>c.D.d>=0.15&&!c.D.landing&&!/nail|thicket|crawler|hole/.test(c.D.last)&&c.since('nail')>=3?c.hz*2.6:0});   // build 81: much more common, still never crowded
   card('spikes',{build:()=>F.spikes(),hard:0.5,intensity:0.6,peak:{threat:1},route:{high:0.7,low:1.3},weight:c=>c.D.d>=0.12&&!c.D.landing?c.hz:0});
   card('hole',{build:()=>F.hole(),air:true,hard:0.6,intensity:0.7,peak:{threat:1},finale:{threat:0.8},weight:c=>c.D.d>=0.1&&c.S.hole>=2&&!c.D.landing&&!/spikes|thicket|crawler/.test(c.D.last+' '+c.D.last2)?c.hz*0.8:0});   // never straight after spikes: a hit there must not cost the speed a gap was cut for
   card('drop',{build:()=>F.drop(),air:true,multi:true,set:true,gives:'speed',intensity:0.5,finale:{speed:1},route:{high:0.5,low:2.2},weight:c=>c.cOK&&c.att>0.4?0.45+(c.ult()?1.3:0):0});   // more likely when an ultimate is charged: it is the place to spend one
@@ -947,10 +947,19 @@ function createSim(seed,P,packs){
   // its own mix of features (cut: the shares of flow / whoop / bowl / kicker, the rest dives), its own length T and medal marks (guesses).
   // They come round in turn; which one a game starts on depends on its seed. The Long Afternoon is the build 74 course, made longer.
   const COURSE_GAP=150,COURSE_M=0.11;
+  // Build 81: eight courses and higher marks (Justin took gold on the first three at the first try under the old marks). The page shows
+  // three at a time, the first three in this list not yet mastered (gold), and never the same one twice running while another is open;
+  // a course leaves once gold is won on it, and the next in the list takes its place. Marks are guesses, about 130 / 260 / 420 points a
+  // second, a little more on the air-heavy ones.
   const COURSES=[
-    {id:'afternoon',name:'THE LONG AFTERNOON',sub:'60 seconds of easy rollers',T:60,seed:20261208,cut:[0.3,0.56,0.72,0.9],medals:[2000,5000,10000]},
-    {id:'leap',name:'THE FIRST LEAP',sub:'30 seconds of kickers and air',T:30,seed:20261277,cut:[0.14,0.3,0.36,0.84],medals:[1500,3500,7000]},
-    {id:'breath',name:'A HELD BREATH',sub:'45 seconds of bowls, back to back',T:45,seed:20261341,cut:[0.12,0.3,0.86,0.93],medals:[1500,4000,8000]}];
+    {id:'afternoon',name:'THE LONG AFTERNOON',sub:'60 seconds of easy rollers',T:60,seed:20261208,cut:[0.3,0.56,0.72,0.9],medals:[8000,15500,25000]},
+    {id:'leap',name:'THE FIRST LEAP',sub:'30 seconds of kickers and air',T:30,seed:20261277,cut:[0.14,0.3,0.36,0.84],medals:[4000,8500,14000]},
+    {id:'breath',name:'A HELD BREATH',sub:'45 seconds of bowls, back to back',T:45,seed:20261341,cut:[0.12,0.3,0.86,0.93],medals:[6000,11500,19000]},
+    {id:'thoughts',name:'SECOND THOUGHTS',sub:'45 seconds of ups and downs',T:45,seed:20261409,cut:[0.08,0.75,0.85,0.93],medals:[6000,11500,19000]},
+    {id:'fall',name:'THE LONG FALL',sub:'35 seconds of drops',T:35,seed:20261463,cut:[0.1,0.2,0.28,0.4],medals:[5000,10000,16000]},
+    {id:'miss',name:'A NEAR MISS',sub:'25 seconds, short and sharp',T:25,seed:20261521,cut:[0.04,0.14,0.2,0.6],medals:[3500,7000,11500]},
+    {id:'heart',name:'HEARTBEAT',sub:'40 seconds of bowls and rollers',T:40,seed:20261587,cut:[0.06,0.45,0.85,0.95],medals:[5000,10500,17000]},
+    {id:'hour',name:'THE QUIET HOUR',sub:'90 seconds of a little of everything',T:90,seed:20261633,cut:[0.3,0.5,0.65,0.85],medals:[11500,23500,38000]}];
   D.courseK=Math.abs(seed|0)%COURSES.length;
   function courseNext(){const c=D.course,tp=penT(),dT=tp-D.tpPrev;D.phEnd+=dT;D.landEnd+=dT;D.locEnd+=dT;D.tpPrev=tp;        // the cycle, the land and the region wait
     const first=pieces.length,label=(pk)=>{for(let i=first;i<pieces.length;i++){const q=pieces[i];q.land='';q.phrase='';q.ph='take';q.pk=pk;q.int=0.4;q.fin=false;q.ready=false;q.vRaw=0}};
@@ -971,7 +980,7 @@ function createSim(seed,P,packs){
     if(c.state==='run'&&c.t0&&r.time-c.t0>=c.T){c.state='end';c.score=Math.round(r.score-c.s0)}   // time: the score is closed
     if(c.xEnd!=null&&r.x>=c.xEnd){D.courseN++;D.courseRes={n:D.courseN,score:c.score,k:c.k,id:c.id};D.courseK=(c.k+1)%COURSES.length;D.course=null;D.courseT=r.time}}
   function next(){
-    D.courseDue=!D.course&&!D.rest&&!D.take&&!D.enc&&!zones.length&&D.active>25&&r.time-D.courseT>COURSE_GAP;
+    D.courseDue=!D.course&&!D.courseNone&&!D.rest&&!D.take&&!D.enc&&!zones.length&&D.active>25&&r.time-D.courseT>COURSE_GAP;
     if(D.course&&D.course.state!=='out'){courseNext();return}
     const att=D.attn,cyc=P.cycle||1,tp=penT(),tk=takeLive();
     const warm=cl((D.active-6)/14,0,1);                             // a run warms up: nothing dangerous for the first six seconds of play, full strength by twenty
@@ -1087,7 +1096,9 @@ function createSim(seed,P,packs){
   // Powers start cheap. Coins buy levels: each level is stronger and costs more to use. Using a power wears its price down a little, until the next level.
   // THE ECONOMY. Coins are for the shop: upgrades and unlocks. Trick points are for using FLOW and MEGA. An upgrade only ever makes a
   // power better: the price to use it is the same at every level. RUSH costs nothing; it recharges, sooner at higher levels.
-  const price=i=>i===3?0:Math.round(BASE[i]*(1-0.02*Math.min(15,r.used[i]))/10)*10;
+  // Build 81: FLOW is free (it still recharges), so it can be used whenever it helps without cramming in tricks to pay for it; MEGA
+  // costs 2,500 trick points. The director still treats 500 trick points as "a power is ready" (UREADY), as it did when FLOW cost 500.
+  const price=i=>i===3||!BASE[i]?0:Math.round(BASE[i]*(1-0.02*Math.min(15,r.used[i]))/10)*10;
   const upCost=i=>Math.round(UPC[i]*Math.pow(2.5,r.lv[i]-1)/5)*5;
   // WEAR (build 75). The top of the line is the Now, and what is bought there wears out, because time passes. Each bought level of
   // FLOW, MEGA and RUSH lasts P.wear minutes of riding (6 unless set), counted only while the rider is riding: not at a stall, not
@@ -1576,7 +1587,7 @@ const C={snow:'#e7edf1',ink:'#12222e',mute:'#6f818d',hot:'#d7263d',dot:'#c9d4db'
 const FONT='ui-monospace,Menlo,Consolas,monospace',TAU=Math.PI*2;
 const DEF={g:1400,heavy:1.9,float:0.45,pop:620,hold:1,spin:7,rail:1,challenge:1,cycle:1,vmin:50,look:1700,wear:6};   // vmin: the crawl. Build 48: 50 (was 180). Below it a push keeps the rider moving, uphill too
 const P=Object.assign({},DEF);
-let seed=(Date.now()%90000)+7,sim=createSim(seed,P,SHAPE_PACKS);
+let seed=(Date.now()%90000)+7,sim=createSim(seed,P,SHAPE_PACKS);setTimeout(()=>courseRoll(null),0);
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let dpr=1,viewW=1300,viewWo=1300,camX=0,camY=0,camYo=sim.r.y-300,camW=0,pox=300,poy=0,pvw=1300,startIdx=0,showCard=true,showDir=false;
 function resize(){dpr=Math.min(3,window.devicePixelRatio||1);cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr)}
@@ -1587,7 +1598,7 @@ function pin(){if(window.scrollY||window.scrollX||document.documentElement.scrol
 addEventListener('scroll',pin,{passive:true});addEventListener('orientationchange',()=>{setTimeout(pin,60);setTimeout(()=>{pin();resize()},400)});
 if(window.visualViewport){visualViewport.addEventListener('resize',()=>{pin();resize()});visualViewport.addEventListener('scroll',pin)}
 function viewInfo(){const v=window.visualViewport;return'view '+innerWidth+'x'+innerHeight+(v?', visible '+Math.round(v.width)+'x'+Math.round(v.height)+' at '+Math.round(v.offsetLeft)+','+Math.round(v.offsetTop)+' scale '+(+v.scale.toFixed(2)):'')+', scrolled '+Math.round(window.scrollX)+','+Math.round(window.scrollY)+(navigator.standalone?', home screen app':'')}
-function reset(){seed=(seed*31+11)%100000;sim=createSim(seed,P,SHAPE_PACKS);startIdx=0;camYo=sim.r.y-300;camW=0;pox=300;poy=0;echo.length=0;airChain='';fx.length=0;wfx.length=0;glyphs.length=0;scene=null;parts=null;seenPop=0;seenCombo=0;upsWas=0;if(noteUp||noteHold){noteHold=true;sim.hold(true)}}
+function reset(){seed=(seed*31+11)%100000;sim=createSim(seed,P,SHAPE_PACKS);courseRoll(null);startIdx=0;camYo=sim.r.y-300;camW=0;pox=300;poy=0;echo.length=0;airChain='';fx.length=0;wfx.length=0;glyphs.length=0;scene=null;parts=null;seenPop=0;seenCombo=0;upsWas=0;if(noteUp||noteHold){noteHold=true;sim.hold(true)}}
 
 // ---- input: every touch is either a hold or a stroke, read from the direction of motion ----
 const LEASH=28,FOLLOW=16,ARROW=['→','↓','←','↑'],LET='RDLU';
@@ -1856,7 +1867,8 @@ function ultUI(){
     const pc=Math.round(fill*20)*5+'%',cls='ult '+(i===3?'gold ':'')+st+(b===tipBtn?' nudge':'')+(PT&&PT.ask&&PB[PT.ask.i]===b?' ask':'');
     if(b.className!==cls)b.className=cls;
     if(b.dataset.p!==pc){b.dataset.p=pc;b.style.setProperty('--p',pc)}
-    const lab=i===3?(r.rush>0?'on':r.rushCd>0?Math.ceil(r.rushCd)+'s':'ready'):cost,key=lab+'/'+lv+'/'+lf;if(b.dataset.k!==key){b.dataset.k=key;b.querySelector('span').textContent=lab;b.querySelectorAll('u').forEach((e,j)=>{e.className=j<lv?'on':'';e.style.opacity=j===lv-1&&lf<10?(0.2+0.08*lf).toFixed(2):''})}   // the top level fades as it wears (build 75)
+    const inC=!!sim.D.course,lab=i===3?(r.rush>0?'on':r.rushCd>0?Math.ceil(r.rushCd)+'s':'ready'):cost||'free',key=lab+'/'+lv+'/'+lf+'/'+inC;if(b.dataset.k!==key){b.dataset.k=key;b.querySelector('span').textContent=lab;b.querySelector('i').style.visibility=inC?'hidden':'';   // no level pips in a course: bought levels do not count there (build 81)
+b.querySelectorAll('u').forEach((e,j)=>{e.className=j<lv?'on':'';e.style.opacity=j===lv-1&&lf<10?(0.2+0.08*lf).toFixed(2):''})}   // the top level fades as it wears (build 75)
     const c=PC[i],uc=sim.upCost(i),show=false;                 // the upgrade arrow only shows when it can be bought
     if(c.hidden===show)c.hidden=!show;if(show){chip=chip||c;if(c.dataset.c!==''+uc){c.dataset.c=uc;c.querySelector('span').textContent=uc}}
   }
@@ -2009,7 +2021,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=80;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=81;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -2175,12 +2187,17 @@ const MEDALS=[['bronze','#b0703a'],['silver','#9aa7b0'],['gold','#f2c230']];
 let courseSeen=0,courseShow=null,ghostRec=null,keptOn=false;
 const gold=()=>keptOn?'#6e3e00':C.coin;   // inside a kept moment the swap of light and dark would turn gold to dull brown; this brown is what it turns into pale gold
 const courseBest=id=>(SAVE.courses[id]||{}).best||0;
+const mastered=k=>courseBest(sim.courses[k].id)>=sim.courses[k].medals[2];
+// Which course the next course fork leads to (build 81): the first three courses not yet mastered are open; go round them in list order,
+// never the same one twice running unless it is the only one left; when all are mastered, no more course forks.
+function courseRoll(last){const D=sim.D,open=sim.courses.map((c,k)=>k).filter(k=>!mastered(k)).slice(0,3);
+  if(!open.length){D.courseNone=true;return}D.courseNone=false;const o=open.filter(k=>k!==last);D.courseK=!o.length?open[0]:last==null?o[0]:(o.find(k=>k>last)??o[0])}
 function courseHud(MX,W,H){const r=sim.r,D=sim.D,c=D.course,run=!!(c&&c.t0>0&&c.state==='run');
   if(run!==keptOn){keptOn=run;document.documentElement.classList.toggle('kept',run)}
   if(run){if(!ghostRec||ghostRec.c!==c){let y0=r.by;try{const g=sim.groundY(c.x0);if(isFinite(g))y0=g}catch(e){}ghostRec={c,id:c.id,y0,pts:[]}}
     const n=Math.floor((r.time-c.t0)/0.1);while(ghostRec.pts.length<n*2+2)ghostRec.pts.push(Math.round(r.bx-c.x0),Math.round(r.by-ghostRec.y0))}
   if(D.courseN<courseSeen)courseSeen=D.courseN;
-  if(D.courseRes&&D.courseN!==courseSeen){courseSeen=D.courseN;const q=D.courseRes,co=sim.courses[q.k],sc=q.score,was=courseBest(q.id),best=sc>was;
+  if(D.courseRes&&D.courseN!==courseSeen){courseSeen=D.courseN;const q=D.courseRes;setTimeout(()=>courseRoll(q.k),0);const co=sim.courses[q.k],sc=q.score,was=courseBest(q.id),best=sc>was;
     if(best){SAVE.courses[q.id]={best:sc,ghost:ghostRec&&ghostRec.id===q.id?ghostRec.pts.slice(0,1400):[]};saveT=0}
     let m=-1;co.medals.forEach((v,i)=>{if(sc>=v)m=i});courseShow={t:performance.now(),sc,was,best,m,co};sfx(best||m>=0?'belt':'land');buzz(best?80:30)}
   const dots=(x,y,sc,rad,co)=>{MEDALS.forEach((q,i)=>{ctx.beginPath();ctx.arc(x+(i-1)*rad*3,y,rad,0,7);ctx.fillStyle=sc>=co.medals[i]?q[1]:'rgba(0,0,0,0)';ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke()})};
