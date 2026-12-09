@@ -84,7 +84,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) hue-rotate(180deg)}
 </style>
 <div id="ult">
-  <div class="pw"><button class="ult" id="u1" type="button">FLOW<i><u></u><u></u><u></u><u></u></i><small><svg viewBox="0 0 10 10"><path d="M5 0L10 5L5 10L0 5Z"/></svg><span>free</span></small></button><button class="up" id="p1" type="button" hidden aria-label="Upgrade ULTRA"><svg viewBox="0 0 10 10"><path d="M5 1L9.5 8H.5Z"/></svg><span>60</span></button></div>
+  <div class="pw"><button class="ult" id="u1" type="button">FLOW<i><u></u><u></u><u></u><u></u></i><small><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5"/></svg><span>ready</span></small></button><button class="up" id="p1" type="button" hidden aria-label="Upgrade ULTRA"><svg viewBox="0 0 10 10"><path d="M5 1L9.5 8H.5Z"/></svg><span>60</span></button></div>
   <div class="pw"><button class="ult" id="u2" type="button">MEGA<i><u></u><u></u><u></u><u></u></i><small><svg viewBox="0 0 10 10"><path d="M5 0L10 5L5 10L0 5Z"/></svg><span>2500</span></small></button><button class="up" id="p2" type="button" hidden aria-label="Upgrade MEGA"><svg viewBox="0 0 10 10"><path d="M5 1L9.5 8H.5Z"/></svg><span>80</span></button></div>
   <div class="pw"><button class="ult gold" id="u3" type="button">RUSH<i><u></u><u></u><u></u><u></u></i><small><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5"/></svg><span>20</span></small></button><button class="up" id="p3" type="button" hidden aria-label="Upgrade RUSH"><svg viewBox="0 0 10 10"><path d="M5 1L9.5 8H.5Z"/></svg><span>50</span></button></div>
 </div>
@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 81</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 82</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -687,7 +687,7 @@ function createSim(seed,P,packs){
   // THE NAIL (build 79). Red is what stopped; now and then a stopped moment is driven right through the Line, a tall spike above with its
   // head showing underneath. Riding either side of the Line hits it, so it is the one hazard you cannot go under: jump it. Very rare, always
   // alone, with three coins arched over it to show the way. A shield takes it like any spike. The yo-yo cannot knock it away.
-  const NAILH=54,NAILU=24;
+  const NAILH=84,NAILU=48;   // build 82: much bigger than a spike, above and below
   F.nail=()=>{const m=D.Mn,ds=m+0.04-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),lead=rr(300,380),L=lead+rr(240,300);
     const segs=[[e,m+0.04],[L,m+0.02]],t=prog(gx,gy,gs,segs),p=push({feat:'nail',tracks:[t],path:[gs,segs],d:0.5,cls:3});adv(p);
     const x=t.x0+e+lead;t.obs.push({x,side:1,h:NAILH,hu:NAILU,nail:true,d:0.5,hit:false,done:false});
@@ -949,17 +949,18 @@ function createSim(seed,P,packs){
   const COURSE_GAP=150,COURSE_M=0.11;
   // Build 81: eight courses and higher marks (Justin took gold on the first three at the first try under the old marks). The page shows
   // three at a time, the first three in this list not yet mastered (gold), and never the same one twice running while another is open;
-  // a course leaves once gold is won on it, and the next in the list takes its place. Marks are guesses, about 130 / 260 / 420 points a
-  // second, a little more on the air-heavy ones.
+  // a course leaves once gold is won on it, and the next in the list takes its place. Build 82: marks come from
+  // tests/marks.js: silver is a skilled scripted rider firing FLOW at every main jump, gold the same with MEGA (cooldowns and costs ignored),
+  // best of three runs rounded up to 500; bronze is half of silver.
   const COURSES=[
-    {id:'afternoon',name:'THE LONG AFTERNOON',sub:'60 seconds of easy rollers',T:60,seed:20261208,cut:[0.3,0.56,0.72,0.9],medals:[8000,15500,25000]},
-    {id:'leap',name:'THE FIRST LEAP',sub:'30 seconds of kickers and air',T:30,seed:20261277,cut:[0.14,0.3,0.36,0.84],medals:[4000,8500,14000]},
-    {id:'breath',name:'A HELD BREATH',sub:'45 seconds of bowls, back to back',T:45,seed:20261341,cut:[0.12,0.3,0.86,0.93],medals:[6000,11500,19000]},
-    {id:'thoughts',name:'SECOND THOUGHTS',sub:'45 seconds of ups and downs',T:45,seed:20261409,cut:[0.08,0.75,0.85,0.93],medals:[6000,11500,19000]},
-    {id:'fall',name:'THE LONG FALL',sub:'35 seconds of drops',T:35,seed:20261463,cut:[0.1,0.2,0.28,0.4],medals:[5000,10000,16000]},
-    {id:'miss',name:'A NEAR MISS',sub:'25 seconds, short and sharp',T:25,seed:20261521,cut:[0.04,0.14,0.2,0.6],medals:[3500,7000,11500]},
-    {id:'heart',name:'HEARTBEAT',sub:'40 seconds of bowls and rollers',T:40,seed:20261587,cut:[0.06,0.45,0.85,0.95],medals:[5000,10500,17000]},
-    {id:'hour',name:'THE QUIET HOUR',sub:'90 seconds of a little of everything',T:90,seed:20261633,cut:[0.3,0.5,0.65,0.85],medals:[11500,23500,38000]}];
+    {id:'afternoon',name:'THE LONG AFTERNOON',sub:'60 seconds of easy rollers',T:60,seed:20261208,cut:[0.3,0.56,0.72,0.9],medals:[6000,11500,15000]},
+    {id:'leap',name:'THE FIRST LEAP',sub:'30 seconds of kickers and air',T:30,seed:20261277,cut:[0.14,0.3,0.36,0.84],medals:[4000,7500,10000]},
+    {id:'breath',name:'A HELD BREATH',sub:'45 seconds of bowls, back to back',T:45,seed:20261341,cut:[0.12,0.3,0.86,0.93],medals:[2500,4500,9500]},
+    {id:'thoughts',name:'SECOND THOUGHTS',sub:'45 seconds of ups and downs',T:45,seed:20261409,cut:[0.08,0.75,0.85,0.93],medals:[2500,4500,8500]},
+    {id:'fall',name:'THE LONG FALL',sub:'35 seconds of drops',T:35,seed:20261463,cut:[0.1,0.2,0.28,0.4],medals:[4000,7500,9500]},
+    {id:'miss',name:'A NEAR MISS',sub:'25 seconds, short and sharp',T:25,seed:20261521,cut:[0.04,0.14,0.2,0.6],medals:[3500,7000,10000]},
+    {id:'heart',name:'HEARTBEAT',sub:'40 seconds of bowls and rollers',T:40,seed:20261587,cut:[0.06,0.45,0.85,0.95],medals:[2500,5000,9000]},
+    {id:'hour',name:'THE QUIET HOUR',sub:'90 seconds of a little of everything',T:90,seed:20261633,cut:[0.3,0.5,0.65,0.85],medals:[8500,17000,28000]}];
   D.courseK=Math.abs(seed|0)%COURSES.length;
   function courseNext(){const c=D.course,tp=penT(),dT=tp-D.tpPrev;D.phEnd+=dT;D.landEnd+=dT;D.locEnd+=dT;D.tpPrev=tp;        // the cycle, the land and the region wait
     const first=pieces.length,label=(pk)=>{for(let i=first;i<pieces.length;i++){const q=pieces[i];q.land='';q.phrase='';q.ph='take';q.pk=pk;q.int=0.4;q.fin=false;q.ready=false;q.vRaw=0}};
@@ -1343,7 +1344,7 @@ function createSim(seed,P,packs){
     if(r.rush>0&&!resting&&r.v<820*r.pace)acc+=420;                                   // build 54: RUSH pushes for as long as it lasts. This line had been swallowed by the comment above since at least build 38
     r.v=Math.max(40,r.v+acc*dt);r.x+=r.v*cos*dt;r.speed=r.v;
     r.ang+=lev(Math.atan(f1)-r.ang)*Math.min(1,dt*18);
-    for(const o of t.obs)if(!D.away&&!o.hit&&!o.off&&Math.abs(o.x-r.x)<14&&(o.nail||(r.sideS>0?1:-1)===o.side)){
+    for(const o of t.obs)if(!D.away&&!o.hit&&!o.off&&Math.abs(o.x-r.x)<(o.nail?18:14)&&(o.nail||(r.sideS>0?1:-1)===o.side)){
       if(r.safeT<=0&&!shielded(o)){o.hit=true;r.v*=0.45;r.hits++;r.sqv+=6;fail('hit',o.d)}}
     if(rail){
       if(!r.onRail){r.onRail=true;r.jn=0;r.bal=0;r.balT=0;r.railPts=0;r.balPh=Math.random()*6;r.railCool=0.5;r.railSlip=false}
@@ -1479,7 +1480,7 @@ function createSim(seed,P,packs){
         r.assist=false;r.tw=null;r.on=true;r.ti=0;r.cs=(h.j+h.u)*DS;r.side=r.sideS=sd;r.v=Math.max(vt,220);r.L=0;r.roll=null;r.rollA=0;r.rolls=0;r.chains={};r.shOf={};r.jn=0;r.hole=null;
         if(r.ult)finishUlt();rideCurve(p,{emits:[],heavy:false},0);return}}
     if(!r.on&&!D.away&&r.safeT<=0&&!u)for(const t of p.tracks)for(const o of t.obs){
-      if(o.hit||o.off||Math.abs(o.x-r.x)>=14||r.x<t.x0||r.x>=t.x1)continue;const sd=o.nail?(r.y<tY(t,o.x)?1:-1):o.side,alt=(tY(t,o.x)-r.y)*sd;
+      if(o.hit||o.off||Math.abs(o.x-r.x)>=(o.nail?18:14)||r.x<t.x0||r.x>=t.x1)continue;const sd=o.nail?(r.y<tY(t,o.x)?1:-1):o.side,alt=(tY(t,o.x)-r.y)*sd;
       if(alt>0&&alt<(o.nail&&sd<0?o.hu:o.h)+R-8&&!shielded(o)){o.hit=true;r.vx*=0.45;r.hits++;r.sqv+=6;fail('hit',o.d)}}
     if(!r.on&&r.y-groundY(r.x)>480){
       r.falls++;note('fell');const was=pieces[r.pi];if(r.x>=was.x1-1&&r.pi+1<pieces.length)r.pi++;
@@ -1867,7 +1868,7 @@ function ultUI(){
     const pc=Math.round(fill*20)*5+'%',cls='ult '+(i===3?'gold ':'')+st+(b===tipBtn?' nudge':'')+(PT&&PT.ask&&PB[PT.ask.i]===b?' ask':'');
     if(b.className!==cls)b.className=cls;
     if(b.dataset.p!==pc){b.dataset.p=pc;b.style.setProperty('--p',pc)}
-    const inC=!!sim.D.course,lab=i===3?(r.rush>0?'on':r.rushCd>0?Math.ceil(r.rushCd)+'s':'ready'):cost||'free',key=lab+'/'+lv+'/'+lf+'/'+inC;if(b.dataset.k!==key){b.dataset.k=key;b.querySelector('span').textContent=lab;b.querySelector('i').style.visibility=inC?'hidden':'';   // no level pips in a course: bought levels do not count there (build 81)
+    const inC=!!sim.D.course,lab=i===3?(r.rush>0?'on':r.rushCd>0?Math.ceil(r.rushCd)+'s':'ready'):cost||(r.ult&&r.ult.lvl===i?'on':r.ultCd>0?Math.ceil(r.ultCd)+'s':'ready'),key=lab+'/'+lv+'/'+lf+'/'+inC;if(b.dataset.k!==key){b.dataset.k=key;b.querySelector('span').textContent=lab;b.querySelector('i').style.visibility=inC?'hidden':'';   // no level pips in a course: bought levels do not count there (build 81)
 b.querySelectorAll('u').forEach((e,j)=>{e.className=j<lv?'on':'';e.style.opacity=j===lv-1&&lf<10?(0.2+0.08*lf).toFixed(2):''})}   // the top level fades as it wears (build 75)
     const c=PC[i],uc=sim.upCost(i),show=false;                 // the upgrade arrow only shows when it can be bought
     if(c.hidden===show)c.hidden=!show;if(show){chip=chip||c;if(c.dataset.c!==''+uc){c.dataset.c=uc;c.querySelector('span').textContent=uc}}
@@ -2021,7 +2022,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=81;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=82;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -2338,8 +2339,11 @@ function draw(dt){
       if(i1>i0){ctx.strokeStyle=t.kind?C[t.kind]:LL.line;ctx.lineWidth=t.kind?5:LL.w;ctx.beginPath();for(let j=i0;j<=i1;j++)ctx.lineTo(t.x0+j*sim.DX,t.y[j]);ctx.stroke();
         if(t.rail){ctx.strokeStyle=C.rail;ctx.lineWidth=3;ctx.beginPath();for(let j=i0;j<=i1;j++){const x=t.x0+j*sim.DX;if(x>=t.rail.a&&x<=t.rail.b)ctx.lineTo(x,t.y[j]+9)}ctx.stroke()}}
       for(const o of t.obs){if(o.x<camX-40||o.x>camX+viewW+40)continue;const y=sim.tY(t,o.x),bw=o.h>40?9:11;
-        ctx.fillStyle=C.hot;ctx.globalAlpha=o.hit||o.off?0.2:1;ctx.beginPath();ctx.moveTo(o.x-bw,y);ctx.lineTo(o.x+bw,y);ctx.lineTo(o.x,y-o.side*o.h);ctx.fill();
-        if(o.nail){ctx.fillRect(o.x-4,y,8,o.hu-4);ctx.beginPath();ctx.moveTo(o.x-14,y+o.hu-7);ctx.lineTo(o.x+14,y+o.hu-7);ctx.lineTo(o.x+11,y+o.hu);ctx.lineTo(o.x-11,y+o.hu);ctx.fill()}ctx.globalAlpha=1}   // a nail: its shaft and flat head show under the line
+        ctx.fillStyle=C.hot;ctx.globalAlpha=o.hit||o.off?0.2:1;
+        if(o.nail){const u=o.hu,X=o.x;ctx.strokeStyle=C.ink;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.beginPath();                       // build 82: a nail is drawn big and outlined, the point above and the head below
+          ctx.moveTo(X,y-o.h);ctx.lineTo(X+15,y);ctx.lineTo(X+6,y);ctx.lineTo(X+6,y+u-12);ctx.lineTo(X+24,y+u-12);ctx.lineTo(X+24,y+u);ctx.lineTo(X-24,y+u);ctx.lineTo(X-24,y+u-12);ctx.lineTo(X-6,y+u-12);ctx.lineTo(X-6,y);ctx.lineTo(X-15,y);ctx.closePath();ctx.fill();ctx.stroke();
+          ctx.strokeStyle='rgba(255,255,255,0.45)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X-3,y-o.h*0.72);ctx.lineTo(X-8,y-4);ctx.stroke();ctx.lineJoin='miter';ctx.globalAlpha=1;continue}
+        ctx.beginPath();ctx.moveTo(o.x-bw,y);ctx.lineTo(o.x+bw,y);ctx.lineTo(o.x,y-o.side*o.h);ctx.fill();ctx.globalAlpha=1}
       if(p.kinds){const gx=t.x0+(t.x1-t.x0)*0.12;glyph(p.kinds[bi],gx,sim.tY(t,gx)+(bi?48:-48))}
       if(t.lip||p.gap){ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(t.x1,t.y[t.n],6,0,7);ctx.fill()}
       if(p.ledge){ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(t.x0,t.y[0],6,0,7);ctx.fill()}
