@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 84</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 85</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -1513,7 +1513,9 @@ function createSim(seed,P,packs){
     if(inp.jump||inp.ult||inp.rush||inp.up||inp.emits.length||inp.heavy||inp.rheld||inp.drag||r.ult)D.lastInput=r.time;
     // THE AUTOMATIC PAUSE. Five seconds without a touch, and from the very start until the first one, the game is resting: the course
     // turns to slow, safe hills with nothing to collect in reach, and the rider cannot be hurt. A touch ends it at once.
-    const idle=r.time-D.lastInput,tg=idle<2?1:Math.max(0,1-(idle-2)/3);if(D.idle&&idle<5)D.graceT=r.time+4;if(!D.rest)D.active+=dt;D.idle=idle>=5||D.textHold;D.away=idle>=5;D.rest=idle>=3||D.textHold;      // a note waiting to be read holds the game in the same resting state
+    // Build 85: while a shop or a speaker holds the game (reading, choosing), the pause waits ten seconds instead of five; and when the
+    // scene ends the clock starts again, so closing a shop does not drop you straight into the pause.
+    const AWAYT=D.textHold?10:5,idle=r.time-D.lastInput,tg=idle<2?1:Math.max(0,1-(idle-2)/3);if(D.idle&&idle<AWAYT)D.graceT=r.time+4;if(!D.rest)D.active+=dt;D.idle=idle>=AWAYT||D.textHold;D.away=idle>=AWAYT;D.rest=idle>=3||D.textHold;      // a note waiting to be read holds the game in the same resting state
           // the ground starts turning calm at three seconds, so that it has arrived by five
     D.attn+=(tg-D.attn)*dt/(tg>D.attn?1:1.2);D.stress*=Math.exp(-dt/9);D.vAvg+=(r.speed-D.vAvg)*dt/1.5;D.under+=((r.on&&r.side<0?1:0)-D.under)*dt/6;
     // INTENSITY. What the piece under the rider was made for (its card, and the phase it was dealt in), plus what is measured: speed above
@@ -1585,7 +1587,7 @@ function createSim(seed,P,packs){
   function pace(){const pc=pieces[r.pi]||{};let nx=null;
     for(let i=r.pi+1;i<pieces.length;i++){const q=pieces[i];if(q.ph!==pc.ph||q.pk!==pc.pk||q.fin){nx={phase:q.fin?'finale':q.ph,kind:q.pk||'',eta:Math.max(0,q.x0-r.x)/Math.max(200,r.speed)};break}}
     return{I:D.I,phase:pc.ph||'',kind:pc.pk||'',next:nx,take:D.course&&D.course.state!=='out'?'course':D.rest?'pause':D.take?D.take.name:''}}
-  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,lvNow:lvOf,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,courses:COURSES,catalogue:()=>SHOP,hold:(v,bar)=>{bar=bar==='guard'?'guard':'';D.textHold=!!v;D.stop=v?{bar,n:0,at:bar?1:-1}:null},fearDone:()=>{r.fear=0},audit:()=>changed};
+  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,lvNow:lvOf,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,courses:COURSES,catalogue:()=>SHOP,hold:(v,bar)=>{bar=bar==='guard'?'guard':'';if(D.textHold&&!v&&r.time-D.lastInput<10)D.lastInput=Math.max(D.lastInput,r.time-0.5);D.textHold=!!v;D.stop=v?{bar,n:0,at:bar?1:-1}:null},fearDone:()=>{r.fear=0},audit:()=>changed};
 }
 //SIM-END
 
@@ -2097,7 +2099,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=84;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=85;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
