@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 76</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 77</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -696,21 +696,23 @@ function createSim(seed,P,packs){
   // Riding the underside of the Line never touches it. Nothing is lost during the safe second.
   const THKH=110;
   function thicket(x,t){const e={kind:'thicket',x,y:tY(t,x),state:0,t0:0,st:[]};
-    for(let i=0;i<7;i++)e.st.push({o:-21+i*7+rr(-1.5,1.5),h:THKH*rr(0.78,1),ph:rnd()*6,n:[rr(0.3,0.4),rr(0.6,0.72)]});
+    // Build 77: drawn as BUNCHED TICKS. The Line carries small marks; here time has bunched up, and the marks crowd together and stand
+    // tall, stiff and straight in the Line's own ink, tallest in the middle. Same rules as before: a sword slices them, without one you snag.
+    for(let i=0;i<11;i++){const u=(i-5)/5,a=Math.abs(u);e.st.push({o:26*Math.sign(u)*Math.pow(a,1.35)+rr(-1,1),h:THKH*(0.42+0.58*Math.pow(1-a,0.6))*rr(0.9,1),ph:rnd()*6,w:rr(2.6,4.2)})}
     e.step=(dt,e)=>{if(e.state||D.away)return;const dx=r.x-e.x;
       if(r.sideS<=0||e.y-r.y>=THKH||e.y-r.y<-R)return;
       if(r.sword>0&&dx>-62&&dx<30){e.state=2;e.t0=r.time;r.score+=60;r.tp+=40;r.sqv+=3;note('cleared',0.3,'thicket');return}      // the blade arrives before the ball does
       if(Math.abs(dx)>30)return;
       e.state=1;e.t0=r.time;if(r.safeT>0)return;
       r.v*=0.6;r.vx*=0.6;r.sqv+=4;r.bumps++;lose('graze');outcome(false,0.3)};
-    e.draw=(g,e,time)=>{const ink='#12202c',green='#4f8f6a',red='#d7263d',X=e.x,Y=e.y,k=e.state?Math.min(1,(time-e.t0)/0.8):0;g.lineCap='round';
-      const stalk=(x0,y0,x1,y1,x2,y2)=>{for(const[c,w]of[[ink,6],[green,3]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(x1,y1,x2,y2);g.stroke()}};
-      for(const q of e.st){const sw=e.state?0:3*Math.sin(time*1.4+q.ph),bx=X+q.o;
-        if(e.state===2){const cut=26+(q.o+21)*0.45;stalk(bx,Y,bx,Y-cut/2,bx,Y-cut);                                           // stumps, cut on a slant
-          if(k<1){g.save();g.globalAlpha=1-k;g.translate(bx+50*k,Y-cut+90*k*k);g.rotate(1.5*k+q.ph*0.1*k);stalk(0,0,0,-(q.h-cut)/2,0,-(q.h-cut));g.restore()}}   // the tops fall away
-        else if(e.state===1){const b=0.25+0.75*k;stalk(bx,Y,bx+q.h*0.25*b,Y-q.h*(1-0.45*b),bx+q.h*0.85*b,Y-q.h*(1-0.8*b))}     // pushed over, and they stay over
-        else{stalk(bx,Y,bx+sw*0.4,Y-q.h/2,bx+sw,Y-q.h);g.strokeStyle=ink;g.lineWidth=1.6;for(const f of q.n){g.beginPath();g.moveTo(bx+sw*f*f-3.5,Y-q.h*f);g.lineTo(bx+sw*f*f+3.5,Y-q.h*f);g.stroke()}}}   // joints
-      if(e.state!==1){g.strokeStyle=red;g.globalAlpha=0.45;g.lineWidth=3.5;g.beginPath();g.moveTo(X-25,Y-12);g.lineTo(X+25,Y-12);g.stroke();g.globalAlpha=1}};        // a faint red tie round the foot: it only slows you
+    e.draw=(g,e,time)=>{const ink='#12202c',red='#d7263d',X=e.x,Y=e.y,k=e.state?Math.min(1,(time-e.t0)/0.8):0,LN=0.13;g.lineCap='round';g.strokeStyle=ink;
+      const bar=(x0,y0,x1,y1,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()};
+      for(const q of e.st){const bx=X+q.o;
+        if(e.state===2){const cut=24+(q.o+26)*0.42,c=Math.min(cut,q.h*0.8);bar(bx-1,Y+4,bx+c*LN,Y-c,q.w);                          // stumps, cut on a slant
+          if(k<1){g.save();g.globalAlpha=1-k;g.translate(bx+c*LN+50*k,Y-c+90*k*k);g.rotate(1.5*k+q.ph*0.1*k);bar(0,0,(q.h-c)*LN,-(q.h-c),q.w);g.restore()}}   // the tops fall away
+        else if(e.state===1){const a=LN+(0.25+0.75*k)*(1.05+0.25*Math.sin(q.ph));bar(bx-1,Y+4,bx+q.h*Math.sin(a),Y-q.h*Math.cos(a),q.w)}       // knocked over, and they stay over
+        else bar(bx-1,Y+4,bx+q.h*LN+0.7*Math.sin(time*11+q.ph),Y-q.h,q.w)}                                                           // standing: stiff, with a faint shiver
+      if(e.state!==1){g.strokeStyle=red;g.globalAlpha=0.45;g.lineWidth=3.5;g.beginPath();g.moveTo(X-28,Y-3);g.lineTo(X+28,Y-3);g.stroke();g.globalAlpha=1}};        // a faint red along the foot: it only slows you
     ents.push(e);return e}
   F.thicket=()=>{
     const m=D.Mn,ds=m+0.03-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),lead=rr(300,380),L=lead+rr(240,320);
@@ -1220,7 +1222,7 @@ function createSim(seed,P,packs){
   // THE TORCH (build 70) is a light carried above the ball. On its own it does nothing: it is the answer to spider webs (build 72),
   // which burn away before a torch carrier reaches them. It does not wear out and is cheap, so it is the first thing a new rider can afford.
   sell({key:'torch',name:'TORCH',cap:1,price:()=>150,say:'burns spider webs away'});
-  sell({key:'sword',name:'SWORD',cap:1,price:()=>500,need:2500,say:'slices thickets; cuts guards down, at a cost',got:()=>{r.sword=3}});
+  sell({key:'sword',name:'SWORD',cap:1,price:()=>500,need:2500,say:'slices bunched ticks; cuts guards down, at a cost',got:()=>{r.sword=3}});
   function shielded(o){if(!(r.own.shield>0))return false;r.own.shield--;o.hit=o.done=true;r.safeT=1;r.shT=r.time;r.sqv+=4;say('SHIELD');note('used',0,'SHIELD');return true}
   function upgrade(i){
     if(r.lv[i]>=MAXLV){say(PNAME[i]+' is at its top level');return}
@@ -1981,7 +1983,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=76;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=77;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -2155,9 +2157,11 @@ function courseHud(MX){const r=sim.r,D=sim.D,c=D.course,T=sim.COURSE_T;
     ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.font='700 28px '+FONT;ctx.fillText(fmtN(q.sc),MX,y0+24);dots(MX,y0+48,q.sc,6);
     ctx.font=(q.best?'700 ':'')+'12px '+FONT;ctx.fillStyle=q.best?C.ink:C.mute;ctx.fillText(q.best?(q.was?'new best (was '+fmtN(q.was)+')':'first best'):'best '+fmtN(q.was),MX,y0+64);ctx.globalAlpha=1}}
   ctx.textAlign='left'}
+// MOMENTS (build 77). A coin is a spare moment. On the track it is a plain disc; flying home it grows and shows one clock hand that sweeps
+// round once; the counter's own hand ticks on a twelfth of a turn for each one banked.
 function coinGot(p,c,sx,sy){
   const r=sim.r;if(r.time-c.t>0.5)return;coinStreak=r.time-coinLast<1.2?coinStreak+1:0;coinLast=r.time;sfx('coin',{n:coinStreak});
-  flyers.push({x:sx,y:sy,t:0,k:Math.min(1,coinStreak/10)});
+  flyers.push({x:sx,y:sy,t:0,k:Math.min(1,coinStreak/10),u:c.u});
   if(!p.lineDone&&p.coins.length>=4&&p.coins.every(q=>q.got)){p.lineDone=1;sfx('line',{n:Math.min(5,coinStreak/3|0)});rings.push({x:sx,y:sy,t:0});buzz(15)}}   // every coin of a line: a bigger moment
 // THE SCORE THAT COUNTS is trick points per minute: everything scored for tricks in the last sixty seconds of play (time spent paused
 // does not count). The best ever is kept. THE BELT is an honour for all the trick points ever scored, kept between games.
@@ -2281,7 +2285,7 @@ function draw(dt){
     }
     for(const c of p.coins){
       if(c.x<camX-30||c.x>camX+viewW+30)continue;
-      if(!c.got){if(c.u){ctx.strokeStyle=C.ink;ctx.lineWidth=5.6;ctx.beginPath();ctx.arc(c.x,c.y,6.2,0,7);ctx.stroke();ctx.strokeStyle=C.coin;ctx.lineWidth=3;ctx.stroke()}   // under the line everything is an outline: a hollow ring (build 75)
+      if(!c.got){if(c.u){ctx.fillStyle='#fffbe8';ctx.beginPath();ctx.arc(c.x,c.y,7.5,0,7);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke();ctx.strokeStyle=C.coin;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(c.x,c.y,5.6,0,7);ctx.stroke()}   // under the line: a pale disc with a gold rim, so the difference is lightness and survives zooming out (build 77)
       else{ctx.fillStyle=C.coin;ctx.beginPath();ctx.arc(c.x,c.y,7.5,0,7);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke()}}
       else{if(!c.fl){c.fl=1;coinGot(p,c,(c.x-camX)*sc/dpr,(c.y-camY)*sc/dpr)}const a=(r.time-c.t)/0.25;if(a<1){ctx.strokeStyle=C.coin;ctx.globalAlpha=1-a;ctx.lineWidth=3;ctx.beginPath();ctx.arc(c.x,c.y,8+a*18,0,7);ctx.stroke();ctx.globalAlpha=1}}
     }
@@ -2395,6 +2399,7 @@ function draw(dt){
   let hx=12;const hy=41;ctx.textBaseline='middle';
   coinBump*=Math.exp(-dt*9);
   ctx.fillStyle=C.coin;ctx.beginPath();ctx.arc(hx+6,hy,6+4*coinBump,0,7);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke();
+  {const a=-Math.PI/2+r.coins*Math.PI/6,L=(6+4*coinBump)*0.7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+6,hy);ctx.lineTo(hx+6+L*Math.cos(a),hy+L*Math.sin(a));ctx.stroke();ctx.lineCap='butt'}   // the counter's hand
   ctx.fillStyle=C.ink;ctx.font='700 '+(13+5*coinBump).toFixed(1)+'px '+FONT;ctx.fillText(String(r.coins),hx+17,hy+1);ctx.font='700 13px '+FONT;hx+=17+ctx.measureText(String(r.coins)).width+12;
   ctx.fillStyle=C.air;ctx.beginPath();ctx.moveTo(hx+6,hy-7);ctx.lineTo(hx+13,hy);ctx.lineTo(hx+6,hy+7);ctx.lineTo(hx-1,hy);ctx.fill();
   ctx.fillStyle=C.ink;ctx.fillText(String(r.tp),hx+18,hy+1);hx+=18+ctx.measureText(String(r.tp)).width+12;
@@ -2403,7 +2408,9 @@ function draw(dt){
     }
   // collected coins fly home to the counter, faster as they go; the counter jumps as each lands
   for(let i=flyers.length-1;i>=0;i--){const f=flyers[i];f.t+=dt;const k=Math.min(1,f.t/0.42),e=k*k,u=1-e,tx=18,ty=hy,cx=(f.x+tx)/2,cy=Math.min(f.y,ty)-50,x=u*u*f.x+2*u*e*cx+e*e*tx,y=u*u*f.y+2*u*e*cy+e*e*ty;
-    ctx.fillStyle=C.coin;ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,5+3*f.k*(1-k),0,7);ctx.fill();ctx.stroke();if(k>=1){flyers.splice(i,1);coinBump=1}}
+    const R=5+(5+3*f.k)*Math.sin(Math.PI*Math.min(1,k*1.15)),a=-Math.PI/2+2*Math.PI*k;ctx.fillStyle=f.u?'#fffbe8':C.coin;ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();ctx.stroke();
+    if(f.u){ctx.strokeStyle=C.coin;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(x,y,R-2,0,7);ctx.stroke();ctx.strokeStyle=C.ink}
+    if(R>6.5){ctx.lineWidth=1.8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+R*0.72*Math.cos(a),y+R*0.72*Math.sin(a));ctx.stroke();ctx.lineCap='butt'}if(k>=1){flyers.splice(i,1);coinBump=1}}
   for(let i=rings.length-1;i>=0;i--){const g=rings[i];g.t+=dt;const k=g.t/0.45;if(k>=1){rings.splice(i,1);continue}ctx.strokeStyle=C.coin;ctx.globalAlpha=1-k;ctx.lineWidth=5*(1-k)+1;ctx.beginPath();ctx.arc(g.x,g.y,12+70*k,0,7);ctx.stroke();ctx.beginPath();ctx.arc(g.x,g.y,6+38*k,0,7);ctx.stroke();ctx.globalAlpha=1}
   if(beltFlash){const k=(performance.now()-beltFlash.t)/2600;if(k>=1)beltFlash=null;else{ctx.globalAlpha=Math.min(1,4*(1-k));const nm=BELTS[beltFlash.i][0]+' BELT';ctx.font='700 20px '+FONT;ctx.textAlign='center';const tw2=ctx.measureText(nm).width;beltChip(W/2-tw2/2-46,H*0.4-9,36,18,beltFlash.i);ctx.fillStyle=C.ink;ctx.fillText(nm,W/2+8,H*0.4+1);ctx.textAlign='left';ctx.globalAlpha=1}}
   const cb=r.combo,cage=cb?r.time-cb.t:9,MX=W*0.5;
