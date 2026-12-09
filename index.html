@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 79</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 80</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -561,7 +561,12 @@ function createSim(seed,P,packs){
   // above, crosses, and carries on below; or one comes up from below and carries on above. Both roads are real until the rider has
   // committed, a little after they part. Nothing is generated past the fork until then, so the piece is long: both roads have to reach
   // past the edge of the screen. The road not taken stays drawn and simply leaves.
+  // Build 80: when the fork leads to a course, a climb comes first: about 700 px of rising ground that takes speed off, so there is time to
+  // see the fork and choose. D.courseAhead (which course, where the climb starts, where the choice closes) lets the page name the course
+  // from the foot of the climb. The course is always down the LOW road: going under is how you reach a kept moment.
   F.fork=()=>{
+    if(D.courseDue){const up=-0.15,d0=up-gs,d1=0.1-up,segs=[[Math.max(240,Math.abs(d0)/(d0>0?safeC(D.v*1.25):0.0028)),up],[rr(600,700),up],[Math.max(260,d1/safeC(Math.max(D.v,420)*1.25)),0.1]];
+      const t=prog(gx,gy,gs,segs),q=push({feat:'flow',shape:'lead',courseLead:D.courseK,tracks:[t],path:[gs,segs]});adv(q);D.courseAhead={k:D.courseK,x0:q.x0}}
     const type=rnd()<0.5?0:rnd()<0.5?1:2,need=cl(P.look+500,1900,2600),c=type===0?0:type===1?700:1160,cm=c+(type===0?600:type===1?620:820);
     const L=Math.round((cm+need)/DX)*DX,nn=L/DX,xs=gx,ys=gy,s0=gs,kS=0.8*gPen()/Math.pow(1.3*Math.max(300,D.v),2),segs=[];
     let len=0,sl=s0,up=false;
@@ -581,7 +586,8 @@ function createSim(seed,P,packs){
     else{let bd=1e9;p.tracks.forEach((t,k)=>{if(t.live0&&r.x<t.live0)return;const d=tY(t,r.x)-r.y;if(d>=-R&&d<bd){bd=d;ti=k}})}       // in the air: the road underneath
     const t=p.tracks[ti];p.main=ti;p.tracks.forEach((o,k)=>{if(k!==ti)o.dead=true});p.path=[tS(t,p.x0+1),[[p.x1-p.x0,t.s1]]];
     gx=t.x1;gy=t.y[t.n];gs=t.s1;D.forkP=null;D.route=ti===f.hi?'high':'low';D.routeLeft=34;r.forks++;
-    if(f.course){if(ti===f.hi&&!D.rest&&!D.take&&!D.enc&&!zones.length)D.course={state:'gate',k:D.courseK,id:COURSES[D.courseK].id,T:COURSES[D.courseK].T,rs:COURSES[D.courseK].seed,n:0,x0:null,xEnd:null,t0:0,s0:0,score:0,landing:false};else D.courseT=r.time-COURSE_GAP+50}   // the marked road leads to the course; the other road, and it is offered again in a while
+    D.courseAhead=null;
+    if(f.course){if(ti===1-f.hi&&!D.rest&&!D.take&&!D.enc&&!zones.length)D.course={state:'gate',k:D.courseK,id:COURSES[D.courseK].id,T:COURSES[D.courseK].T,rs:COURSES[D.courseK].seed,n:0,x0:null,xEnd:null,t0:0,s0:0,score:0,landing:false};else D.courseT=r.time-COURSE_GAP+50}   // the marked road leads to the course; the other road, and it is offered again in a while
     ensure(r.x+P.look);
   }
 
@@ -2003,7 +2009,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=79;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=80;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -2179,19 +2185,24 @@ function courseHud(MX,W,H){const r=sim.r,D=sim.D,c=D.course,run=!!(c&&c.t0>0&&c.
     let m=-1;co.medals.forEach((v,i)=>{if(sc>=v)m=i});courseShow={t:performance.now(),sc,was,best,m,co};sfx(best||m>=0?'belt':'land');buzz(best?80:30)}
   const dots=(x,y,sc,rad,co)=>{MEDALS.forEach((q,i)=>{ctx.beginPath();ctx.arc(x+(i-1)*rad*3,y,rad,0,7);ctx.fillStyle=sc>=co.medals[i]?q[1]:'rgba(0,0,0,0)';ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke()})};
   const title=(co,y,al)=>{ctx.globalAlpha=al;ctx.textAlign='center';ctx.fillStyle=C.ink;ctx.font='700 21px '+FONT;ctx.fillText(co.name,MX,y);ctx.font='13px '+FONT;ctx.fillText(co.sub,MX,y+21);ctx.globalAlpha=1};
-  ctx.textAlign='center';ctx.textBaseline='middle';const Y=78;
-  if(c&&c.state!=='out'){const co=sim.courses[c.k],T=c.T,el=c.t0>0?r.time-c.t0:0,left=c.t0>0?Math.max(0,T-el):T,sc=c.state==='end'?c.score:c.t0>0?Math.round(r.score-c.s0):0,best=courseBest(c.id);
-    if(!c.t0){title(co,Y+6,1);dots(MX,Y+50,best,5,co);if(best){ctx.fillStyle=C.mute;ctx.font='11px '+FONT;ctx.textAlign='left';ctx.fillText('best '+fmtN(best),MX+28,Y+50)}}       // on the way in: what it is
+  // Build 80: everything about a course is drawn in the LOWER middle of the screen, clear of the score, the buttons and the trick banners.
+  ctx.textAlign='center';ctx.textBaseline='middle';const Y=H-92,ah=D.courseAhead;
+  const low=(x,y)=>{ctx.strokeStyle=C.ink;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=2;ctx.globalAlpha=0.45;ctx.beginPath();ctx.moveTo(x-26,y-6);ctx.lineTo(x+22,y-10);ctx.stroke();ctx.globalAlpha=1;   // a small picture of the fork: the low road is the bold one, ending in the ring
+    ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(x-26,y-6);ctx.lineTo(x-8,y-6);ctx.quadraticCurveTo(x+2,y-5,x+10,y+6);ctx.lineTo(x+16,y+8);ctx.stroke();ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(x+22,y+6,4,9,0,0,7);ctx.stroke();ctx.lineCap='butt'};
+  if(!c&&ah&&r.x>ah.x0-700){const co=sim.courses[ah.k],best=courseBest(co.id);title(co,Y-28,1);low(MX-ctx.measureText(co.sub).width/2-44,Y-18);dots(MX,Y+16,best,5,co);       // on the climb: which course, and that it is the low road
+    if(best){ctx.fillStyle=C.mute;ctx.font='11px '+FONT;ctx.textAlign='left';ctx.fillText('best '+fmtN(best),MX+28,Y+16)}}
+  else if(c&&c.state!=='out'){const co=sim.courses[c.k],T=c.T,el=c.t0>0?r.time-c.t0:0,left=c.t0>0?Math.max(0,T-el):T,sc=c.state==='end'?c.score:c.t0>0?Math.round(r.score-c.s0):0,best=courseBest(c.id);
+    if(!c.t0){title(co,Y-28,1);dots(MX,Y+16,best,5,co);if(best){ctx.fillStyle=C.mute;ctx.font='11px '+FONT;ctx.textAlign='left';ctx.fillText('best '+fmtN(best),MX+28,Y+16)}}       // on the way in: what it is
     else{const w=Math.min(300,W*0.36),x0=MX-w/2,h=12;
       if(c.state==='run'){const th=3+22*Math.pow(el/T,1.5)+(left<5?3*(1+Math.sin(r.time*12)):0);ctx.fillStyle=C.ink;ctx.globalAlpha=0.9;ctx.fillRect(0,H-th*0.6,W,th*0.6);ctx.fillRect(0,0,th,H);ctx.fillRect(W-th,0,th,H);ctx.globalAlpha=1}   // the moment closing in
       ctx.fillStyle='rgba(255,255,255,0.75)';ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.rect(x0,Y,w,h);ctx.fill();
       ctx.fillStyle=left<5?C.boost:C.ink;ctx.fillRect(x0,Y,w*left/T,h);ctx.beginPath();ctx.rect(x0,Y,w,h);ctx.stroke();
       ctx.lineWidth=1.5;for(let q=15;q<T;q+=15){const x=x0+w*q/T;ctx.strokeStyle=q<left?C.paper:C.ink;ctx.beginPath();ctx.moveTo(x,Y+1);ctx.lineTo(x,Y+h-1);ctx.stroke()}                         // a mark every 15 seconds
       const big=left<5&&c.state==='run'?1+0.25*(1-(left%1)):1;ctx.fillStyle=C.ink;ctx.textAlign='left';ctx.font='700 '+(20*big).toFixed(1)+'px '+FONT;ctx.fillText(String(Math.ceil(left)),x0+w+10,Y+h/2+1);
-      ctx.textAlign='center';ctx.font='700 22px '+FONT;ctx.fillText(fmtN(sc),MX,Y+30);dots(MX,Y+50,sc,5,co);
-      if(best){ctx.fillStyle=C.mute;ctx.font='11px '+FONT;ctx.textAlign='left';ctx.fillText('best '+fmtN(best),MX+28,Y+50)}
-      if(el<3.5)title(co,Y+78,el<2.5?1:3.5-el)}}                                                                                                    // and its name again as you go through
-  else if(courseShow){const a=(performance.now()-courseShow.t)/1000;if(a>6){courseShow=null}else{const q=courseShow,al=a<5?1:6-a,w=250,h=96,y0=70;ctx.globalAlpha=al;
+      ctx.textAlign='right';ctx.font='700 20px '+FONT;ctx.fillText(fmtN(sc),x0-12,Y+h/2+1);dots(MX,Y+24,sc,4.5,co);                                    // the score to the left of the bar, the seconds to the right
+      if(best){ctx.fillStyle=C.mute;ctx.font='11px '+FONT;ctx.textAlign='left';ctx.fillText('best '+fmtN(best),MX+26,Y+24)}
+      if(el<3.5)title(co,Y-44,el<2.5?1:3.5-el)}}                                                                                                    // and its name again as you go through
+  else if(courseShow){const a=(performance.now()-courseShow.t)/1000;if(a>6){courseShow=null}else{const q=courseShow,al=a<5?1:6-a,w=250,h=96,y0=H-176;ctx.globalAlpha=al;
     ctx.fillStyle=C.paper;ctx.strokeStyle=C.ink;ctx.lineWidth=2.5;ctx.beginPath();ctx.rect(MX-w/2,y0,w,h);ctx.fill();ctx.stroke();
     ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.font='700 12px '+FONT;ctx.fillText(q.co.name,MX,y0+14);ctx.font='700 28px '+FONT;ctx.fillText(fmtN(q.sc),MX,y0+42);dots(MX,y0+68,q.sc,6,q.co);
     ctx.font=(q.best?'700 ':'')+'12px '+FONT;ctx.fillStyle=q.best?C.ink:C.mute;ctx.fillText(q.best?(q.was?'new best (was '+fmtN(q.was)+')':'first best'):'best '+fmtN(q.was),MX,y0+85);ctx.globalAlpha=1}}
@@ -2301,7 +2312,7 @@ function draw(dt){
     if((showScene||p.loc==="course")&&p.i>0&&!p.curve&&ps[p.i-1]&&ps[p.i-1].loc!==p.loc)drawGate(p,LL);
     p.tracks.forEach((t,bi)=>{
       if(t.ghost)return;
-      if(p.fork&&p.fork.course&&bi===p.fork.hi&&sim.D.forkP===p){const fx=p.fork.lx,fy=sim.tY(t,fx)-34;ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.lineCap='round';       // the road to the course: a small arch under three medals
+      if((p.fork&&p.fork.course&&bi===1-p.fork.hi&&sim.D.forkP===p)||(p.courseLead!=null&&sim.D.courseAhead)){const fx=p.fork?p.fork.lx:t.x0+140,fy=sim.tY(t,fx)-34;ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.lineCap='round';       // the road to the course: a small arch under three medals
         ctx.beginPath();ctx.ellipse(fx,fy+2,9,22,0,0,7);ctx.stroke();ctx.lineCap='butt';
         MEDALS.forEach((q,i)=>{ctx.beginPath();ctx.arc(fx+(i-1)*17,fy-40,6.5,0,7);ctx.fillStyle=q[1];ctx.fill();ctx.lineWidth=1.8;ctx.stroke()})}
       if(showScene)drawDecor(p,t,bi,LL);
