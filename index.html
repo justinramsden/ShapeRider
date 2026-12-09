@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 82</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 83</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -1643,7 +1643,7 @@ const PB=[null,ub[1],ub[2],rb],PC=[null];for(const i of[1,2,3]){const c=document
 // is tapped. Then the cycle carries on from a short relax, so reading never stretches the calm for long. One note per calm stretch.
 // kind: 'open' (the opening instructions, shown one after another), 'story' (not switched off with the tutorial), or a tutorial tip.
 const tipEl=document.getElementById('tip'),tipped={},notes=[];let tipBtn=null,noteUp=null,noteHold=false,noteT=-1e9,tutorial=true;
-function tip(key,text,btn,kind,who){if(tipped[key]||!tutorial)return;tipped[key]=1;notes[who==='herald'?'unshift':'push']({key,text,btn:btn||null,kind:kind||'tip',who:who||'wayfarer'})}      // a warning goes to the front of the line
+function tip(key,text,btn,kind,who){if(tipped[key]||!tutorial)return;tipped[key]=1;const nt={key,text,btn:btn||null,kind:kind||'tip',who:who||'wayfarer'};if(who!=='herald')notes.push(nt);else if(noteHold&&notes[0]&&notes[0].kind==='shop')notes.splice(1,0,nt);else notes.unshift(nt)}      // a warning goes to the front of the line, but never in front of a shop already on its way (build 83)
 // THE WORDS. The game explains almost nothing: two thumbs, and the card at the bottom of the screen shows the shapes. What text there
 // is belongs to the world, spoken by the people who ride the Line. NPC: who they are. STORY: what the Wayfarer says, one line every
 // few minutes, in order. Change the words here; nothing else needs to know.
@@ -1683,7 +1683,9 @@ function noteTick(){
   if(!noteHold){if(D.course)return;const pa=sim.pace(),now=performance.now(),nt=notes[0];if(!nt.t0)nt.t0=now;      // nothing is said or sold inside a course
     const calm=D.rest||((pa.phase==='relax'||pa.phase==='pause'||pa.phase==='fade')&&r.on&&(D.I<0.65||(now-nt.t0>90000&&D.I<0.8))&&!pa.take&&!r.ult&&!r.loot&&!D.enc);   // only ever from a calm stretch, never forced
     if(calm&&(D.rest||nt.kind==='open'||now-noteT>12000)){noteHold=true;sim.hold(true,nt.kind==='shop'?'guard':'')}return}
-  const pc=sim.pieces[r.pi],st=D.stop;if(!r.on||pc.ph!=='pause'||(st&&st.bar&&!pc.ready)||r.speed>560||((D.gate||r.time-(D.guardT||-9)<0.5)&&notes[0].kind==='shop'))return;          // on the calm ground past the barrier, and slow
+  // Build 83: once the game is held on resting ground, nothing more is waited for: not slowing down, not landing. Only the wall (and a
+  // guard, if there is one) must be behind you first. Before this, a fast rider could ride on past the wall for a long time.
+  const pc=sim.pieces[r.pi],st=D.stop;if(pc.ph!=='pause'||(st&&st.bar&&!pc.ready)||((D.gate||r.time-(D.guardT||-9)<0.5)&&notes[0].kind==='shop'))return;          // on the calm ground past the barrier
   noteUp=notes.shift();if(noteUp.who==='herald'&&(sim.D.enc||!sim.D.warned)){noteUp=null;return}          // a warning that arrives after the fact is not worth saying
   if(noteUp.kind==='shop'){if(!shopCan()||!shopRoll()){noteUp=null;shopQueued=false;return}noteUp.who='granny';shopFear=!!r.fear;shopLine=shopFear?SHOPFEAR[(Math.random()*SHOPFEAR.length)|0]:SHOPHI[(Math.random()*SHOPHI.length)|0];shopDraw();shopTouch=performance.now()}
   else{sayPanel(noteUp.who||'wayfarer',noteUp.text);const sm=document.createElement('small');sm.textContent='tap';tipEl.appendChild(sm)}
@@ -1739,7 +1741,12 @@ function shopRoll(){const r=sim.r,D=sim.D,all=sim.shop(),ok=k=>all.some(o=>o.key
   if(ok('torch')&&!D.torchSeen&&(D.shops||0)>=1&&pick.indexOf('torch')<0)pick.push('torch');            // the second stall always has it
   for(const k of[up,'torch','sword',unk,'shield']){if(pick.length>=2)break;if(k&&ok(k)&&pick.indexOf(k)<0)pick.push(k)}   // never a bare stall; the shield is the last thing used to fill one, so it stays 'usually'
   while(pick.length>4)pick.splice(pick.indexOf(unk)>=0?pick.indexOf(unk):pick.length-1,1);
-  if(!pick.some(k=>all.some(o=>o.key===k&&r.coins>=o.price)))return false;                               // nothing here you can afford: she rolls on by
+  // Build 83: once the game has stopped on resting ground for her, she never rolls on by. If nothing drawn is affordable, the cheapest
+  // thing you can afford goes on the stall in place of the dearest. (Before, she left, the hold ended, and the shop had to start over with
+  // another calm stretch and another town wall: the long wait after the first wall.)
+  const pr=k=>{const o=all.find(q=>q.key===k&&!q.lock);return o?o.price:1e9};
+  if(!pick.some(k=>r.coins>=pr(k))){const can=all.filter(o=>!o.lock&&r.coins>=o.price).sort((a,b)=>a.price-b.price)[0];if(!can)return false;
+    if(pick.length>=4)pick.splice(pick.indexOf(pick.reduce((m,k)=>pr(k)>pr(m)?k:m,pick[0])),1);pick.push(can.key)}
   const order=['up1','up2','up3','torch','shield','sword'];shopStock=pick.sort((a,b)=>(order.indexOf(a)+1||9)-(order.indexOf(b)+1||9));
   D.shops=(D.shops||0)+1;if(pick.indexOf('torch')>=0)D.torchSeen=true;shopN++;return true}
 function shopDraw(){const r=sim.r,all=sim.shop(),mk=(key,html,no)=>{const b=document.createElement('button');b.dataset.buy=key;if(no)b.className='no';b.innerHTML=html;return b};
@@ -2022,7 +2029,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=82;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=83;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
