@@ -1,4 +1,4 @@
-# Shape Rider Touch — build 86
+# Shape Rider Touch — build 87
 
 A phone-first, landscape, two-thumb freestyle trick game. One self-contained file: open `index.html` in a browser.
 
@@ -33,6 +33,7 @@ node tests/playG.js sword
 node tests/variety.js
 node tests/wall1.js
 node tests/course1.js
+node tests/fork2.js
 node tests/wear1.js
 node tests/marks.js     # medal marks: silver = FLOW at every main jump, gold = MEGA
 ```

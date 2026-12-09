@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 86</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 87</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -572,7 +572,7 @@ function createSim(seed,P,packs){
   F.fork=()=>{
     if(D.courseDue){const up=-0.15,d0=up-gs,d1=0.1-up,segs=[[Math.max(240,Math.abs(d0)/(d0>0?safeC(D.v*1.25):0.0028)),up],[rr(600,700),up],[Math.max(260,d1/safeC(Math.max(D.v,420)*1.25)),0.1]];
       const t=prog(gx,gy,gs,segs),q=push({feat:'flow',shape:'lead',courseLead:D.courseK,tracks:[t],path:[gs,segs]});adv(q);D.courseAhead={k:D.courseK,x0:q.x0}}
-    const type=rnd()<0.5?0:rnd()<0.5?1:2,need=cl(P.look+500,1900,2600),c=type===0?0:type===1?700:1160,cm=c+(type===0?600:type===1?620:820);
+    const type=D.forkType!=null?D.forkType:rnd()<0.5?0:rnd()<0.5?1:2,need=cl(P.look+500,1900,2600),c=type===0?0:type===1?700:1160,cm=c+(type===0?600:type===1?620:820);
     const L=Math.round((cm+need)/DX)*DX,nn=L/DX,xs=gx,ys=gy,s0=gs,kS=0.8*gPen()/Math.pow(1.3*Math.max(300,D.v),2),segs=[];
     let len=0,sl=s0,up=false;
     while(len<L-1){let tgt=type===2&&len>c?0.46+(up?-0.06:0.06):(type===2?0.1:0.13)+(up?-rr(0.07,0.14):rr(0.05,0.13)),l=rr(170,280);
@@ -581,8 +581,8 @@ function createSim(seed,P,packs){
     const tail=(w,b,k)=>b*w+k*450*(1-Math.exp(-w/450));
     const off=u=>type===0?380*S3(u/600)+0.25*Math.max(0,u-420):type===1?(u<c?-650*(1-u/c):tail(u-c,0.25,0.68)):(u<c?640*(1-u/c):-tail(u-c,0.4,0.15));
     for(let i=0;i<=nn;i++)yb[i]=A.y[i]+off(i*DX);
-    const B=mkTrack(xs,yb);B.s1=(yb[nn]-yb[nn-1])/DX;if(type===1)B.live0=xs+c-160;if(type===2)B.live0=xs+c-230;
-    const p=push({feat:'fork',tracks:[A,B],path:[s0,segs],fork:{type,commitX:xs+cm,hi:type===2?1:0,lx:xs+c+(type===0?520:400),course:D.courseDue,ck:D.courseK}});if(type)p.enter=0;adv(p);
+    const B=mkTrack(xs,yb);B.s1=(yb[nn]-yb[nn-1])/DX;if(type===1)B.live0=xs+c-160;if(type===2)B.live0=xs+c-230;if(type)B.fadeIn=520;   // a road that arrives from above or below fades in from nothing (build 87)
+    const p=push({feat:'fork',tracks:[A,B],path:[s0,segs],fork:{type,cx:type?xs+c:null,commitX:xs+cm,hi:type===2?1:0,lx:xs+c+(type===0?520:400),course:D.courseDue,ck:D.courseK}});if(type)p.enter=0;adv(p);
     for(const t of[A,B])for(let x=xs+(t===B&&type?c+60:240);x<xs+L-200;x+=330)for(let k=0;k<3;k++)p.coins.push({x:x+k*56,y:tY(t,x+k*56)-26,got:false});
     D.forkP=p;return p};
   function commitFork(){
@@ -592,7 +592,9 @@ function createSim(seed,P,packs){
     const t=p.tracks[ti];p.main=ti;p.tracks.forEach((o,k)=>{if(k!==ti)o.dead=true});p.path=[tS(t,p.x0+1),[[p.x1-p.x0,t.s1]]];
     gx=t.x1;gy=t.y[t.n];gs=t.s1;D.forkP=null;D.route=ti===f.hi?'high':'low';D.routeLeft=34;r.forks++;
     D.courseAhead=null;
-    if(f.course){if(ti===1-f.hi&&!D.rest&&!D.take&&!D.enc&&!zones.length)D.course={state:'gate',k:D.courseK,id:COURSES[D.courseK].id,T:COURSES[D.courseK].T,rs:COURSES[D.courseK].seed,n:0,x0:null,xEnd:null,t0:0,s0:0,score:0,landing:false};else D.courseT=r.time-COURSE_GAP+50}   // the marked road leads to the course; the other road, and it is offered again in a while
+    // Build 87: taking the marked road always starts the course, unless a boss is on. Before, it was cancelled without a word if the rider
+    // had gone three seconds without a touch (coasting down the road counts as resting), or a takeover or zone had begun.
+    if(f.course){if(ti===1-f.hi&&!D.enc)D.course={state:'gate',k:D.courseK,id:COURSES[D.courseK].id,T:COURSES[D.courseK].T,rs:COURSES[D.courseK].seed,n:0,x0:null,xEnd:null,t0:0,s0:0,score:0,landing:false};else D.courseT=r.time-COURSE_GAP+50}   // the marked road leads to the course; the other road, and it is offered again in a while
     ensure(r.x+P.look);
   }
 
@@ -1366,6 +1368,9 @@ function createSim(seed,P,packs){
         else if(Math.abs(r.bal)<0.6){r.railPts+=40*dt;r.v+=70*dt}
       }
     }else if(r.onRail){r.onRail=false;r.bal=0;if(r.gr)grind();r.gRoll=null;r.rollA=0;if(r.railPts>5){const pts=Math.round(r.railPts);r.score+=pts;r.tp+=pts;say('rail  +'+pts);if(!r.railSlip)outcome(true,0.4,0.6)}}
+    // Build 87: where a fork's second road crosses the one being ridden, the side you ride decides: on top, the road that is above after the
+    // crossing; underneath, the one below. The two lines meet at the crossing, so the rider passes from one to the other where they touch.
+    if(p.fork&&D.forkP===p&&p.fork.cx&&!p.fork.crossed&&r.ti===0&&r.x>=p.fork.cx){p.fork.crossed=1;if((p.fork.type===1&&r.side<0)||(p.fork.type===2&&r.side>0))r.ti=1}
     if(r.jbuf>0&&!rail&&r.side>0&&!p.grip){r.jbuf=0;launch(t,P.pop*(0.55+0.45*r.comp)*(r.cutP>0&&!p.gap?0.6:1));r.jmp=!p.gap;r.cutP=0}
     else if(r.x>=t.x1){
       if(t.lip||p.gap){r.side=1;launch(t,0);r.x=Math.max(r.x,t.x1+1)}            // off the end means past the end: at a crawl the rider used to drop straight back onto a steep lip and never leave it
@@ -2100,7 +2105,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=86;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=87;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -2363,12 +2368,16 @@ function fxStep(dt){
   fxMove(fx,dt);fxMove(wfx,dt);
 }
 function crate(s2,colr){ctx.fillStyle=colr;ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.beginPath();ctx.rect(-s2,-s2,s2*2,s2*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-s2,-s2*0.25);ctx.lineTo(s2,-s2*0.25);ctx.moveTo(0,-s2);ctx.lineTo(0,s2);ctx.stroke()}
-let frameNo=0;
+let frameNo=0,bossK=0,bossSky=null;
 function draw(dt){
   const r=sim.r,cw=cv.width,ch=cv.height,ps=sim.pieces;frameNo++;
   let lootY=null;for(let i=r.pi;i<ps.length&&i<r.pi+6;i++){const lb=ps[i].loot;if(lb&&!lb.got&&lb.x>r.x-80){lootY=lb.y;break}}
   let skyY=null;{const e=sim.D.enc;if(e&&e.top!=null&&!e.dead&&e.x>r.x-300&&e.x<r.x+viewWo*0.95)skyY=e.top}      // a boss overhead: keep all of it in the picture
-  const tw=(sim.D.idle?950:Math.max(1100,Math.min(3600,1000+0.9*Math.min(r.speed,1450)+0.45*Math.max(0,r.speed-1450))))+(r.ult?220:0)+(lootY!==null?140:0)+(skyY!==null?280:0)+(r.on?0:Math.max(0,Math.min(900,sim.groundY(r.x)-r.y-250))*0.55);viewWo+=(tw-viewWo)*0.03;
+  // Build 87: the boss framing is blended in over about two seconds (bossK), and the view widens enough to hold both the boss and the rider,
+  // instead of the camera lifting fast toward the boss and then snapping back down to keep the rider on screen.
+  if(skyY!==null)bossSky=skyY;bossK+=((skyY!==null?1:0)-bossK)*(1-Math.exp(-dt*1.3));if(bossK<0.002&&skyY===null)bossSky=null;
+  const tw=(sim.D.idle?950:Math.max(1100,Math.min(3600,1000+0.9*Math.min(r.speed,1450)+0.45*Math.max(0,r.speed-1450))))+(r.ult?220:0)+(lootY!==null?140:0)+(r.on?0:Math.max(0,Math.min(900,sim.groundY(r.x)-r.y-250))*0.55);
+  const twB=bossSky===null?tw:Math.max(tw,Math.min(4200,(Math.max(r.y,bossSky)-bossSky+160)/0.5*cv.width/cv.height));viewWo+=(tw+(twB-tw)*bossK-viewWo)*0.03;
   // Two cameras. On ordinary ground: the rider a quarter in from the left, looking right. Around curved track: the planned camera,
   // which frames the line ahead whichever way it runs. They cross-fade, so there is no cut.
   let curveNear=!!ps[r.pi].curve||(r.on&&r.pi>0&&!!ps[r.pi-1].curve),dropNear=ps[r.pi].feat==='drop'||(ps[r.pi+1]&&ps[r.pi+1].feat==='drop');for(let i=r.pi+1;i<ps.length&&i<=r.pi+3&&!curveNear;i++)if(ps[i].curve&&ps[i].x0-r.x<1500)curveNear=true;
@@ -2379,7 +2388,7 @@ function draw(dt){
   viewW=viewWo+(pvw-viewWo)*camW;
   P.look=viewW*0.74+(sim.D.rest?70:320);                                    // the course only exists a little past the edge of the screen
   const sc=cw/viewW,vh=ch/sc,vhO=ch/(cw/viewWo);
-  let ty=r.y*0.65+sim.lookY(r.x+viewWo*0.3)*0.35-vhO*0.36;if(lootY!==null)ty=Math.min(ty,lootY-vhO*0.36);if(skyY!==null)ty=Math.min(ty,skyY-vhO*0.22);camYo+=(ty-camYo)*0.08;
+  let ty=r.y*0.65+sim.lookY(r.x+viewWo*0.3)*0.35-vhO*0.36;if(lootY!==null)ty=Math.min(ty,lootY-vhO*0.36);if(bossSky!==null)ty+=(Math.min(ty,bossSky-vhO*0.22)-ty)*bossK;camYo+=(ty-camYo)*0.08;
   if(r.y-camYo<vhO*0.2)camYo=r.y-vhO*0.2;else if(r.y-camYo>vhO*0.8)camYo=r.y-vhO*0.8;
   const ocx=r.x+viewWo*0.24,ocy=camYo+vhO/2;camX=ocx+(r.x+pox-ocx)*camW-viewW/2;camY=ocy+(r.y+poy-ocy)*camW-vh/2;
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=bgNow(dt);ctx.fillRect(0,0,cw,ch);if(showScene){drawScene(dt,sc,cw,ch);drawParticles(dt,cw,ch,sc)}
@@ -2414,7 +2423,9 @@ function draw(dt){
       if(showScene)drawDecor(p,t,bi,LL);
       if(p.grip){ctx.strokeStyle=C.rail;ctx.lineWidth=3;ctx.beginPath();for(let j=1;j<t.n;j+=2){const x=t.x0+j*sim.DX,f1=sim.tS(t,x),q=Math.sqrt(1+f1*f1),nx=f1/q*9,ny=-9/q;ctx.moveTo(x-nx,t.y[j]-ny);ctx.lineTo(x+nx,t.y[j]+ny)}ctx.stroke()}
       const i0=Math.max(0,Math.floor((camX-t.x0)/sim.DX)),i1=Math.min(t.n,Math.ceil((camX+viewW-t.x0)/sim.DX));
-      if(i1>i0){ctx.strokeStyle=t.kind?C[t.kind]:LL.line;ctx.lineWidth=t.kind?5:LL.w;ctx.beginPath();for(let j=i0;j<=i1;j++)ctx.lineTo(t.x0+j*sim.DX,t.y[j]);ctx.stroke();
+      if(i1>i0){ctx.strokeStyle=t.kind?C[t.kind]:LL.line;ctx.lineWidth=t.kind?5:LL.w;let j0=i0;
+        if(t.fadeIn){const jf=Math.min(i1,Math.ceil(t.fadeIn/sim.DX));for(let j=i0;j<jf;j++){ctx.globalAlpha=Math.pow(j/jf,1.6);ctx.beginPath();ctx.moveTo(t.x0+j*sim.DX,t.y[j]);ctx.lineTo(t.x0+(j+1)*sim.DX,t.y[j+1]);ctx.stroke()}ctx.globalAlpha=1;j0=Math.max(i0,jf)}   // build 87: fading in from its free end
+        ctx.beginPath();for(let j=j0;j<=i1;j++)ctx.lineTo(t.x0+j*sim.DX,t.y[j]);ctx.stroke();
         if(t.rail){ctx.strokeStyle=C.rail;ctx.lineWidth=3;ctx.beginPath();for(let j=i0;j<=i1;j++){const x=t.x0+j*sim.DX;if(x>=t.rail.a&&x<=t.rail.b)ctx.lineTo(x,t.y[j]+9)}ctx.stroke()}}
       for(const o of t.obs){if(o.x<camX-40||o.x>camX+viewW+40)continue;const y=sim.tY(t,o.x),bw=o.h>40?9:11;
         ctx.fillStyle=C.hot;ctx.globalAlpha=o.hit||o.off?0.2:1;
