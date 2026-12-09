@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 85</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 86</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -1788,7 +1788,8 @@ function shopTick(){const r=sim.r,now=performance.now();
 function shopClose(){shopT=performance.now();shopQueued=false;if(shopFear){sim.fearDone();shopFear=false}noteAck()}
 function noteAck(){if(!noteUp)return;if(noteUp.who==='herald'&&sim.D.warned===1)sim.D.warned=2;noteUp=null;noteT=performance.now();tipEl.hidden=true;tipEl.style.bottom='';if(tipBtn){tipBtn.classList.remove('nudge');tipBtn=null}
   if(!(notes[0]&&notes[0].kind==='open')){noteHold=false;sim.hold(false)}}
-tipEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
+tipEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sim.D.lastInput=sim.r.time;   // build 86: a tap on the shop or a speaker counts as a touch, so shopping or reading never drops the game into the pause
+  
   if(noteUp&&(noteUp.kind==='menu'||noteUp.kind==='sound')){panelTap(e);return}
   if(noteUp&&noteUp.kind==='shop'){shopTouch=performance.now();const b=e.target.closest('button');if(!b)return;if(b.dataset.go)shopClose();else shopTap(b);return}
   noteAck()});
@@ -2099,7 +2100,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=85;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=86;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
