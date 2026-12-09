@@ -105,7 +105,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 75</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 76</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -747,10 +747,15 @@ function createSim(seed,P,packs){
   //   guard: an armed guard on one wheel who keeps the road to Granny's stall. It waits until it comes into view, then rolls back along
   //     the line toward you, slower than you but not by much. Jump it (tricks over it pay), or ride under the line. Kill one with a
   //     sword and Granny hears of it. Once you carry a sword, some guards carry shields: then it is a bump, never a kill.
-  function guard(x,shield,armed){const e={kind:'guard',x,y:0,v:-rr(190,250),wait:true,shield:!!shield,armed:armed!==false,dead:0,deadT:0,met:false,side:-1,rot:0,
+  // Build 76: a guard no longer rolls at you. It rolls the way you are going, at about two thirds of your speed (the wall does half), so you
+  // come up on it slowly, with time to see it and choose: over, under, or straight into it. Like the wall it marks the edge of a town more
+  // than it bars the way. It is posted just inside the wall. Once passed it drops behind. D.guardT is stamped while one is still ahead, so
+  // the stall waits for it.
+  function guard(x,shield,armed){const e={kind:'guard',x,y:0,v:0,wait:true,shield:!!shield,armed:armed!==false,dead:0,deadT:0,met:false,side:-1,rot:0,
     step(dt,e){if(e.dead){if(r.time-e.deadT>2.4)e.done=true;return}
-      if(e.wait&&e.x-r.x<760+0.6*r.speed)e.wait=false;                       // it starts rolling as it comes into view
-      if(!e.wait&&!D.away){e.x+=e.v*dt;e.rot+=e.v*dt/9}
+      if(e.wait&&e.x-r.x<520)e.wait=false;                                   // it starts rolling as you come up on it
+      if(!e.wait&&!D.away){e.v=e.met?Math.min(e.v,0.4*r.speed):cl(Math.min(0.68*r.speed,r.speed-150),60,900);const nx=Math.min(e.x+e.v*dt,gx-60);e.rot+=(nx-e.x)/9;e.x=nx}   // it cannot outrun the ground
+      if(!e.met)D.guardT=r.time;
       let y=null;try{y=groundY(e.x)}catch(_){}if(y==null||!isFinite(y)||e.x<r.x-2600){e.done=true;return}e.y=y;
       if(e.met||D.away)return;
       const dx=r.x-e.x;
@@ -810,14 +815,15 @@ function createSim(seed,P,packs){
       g.strokeStyle=dark;g.lineWidth=1.6;g.beginPath();g.moveTo(-W+4,-ph+4.5);g.lineTo(-4,-ph+4.5);g.moveTo(6,-ph+4.5);g.lineTo(W-2,-ph+4.5);g.stroke()}};
     D.gate=true;ents.push(e);return e}
   // the ground at the edge of a town: gentle hills, no coins, and the town wall rolling ahead. The first town has only its wall. The
-  // second posts an unarmed guard outside it, and every town after that an armed one (now and then two for a rider who is riding well).
+  // second posts an unarmed guard just inside it, and every town after that an armed one (now and then two for a rider who is riding well).
   F.guardpost=()=>{const m=D.Mn,segs=[[rr(240,320),m+0.06],[rr(260,340),m-0.05],[rr(240,320),m+0.04],[rr(260,340),m]];
     const d0=segs[0][1]-gs;segs[0][0]=Math.max(segs[0][0],Math.abs(d0)/(d0>0?safeC(D.v*1.25):0.0028));
     for(let i=1;i<segs.length;i++){const d=segs[i][1]-segs[i-1][1];if(d>0)segs[i][0]=Math.max(segs[i][0],d/safeC(Math.max(D.v,420)*1.25))}
     const t=prog(gx,gy,gs,segs),p=push({feat:'guardpost',tracks:[t],path:[gs,segs]});adv(p);
     const town=D.towns++;p.town=town+1;
-    if(town>=1){const n=town>=2&&D.skill>0.6&&rnd()<0.15?2:1;for(let i=0;i<n;i++)guard(t.x0+(t.x1-t.x0)*0.5-i*260,false,town>=2)}   // the guard stands outside the wall
-    townWall(t.x1-140);return p};
+    const wx=t.x0+(t.x1-t.x0)*0.3;                                                                                  // build 76: the wall comes early, and the guard rolls just inside it
+    if(town>=1){const n=town>=2&&D.skill>0.6&&rnd()<0.15?2:1,g0=Math.min(wx+520,t.x1-80-(n-1)*220);for(let i=0;i<n;i++)guard(g0+i*220,false,town>=2)}
+    townWall(wx);return p};
   // SPIDER WEBS (build 72). A fan of thread strung up from one point on the Line, 70 tall. It never hurts.
   //   no torch: riding or flying into it is sticky. It tears, and takes 40% of your speed and a graze of momentum (10%).
   //   a torch:  it burns away just before you reach it, for a few points, and you ride straight on.
@@ -1637,7 +1643,7 @@ function noteTick(){
   if(!noteHold){if(D.course)return;const pa=sim.pace(),now=performance.now(),nt=notes[0];if(!nt.t0)nt.t0=now;      // nothing is said or sold inside a course
     const calm=D.rest||((pa.phase==='relax'||pa.phase==='pause'||pa.phase==='fade')&&r.on&&(D.I<0.65||(now-nt.t0>90000&&D.I<0.8))&&!pa.take&&!r.ult&&!r.loot&&!D.enc);   // only ever from a calm stretch, never forced
     if(calm&&(D.rest||nt.kind==='open'||now-noteT>12000)){noteHold=true;sim.hold(true,nt.kind==='shop'?'guard':'')}return}
-  const pc=sim.pieces[r.pi],st=D.stop;if(!r.on||pc.ph!=='pause'||(st&&st.bar&&!pc.ready)||r.speed>560||(D.gate&&notes[0].kind==='shop'))return;          // on the calm ground past the barrier, and slow
+  const pc=sim.pieces[r.pi],st=D.stop;if(!r.on||pc.ph!=='pause'||(st&&st.bar&&!pc.ready)||r.speed>560||((D.gate||r.time-(D.guardT||-9)<0.5)&&notes[0].kind==='shop'))return;          // on the calm ground past the barrier, and slow
   noteUp=notes.shift();if(noteUp.who==='herald'&&(sim.D.enc||!sim.D.warned)){noteUp=null;return}          // a warning that arrives after the fact is not worth saying
   if(noteUp.kind==='shop'){if(!shopCan()||!shopRoll()){noteUp=null;shopQueued=false;return}noteUp.who='granny';shopFear=!!r.fear;shopLine=shopFear?SHOPFEAR[(Math.random()*SHOPFEAR.length)|0]:SHOPHI[(Math.random()*SHOPHI.length)|0];shopDraw();shopTouch=performance.now()}
   else{sayPanel(noteUp.who||'wayfarer',noteUp.text);const sm=document.createElement('small');sm.textContent='tap';tipEl.appendChild(sm)}
@@ -1975,7 +1981,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=75;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=76;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
