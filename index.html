@@ -79,6 +79,9 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tip .pad u{position:absolute;font-size:10px;font-weight:400;opacity:.75;text-decoration:none;pointer-events:none}
 #b_menu{position:fixed;left:246px;top:6px;height:26px;padding:0 10px;font:inherit;font-size:13px;font-weight:700;border:2px solid var(--ink);border-radius:4px;background:var(--snow);color:var(--ink);touch-action:none;cursor:pointer}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* build 78: inside a course (a kept moment) light and dark swap places; hues stay, so gold is still gold and red still red */
+#cv,#ult,#b_menu,#tune{transition:filter .35s}
+html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) hue-rotate(180deg)}
 </style>
 <div id="ult">
   <div class="pw"><button class="ult" id="u1" type="button">FLOW<i><u></u><u></u><u></u><u></u></i><small><svg viewBox="0 0 10 10"><path d="M5 0L10 5L5 10L0 5Z"/></svg><span>250</span></small></button><button class="up" id="p1" type="button" hidden aria-label="Upgrade ULTRA"><svg viewBox="0 0 10 10"><path d="M5 1L9.5 8H.5Z"/></svg><span>60</span></button></div>
@@ -105,7 +108,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 77</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 78</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -569,7 +572,7 @@ function createSim(seed,P,packs){
     const off=u=>type===0?380*S3(u/600)+0.25*Math.max(0,u-420):type===1?(u<c?-650*(1-u/c):tail(u-c,0.25,0.68)):(u<c?640*(1-u/c):-tail(u-c,0.4,0.15));
     for(let i=0;i<=nn;i++)yb[i]=A.y[i]+off(i*DX);
     const B=mkTrack(xs,yb);B.s1=(yb[nn]-yb[nn-1])/DX;if(type===1)B.live0=xs+c-160;if(type===2)B.live0=xs+c-230;
-    const p=push({feat:'fork',tracks:[A,B],path:[s0,segs],fork:{type,commitX:xs+cm,hi:type===2?1:0,lx:xs+c+(type===0?520:400),course:D.courseDue}});if(type)p.enter=0;adv(p);
+    const p=push({feat:'fork',tracks:[A,B],path:[s0,segs],fork:{type,commitX:xs+cm,hi:type===2?1:0,lx:xs+c+(type===0?520:400),course:D.courseDue,ck:D.courseK}});if(type)p.enter=0;adv(p);
     for(const t of[A,B])for(let x=xs+(t===B&&type?c+60:240);x<xs+L-200;x+=330)for(let k=0;k<3;k++)p.coins.push({x:x+k*56,y:tY(t,x+k*56)-26,got:false});
     D.forkP=p;return p};
   function commitFork(){
@@ -578,7 +581,7 @@ function createSim(seed,P,packs){
     else{let bd=1e9;p.tracks.forEach((t,k)=>{if(t.live0&&r.x<t.live0)return;const d=tY(t,r.x)-r.y;if(d>=-R&&d<bd){bd=d;ti=k}})}       // in the air: the road underneath
     const t=p.tracks[ti];p.main=ti;p.tracks.forEach((o,k)=>{if(k!==ti)o.dead=true});p.path=[tS(t,p.x0+1),[[p.x1-p.x0,t.s1]]];
     gx=t.x1;gy=t.y[t.n];gs=t.s1;D.forkP=null;D.route=ti===f.hi?'high':'low';D.routeLeft=34;r.forks++;
-    if(f.course){if(ti===f.hi&&!D.rest&&!D.take&&!D.enc&&!zones.length)D.course={state:'gate',rs:COURSE_SEED,n:0,x0:null,xEnd:null,t0:0,s0:0,score:0,landing:false};else D.courseT=r.time-COURSE_GAP+50}   // the marked road leads to the course; the other road, and it is offered again in a while
+    if(f.course){if(ti===f.hi&&!D.rest&&!D.take&&!D.enc&&!zones.length)D.course={state:'gate',k:D.courseK,id:COURSES[D.courseK].id,T:COURSES[D.courseK].T,rs:COURSES[D.courseK].seed,n:0,x0:null,xEnd:null,t0:0,s0:0,score:0,landing:false};else D.courseT=r.time-COURSE_GAP+50}   // the marked road leads to the course; the other road, and it is offered again in a while
     ensure(r.x+P.look);
   }
 
@@ -922,10 +925,18 @@ function createSim(seed,P,packs){
   //   the ground: after a short lead-in comes a gate, and past it the course's own ground. It is THE SAME EVERY TIME: built from its
   //               own random stream (COURSE_SEED) and from fixed assumptions (speed 640, full attention, momentum 1, no power held),
   //               never from how this rider is doing. Only cards with no hole to fall in: flow shapes, whoops, bowls, kickers, dives.
-  //   the clock:  COURSE_T seconds from the gate. The course score is everything scored (r.score) in that time. When time is up the
+  //   the clock:  the course's T seconds from the gate. The course score is everything scored (r.score) in that time. When time is up the
   //               score is closed, the next piece laid is ordinary ground again, and the result shows as the rider reaches it.
   // No rest stop, story line, shop, boss or region change happens inside a course. D.courseRes holds the last result for the page.
-  const COURSE_SEED=20261208,COURSE_T=45,COURSE_GAP=150,COURSE_M=0.11;
+  // Build 78: THREE COURSES, each a kept moment with a name, a line saying what it holds and how long it lasts, its own ground (seed),
+  // its own mix of features (cut: the shares of flow / whoop / bowl / kicker, the rest dives), its own length T and medal marks (guesses).
+  // They come round in turn; which one a game starts on depends on its seed. The Long Afternoon is the build 74 course, made longer.
+  const COURSE_GAP=150,COURSE_M=0.11;
+  const COURSES=[
+    {id:'afternoon',name:'THE LONG AFTERNOON',sub:'60 seconds of easy rollers',T:60,seed:20261208,cut:[0.3,0.56,0.72,0.9],medals:[2000,5000,10000]},
+    {id:'leap',name:'THE FIRST LEAP',sub:'30 seconds of kickers and air',T:30,seed:20261277,cut:[0.14,0.3,0.36,0.84],medals:[1500,3500,7000]},
+    {id:'breath',name:'A HELD BREATH',sub:'45 seconds of bowls, back to back',T:45,seed:20261341,cut:[0.12,0.3,0.86,0.93],medals:[1500,4000,8000]}];
+  D.courseK=Math.abs(seed|0)%COURSES.length;
   function courseNext(){const c=D.course,tp=penT(),dT=tp-D.tpPrev;D.phEnd+=dT;D.landEnd+=dT;D.locEnd+=dT;D.tpPrev=tp;        // the cycle, the land and the region wait
     const first=pieces.length,label=(pk)=>{for(let i=first;i<pieces.length;i++){const q=pieces[i];q.land='';q.phrase='';q.ph='take';q.pk=pk;q.int=0.4;q.fin=false;q.ready=false;q.vRaw=0}};
     if(c.state==='gate'||c.state==='end'){                                                         // ordinary calm ground: the run-in before the gate, and the run-out after time is up
@@ -936,14 +947,14 @@ function createSim(seed,P,packs){
     rs=c.rs;r.pace=1;r.ultLock=1;D.v=640;D.vt=640;D.over=1;D.Mn=D.M=COURSE_M;D.attn=1;D.skill=0.6;D.landA=1;D.landW=1;D.loc='course';D.rest=false;D.landing=c.landing;D.phase='build';D.rich=0.5;D.d=0.3;
     const q=rnd(),sz=rnd(),sh=['roll','sweep','double','ripple','lean','kick','shelf'][(rnd()*7)|0];let kind='flow',hint={shape:sh};
     if(c.landing){hint={shape:['sweep','roll','double'][(sz*3)|0]}}                                 // after a jump, room to land
-    else if(q<0.3){}else if(q<0.56){kind='whoop';hint={size:sz}}else if(q<0.72){kind='bowl';hint={size:sz}}else if(q<0.9){kind='kicker';hint={size:sz}}else{kind='dive';hint={size:sz*0.6}}
+    else{const u=COURSES[c.k].cut;if(q<u[0]){}else if(q<u[1]){kind='whoop';hint={size:sz}}else if(q<u[2]){kind='bowl';hint={size:sz}}else if(q<u[3]){kind='kicker';hint={size:sz}}else{kind='dive';hint={size:sz*0.6}}}
     D.hint=hint;const p=cards[kind].build();D.hint=null;c.landing=!!p.landing;c.rs=rs;c.n++;if(c.x0==null)c.x0=p.x0+40;
     rs=sv.rs;r.pace=sv.pace;r.ultLock=sv.ul;D.v=sv.v;D.vt=sv.vt;D.over=sv.over;D.Mn=sv.Mn;D.M=sv.M;D.attn=sv.attn;D.skill=sv.skill;D.landA=sv.la;D.landW=sv.lw;D.loc=sv.loc;D.rest=sv.rest;D.landing=sv.landing;D.phase=sv.phase;D.rich=sv.rich;D.d=sv.d;
-    label('course');for(let i=first;i<pieces.length;i++)pieces[i].course=c.n}
+    label('course');for(let i=first;i<pieces.length;i++){pieces[i].course=c.n;pieces[i].ck=c.k}}
   function courseTick(){const c=D.course;if(!c)return;
     if(!c.t0&&c.x0!=null&&r.x>=c.x0){c.t0=r.time;c.s0=r.score}                                      // through the gate: the clock starts
-    if(c.state==='run'&&c.t0&&r.time-c.t0>=COURSE_T){c.state='end';c.score=Math.round(r.score-c.s0)}   // time: the score is closed
-    if(c.xEnd!=null&&r.x>=c.xEnd){D.courseN++;D.courseRes={n:D.courseN,score:c.score};D.course=null;D.courseT=r.time}}
+    if(c.state==='run'&&c.t0&&r.time-c.t0>=c.T){c.state='end';c.score=Math.round(r.score-c.s0)}   // time: the score is closed
+    if(c.xEnd!=null&&r.x>=c.xEnd){D.courseN++;D.courseRes={n:D.courseN,score:c.score,k:c.k,id:c.id};D.courseK=(c.k+1)%COURSES.length;D.course=null;D.courseT=r.time}}
   function next(){
     D.courseDue=!D.course&&!D.rest&&!D.take&&!D.enc&&!zones.length&&D.active>25&&r.time-D.courseT>COURSE_GAP;
     if(D.course&&D.course.state!=='out'){courseNext();return}
@@ -1542,7 +1553,7 @@ function createSim(seed,P,packs){
   function pace(){const pc=pieces[r.pi]||{};let nx=null;
     for(let i=r.pi+1;i<pieces.length;i++){const q=pieces[i];if(q.ph!==pc.ph||q.pk!==pc.pk||q.fin){nx={phase:q.fin?'finale':q.ph,kind:q.pk||'',eta:Math.max(0,q.x0-r.x)/Math.max(200,r.speed)};break}}
     return{I:D.I,phase:pc.ph||'',kind:pc.pk||'',next:nx,take:D.course&&D.course.state!=='out'?'course':D.rest?'pause':D.take?D.take.name:''}}
-  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,lvNow:lvOf,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,COURSE_T,catalogue:()=>SHOP,hold:(v,bar)=>{bar=bar==='guard'?'guard':'';D.textHold=!!v;D.stop=v?{bar,n:0,at:bar?1:-1}:null},fearDone:()=>{r.fear=0},audit:()=>changed};
+  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,lvNow:lvOf,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,courses:COURSES,catalogue:()=>SHOP,hold:(v,bar)=>{bar=bar==='guard'?'guard':'';D.textHold=!!v;D.stop=v?{bar,n:0,at:bar?1:-1}:null},fearDone:()=>{r.fear=0},audit:()=>changed};
 }
 //SIM-END
 
@@ -1983,7 +1994,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=77;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=78;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -2107,6 +2118,9 @@ function drawDecor(p,t,bi,LL){if(p.curve||t.kind||t.ghost||p.grip||t.rail)return
 // short piece of line carrying that region's bead, drawn large: the same bead that is threaded on its Line. The rider passes through.
 // Drawn behind the line in a faint tint of the new region's line colour, so it never reads as a wall to jump.
 function drawGate(p,LL){const t=p.tracks[p.main||0],x=t.x0+40;if(x<camX-300||x>camX+viewW+300)return;
+  if(p.loc==='course'){const y=sim.tY(t,x),q=sim.pieces[p.i-1],tq=q&&!q.curve&&q.tracks[q.main||0],Yx=xx=>xx<t.x0&&tq?sim.tY(tq,xx):sim.tY(t,Math.max(t.x0,xx));   // build 78: the way into a kept moment
+    ctx.strokeStyle=C.ink;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=3;ctx.beginPath();for(let k=0;k<=28;k++){const xx=x-190+k*6.5,a=k/28;ctx[k?'lineTo':'moveTo'](xx,Yx(xx)-15*Math.sin(a*Math.PI*3)*Math.sin(a*Math.PI))}ctx.stroke();   // a strand winding round the line: the half-twist
+    ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(x,y-66,30,96,0,0,7);ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle=C.paper;ctx.beginPath();ctx.ellipse(x,y-66,30,96,0,0,7);ctx.stroke();ctx.lineCap='butt';return}                                       // the ring you ride through
   const y=sim.tY(t,x),W2=95,H=175,col=sMix(LL.line,0.3);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';
   ctx.globalAlpha=0.55;ctx.beginPath();ctx.moveTo(x-W2,y+40);ctx.lineTo(x-W2,y-H+W2);ctx.arc(x,y-H+W2,W2,Math.PI,0);ctx.lineTo(x+W2,y+40);ctx.stroke();
   ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-H+W2,W2-14,Math.PI,0);ctx.stroke();
@@ -2139,23 +2153,39 @@ function drawParticles(dt,cw,ch,sc){if(calm)return;
   ctx.globalAlpha=1;ctx.lineCap='butt'}
 // THE COURSE ON SCREEN (build 74). While a course is on: the clock as a bar that drains, the score so far, and three medal marks that
 // fill as the score passes them. When it ends: the score, your best, and the medal, for a few seconds. The best is kept between games.
-const MEDALS=[['bronze','#b0703a',2000],['silver','#9aa7b0',5000],['gold','#f2c230',10000]];
-let courseSeen=0,courseShow=null;
-function courseHud(MX){const r=sim.r,D=sim.D,c=D.course,T=sim.COURSE_T;
+// Build 78: each course has a name and a line saying what it holds; the clock is a wide bar with the seconds left written beside it and
+// a frame round the screen that closes in as the moment runs out; inside, light and dark swap (html.kept); and the outline of your best
+// run of that course rides with you. Bests and their runs are kept per course (SAVE.courses).
+const MEDALS=[['bronze','#b0703a'],['silver','#9aa7b0'],['gold','#f2c230']];
+let courseSeen=0,courseShow=null,ghostRec=null,keptOn=false;
+const gold=()=>keptOn?'#6e3e00':C.coin;   // inside a kept moment the swap of light and dark would turn gold to dull brown; this brown is what it turns into pale gold
+const courseBest=id=>(SAVE.courses[id]||{}).best||0;
+function courseHud(MX,W,H){const r=sim.r,D=sim.D,c=D.course,run=!!(c&&c.t0>0&&c.state==='run');
+  if(run!==keptOn){keptOn=run;document.documentElement.classList.toggle('kept',run)}
+  if(run){if(!ghostRec||ghostRec.c!==c){let y0=r.by;try{const g=sim.groundY(c.x0);if(isFinite(g))y0=g}catch(e){}ghostRec={c,id:c.id,y0,pts:[]}}
+    const n=Math.floor((r.time-c.t0)/0.1);while(ghostRec.pts.length<n*2+2)ghostRec.pts.push(Math.round(r.bx-c.x0),Math.round(r.by-ghostRec.y0))}
   if(D.courseN<courseSeen)courseSeen=D.courseN;
-  if(D.courseRes&&D.courseN!==courseSeen){courseSeen=D.courseN;const sc=D.courseRes.score,was=SAVE.course||0,best=sc>was;if(best){SAVE.course=sc;saveT=0}
-    let m=-1;MEDALS.forEach((q,i)=>{if(sc>=q[2])m=i});courseShow={t:performance.now(),sc,was,best,m};sfx(best||m>=0?'belt':'land');buzz(best?80:30)}
-  const dots=(x,y,sc,rad)=>{MEDALS.forEach((q,i)=>{ctx.beginPath();ctx.arc(x+(i-1)*rad*3,y,rad,0,7);ctx.fillStyle=sc>=q[2]?q[1]:'rgba(0,0,0,0)';ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke()})};
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  if(c&&c.state!=='out'){const run=c.t0>0,left=run?Math.max(0,T-(r.time-c.t0)):T,sc=c.state==='end'?c.score:run?Math.round(r.score-c.s0):0,w=190,x0=MX-w/2;
-    ctx.fillStyle='rgba(255,255,255,0.75)';ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.rect(x0,10,w,9);ctx.fill();
-    ctx.fillStyle=left<8?C.boost:C.ink;ctx.fillRect(x0,10,w*left/T,9);ctx.beginPath();ctx.rect(x0,10,w,9);ctx.stroke();
-    ctx.fillStyle=C.ink;ctx.font='700 22px '+FONT;ctx.fillText(run?fmtN(sc):Math.round(T)+' s',MX,36);dots(MX,56,sc,5);
-    if(SAVE.course){ctx.fillStyle=C.mute;ctx.font='11px '+FONT;ctx.textAlign='left';ctx.fillText('best '+fmtN(SAVE.course),MX+28,56)}}
-  else if(courseShow){const a=(performance.now()-courseShow.t)/1000;if(a>6){courseShow=null}else{const q=courseShow,al=a<5?1:6-a,w=230,h=74,y0=70;ctx.globalAlpha=al;
+  if(D.courseRes&&D.courseN!==courseSeen){courseSeen=D.courseN;const q=D.courseRes,co=sim.courses[q.k],sc=q.score,was=courseBest(q.id),best=sc>was;
+    if(best){SAVE.courses[q.id]={best:sc,ghost:ghostRec&&ghostRec.id===q.id?ghostRec.pts.slice(0,1400):[]};saveT=0}
+    let m=-1;co.medals.forEach((v,i)=>{if(sc>=v)m=i});courseShow={t:performance.now(),sc,was,best,m,co};sfx(best||m>=0?'belt':'land');buzz(best?80:30)}
+  const dots=(x,y,sc,rad,co)=>{MEDALS.forEach((q,i)=>{ctx.beginPath();ctx.arc(x+(i-1)*rad*3,y,rad,0,7);ctx.fillStyle=sc>=co.medals[i]?q[1]:'rgba(0,0,0,0)';ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke()})};
+  const title=(co,y,al)=>{ctx.globalAlpha=al;ctx.textAlign='center';ctx.fillStyle=C.ink;ctx.font='700 21px '+FONT;ctx.fillText(co.name,MX,y);ctx.font='13px '+FONT;ctx.fillText(co.sub,MX,y+21);ctx.globalAlpha=1};
+  ctx.textAlign='center';ctx.textBaseline='middle';const Y=78;
+  if(c&&c.state!=='out'){const co=sim.courses[c.k],T=c.T,el=c.t0>0?r.time-c.t0:0,left=c.t0>0?Math.max(0,T-el):T,sc=c.state==='end'?c.score:c.t0>0?Math.round(r.score-c.s0):0,best=courseBest(c.id);
+    if(!c.t0){title(co,Y+6,1);dots(MX,Y+50,best,5,co);if(best){ctx.fillStyle=C.mute;ctx.font='11px '+FONT;ctx.textAlign='left';ctx.fillText('best '+fmtN(best),MX+28,Y+50)}}       // on the way in: what it is
+    else{const w=Math.min(300,W*0.36),x0=MX-w/2,h=12;
+      if(c.state==='run'){const th=3+22*Math.pow(el/T,1.5)+(left<5?3*(1+Math.sin(r.time*12)):0);ctx.fillStyle=C.ink;ctx.globalAlpha=0.9;ctx.fillRect(0,H-th*0.6,W,th*0.6);ctx.fillRect(0,0,th,H);ctx.fillRect(W-th,0,th,H);ctx.globalAlpha=1}   // the moment closing in
+      ctx.fillStyle='rgba(255,255,255,0.75)';ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.rect(x0,Y,w,h);ctx.fill();
+      ctx.fillStyle=left<5?C.boost:C.ink;ctx.fillRect(x0,Y,w*left/T,h);ctx.beginPath();ctx.rect(x0,Y,w,h);ctx.stroke();
+      ctx.lineWidth=1.5;for(let q=15;q<T;q+=15){const x=x0+w*q/T;ctx.strokeStyle=q<left?C.paper:C.ink;ctx.beginPath();ctx.moveTo(x,Y+1);ctx.lineTo(x,Y+h-1);ctx.stroke()}                         // a mark every 15 seconds
+      const big=left<5&&c.state==='run'?1+0.25*(1-(left%1)):1;ctx.fillStyle=C.ink;ctx.textAlign='left';ctx.font='700 '+(20*big).toFixed(1)+'px '+FONT;ctx.fillText(String(Math.ceil(left)),x0+w+10,Y+h/2+1);
+      ctx.textAlign='center';ctx.font='700 22px '+FONT;ctx.fillText(fmtN(sc),MX,Y+30);dots(MX,Y+50,sc,5,co);
+      if(best){ctx.fillStyle=C.mute;ctx.font='11px '+FONT;ctx.textAlign='left';ctx.fillText('best '+fmtN(best),MX+28,Y+50)}
+      if(el<3.5)title(co,Y+78,el<2.5?1:3.5-el)}}                                                                                                    // and its name again as you go through
+  else if(courseShow){const a=(performance.now()-courseShow.t)/1000;if(a>6){courseShow=null}else{const q=courseShow,al=a<5?1:6-a,w=250,h=96,y0=70;ctx.globalAlpha=al;
     ctx.fillStyle=C.paper;ctx.strokeStyle=C.ink;ctx.lineWidth=2.5;ctx.beginPath();ctx.rect(MX-w/2,y0,w,h);ctx.fill();ctx.stroke();
-    ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.font='700 28px '+FONT;ctx.fillText(fmtN(q.sc),MX,y0+24);dots(MX,y0+48,q.sc,6);
-    ctx.font=(q.best?'700 ':'')+'12px '+FONT;ctx.fillStyle=q.best?C.ink:C.mute;ctx.fillText(q.best?(q.was?'new best (was '+fmtN(q.was)+')':'first best'):'best '+fmtN(q.was),MX,y0+64);ctx.globalAlpha=1}}
+    ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.font='700 12px '+FONT;ctx.fillText(q.co.name,MX,y0+14);ctx.font='700 28px '+FONT;ctx.fillText(fmtN(q.sc),MX,y0+42);dots(MX,y0+68,q.sc,6,q.co);
+    ctx.font=(q.best?'700 ':'')+'12px '+FONT;ctx.fillStyle=q.best?C.ink:C.mute;ctx.fillText(q.best?(q.was?'new best (was '+fmtN(q.was)+')':'first best'):'best '+fmtN(q.was),MX,y0+85);ctx.globalAlpha=1}}
   ctx.textAlign='left'}
 // MOMENTS (build 77). A coin is a spare moment. On the track it is a plain disc; flying home it grows and shows one clock hand that sweeps
 // round once; the counter's own hand ticks on a twelfth of a turn for each one banked.
@@ -2167,7 +2197,7 @@ function coinGot(p,c,sx,sy){
 // does not count). The best ever is kept. THE BELT is an honour for all the trick points ever scored, kept between games.
 const BELTS=[['WHITE','#ffffff',0],['YELLOW','#f2c230',5e3],['ORANGE','#ff8a1f',15e3],['GREEN','#2e9e5b',35e3],['BLUE','#2b6fd6',7e4],['PURPLE','#7b4bc4',12e4],['BROWN','#7a4a2a',18e4],
   ['BLACK','#12202c',25e4],['BLACK II','#12202c',6e5],['BLACK III','#12202c',12e5],['BLACK IV','#12202c',2e6],['BLACK V','#12202c',3e6]];
-let SAVE={life:0,best:0,mins:0,course:0};try{const q=JSON.parse(localStorage.getItem('shapeRider.v1'));if(q&&q.life>=0)SAVE=Object.assign(SAVE,q)}catch(e){}
+let SAVE={life:0,best:0,mins:0,courses:{}};try{const q=JSON.parse(localStorage.getItem('shapeRider.v1'));if(q&&q.life>=0)SAVE=Object.assign(SAVE,q)}catch(e){}if(!SAVE.courses||typeof SAVE.courses!=='object')SAVE.courses={};delete SAVE.course;   // build 78: a best and its run per course; the single build 74 best is dropped (bought levels counted then)
 const beltOf=v=>{let i=0;while(i+1<BELTS.length&&v>=BELTS[i+1][2])i++;return i};
 const bk=new Array(60).fill(0);let hScore=0,hT=0,rate=0,saveT=0,beltWas=beltOf(SAVE.life),beltFlash=null;
 function honour(dt){
@@ -2176,7 +2206,7 @@ function honour(dt){
   if(!sim.D.idle){hT+=dt;SAVE.mins+=dt/60;if(hT>=1){hT-=1;bk.pop();bk.unshift(0)}}
   rate=0;for(const v of bk)rate+=v;if(rate>SAVE.best)SAVE.best=rate;
   const b=beltOf(SAVE.life);if(b>beltWas){beltWas=b;beltFlash={t:performance.now(),i:b};sfx('belt');buzz(80);saveT=0}
-  if((saveT-=dt)<=0){saveT=5;try{localStorage.setItem('shapeRider.v1',JSON.stringify({life:Math.round(SAVE.life),best:Math.round(SAVE.best),mins:+SAVE.mins.toFixed(2),course:Math.round(SAVE.course||0)}))}catch(e){}}}
+  if((saveT-=dt)<=0){saveT=5;try{localStorage.setItem('shapeRider.v1',JSON.stringify({life:Math.round(SAVE.life),best:Math.round(SAVE.best),mins:+SAVE.mins.toFixed(2),courses:SAVE.courses}))}catch(e){}}}
 function beltChip(x,y,w,h,i){ctx.fillStyle=BELTS[i][1];ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(x,y,w,h);ctx.fill();ctx.stroke();
   ctx.fillStyle=C.coin;for(let k=0;k<i-7;k++)ctx.fillRect(x+w-5-k*4,y+1,2,h-2)}                 // a gold stripe for each degree past black
 const fmtN=v=>Math.round(v).toLocaleString('en-US');
@@ -2259,11 +2289,11 @@ function draw(dt){
         for(const o of[-10,10]){const cx=k.x+Math.cos(k.th)*o,cy=k.y+Math.sin(k.th)*o;ctx.beginPath();ctx.moveTo(cx+Math.cos(k.th+2.3)*16,cy+Math.sin(k.th+2.3)*16);ctx.lineTo(cx,cy);ctx.lineTo(cx+Math.cos(k.th-2.3)*16,cy+Math.sin(k.th-2.3)*16);ctx.stroke()}
         ctx.lineJoin='round';ctx.globalAlpha=1}
       ctx.fillStyle=C.mute;for(let j=14;j<c.n;j+=26){const a=c.TH[j],x=c.X[j],y=c.Y[j];ctx.beginPath();ctx.moveTo(x+Math.cos(a)*11,y+Math.sin(a)*11);ctx.lineTo(x+Math.cos(a+2.5)*10,y+Math.sin(a+2.5)*10);ctx.lineTo(x+Math.cos(a-2.5)*10,y+Math.sin(a-2.5)*10);ctx.fill()}}
-    if(showScene&&p.i>0&&!p.curve&&ps[p.i-1]&&ps[p.i-1].loc!==p.loc)drawGate(p,LL);
+    if((showScene||p.loc==="course")&&p.i>0&&!p.curve&&ps[p.i-1]&&ps[p.i-1].loc!==p.loc)drawGate(p,LL);
     p.tracks.forEach((t,bi)=>{
       if(t.ghost)return;
       if(p.fork&&p.fork.course&&bi===p.fork.hi&&sim.D.forkP===p){const fx=p.fork.lx,fy=sim.tY(t,fx)-34;ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.lineCap='round';       // the road to the course: a small arch under three medals
-        ctx.beginPath();ctx.moveTo(fx-16,fy+22);ctx.lineTo(fx-16,fy-6);ctx.arc(fx,fy-6,16,Math.PI,0);ctx.lineTo(fx+16,fy+22);ctx.stroke();ctx.lineCap='butt';
+        ctx.beginPath();ctx.ellipse(fx,fy+2,9,22,0,0,7);ctx.stroke();ctx.lineCap='butt';
         MEDALS.forEach((q,i)=>{ctx.beginPath();ctx.arc(fx+(i-1)*17,fy-40,6.5,0,7);ctx.fillStyle=q[1];ctx.fill();ctx.lineWidth=1.8;ctx.stroke()})}
       if(showScene)drawDecor(p,t,bi,LL);
       if(p.grip){ctx.strokeStyle=C.rail;ctx.lineWidth=3;ctx.beginPath();for(let j=1;j<t.n;j+=2){const x=t.x0+j*sim.DX,f1=sim.tS(t,x),q=Math.sqrt(1+f1*f1),nx=f1/q*9,ny=-9/q;ctx.moveTo(x-nx,t.y[j]-ny);ctx.lineTo(x+nx,t.y[j]+ny)}ctx.stroke()}
@@ -2286,7 +2316,7 @@ function draw(dt){
     for(const c of p.coins){
       if(c.x<camX-30||c.x>camX+viewW+30)continue;
       if(!c.got){if(c.u){ctx.fillStyle='#fffbe8';ctx.beginPath();ctx.arc(c.x,c.y,7.5,0,7);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke();ctx.strokeStyle=C.coin;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(c.x,c.y,5.6,0,7);ctx.stroke()}   // under the line: a pale disc with a gold rim, so the difference is lightness and survives zooming out (build 77)
-      else{ctx.fillStyle=C.coin;ctx.beginPath();ctx.arc(c.x,c.y,7.5,0,7);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke()}}
+      else{ctx.fillStyle=gold();ctx.beginPath();ctx.arc(c.x,c.y,7.5,0,7);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke()}}
       else{if(!c.fl){c.fl=1;coinGot(p,c,(c.x-camX)*sc/dpr,(c.y-camY)*sc/dpr)}const a=(r.time-c.t)/0.25;if(a<1){ctx.strokeStyle=C.coin;ctx.globalAlpha=1-a;ctx.lineWidth=3;ctx.beginPath();ctx.arc(c.x,c.y,8+a*18,0,7);ctx.stroke();ctx.globalAlpha=1}}
     }
     if(p.loot&&!p.loot.got&&p.loot.x>camX-40&&p.loot.x<camX+viewW+40){const lb=p.loot;ctx.strokeStyle=[C.ink,C.air,C.coin][lb.rar];ctx.lineWidth=2.5;ctx.globalAlpha=0.6;if(lb.under){ctx.beginPath();ctx.moveTo(lb.x,lb.y-26);ctx.lineTo(lb.x,lb.y+lb.h+4);ctx.stroke()}else{ctx.setLineDash([5,9]);ctx.beginPath();ctx.moveTo(lb.x,lb.y+30);ctx.lineTo(lb.x,lb.y+lb.h-6);ctx.stroke();ctx.setLineDash([])}ctx.globalAlpha=1;ctx.save();ctx.translate(lb.x,lb.y+Math.sin(r.time*4+lb.x)*5);const pu=0.5+0.5*Math.sin(r.time*6);ctx.strokeStyle=[C.ink,C.air,C.coin][lb.rar];ctx.globalAlpha=0.5-0.35*pu;ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,40+18*pu,0,7);ctx.stroke();ctx.globalAlpha=1;ctx.rotate(Math.sin(r.time*2.2+lb.x)*0.14);crate(26,[C.paper,C.air,C.coin][lb.rar]);ctx.restore()}
@@ -2307,6 +2337,9 @@ function draw(dt){
   ctx.strokeStyle=col;ctx.lineWidth=r.boostT>0||r.ult||r.rush>0?7:4;ctx.stroke();
   {const n2=rp.pts.length/2,i1=(n2/4|0)*2,i2=(3*n2/4|0)*2;ctx.lineWidth=2.5;ctx.globalAlpha*=0.55;ctx.beginPath();ctx.moveTo(rp.pts[i1],rp.pts[i1+1]);ctx.lineTo(rp.pts[i2],rp.pts[i2+1]);ctx.stroke();ctx.globalAlpha/=0.55}      // a belt across the body: spin and flips can be read at a glance
   ctx.fillStyle=r.state===3&&!flash?C.paper:C.ink;ctx.beginPath();ctx.arc(r.bx+rp.A*0.55*rp.ca,r.by+rp.A*0.55*rp.sa,3.2,0,7);ctx.fill();
+  // THE BEST RUN (build 78): inside a course, a dashed outline rides where you were at this moment of your best run of it.
+  {const c=sim.D.course;if(c&&c.t0>0&&c.state==='run'&&ghostRec&&ghostRec.c===c){const g=(SAVE.courses[c.id]||{}).ghost;if(g&&g.length>=4){const f=(r.time-c.t0)/0.1,i=Math.min(Math.floor(f),g.length/2-2),u=Math.min(1,f-i);
+    if(i>=0){const gx=c.x0+g[i*2]+(g[i*2+2]-g[i*2])*u,gy=ghostRec.y0+g[i*2+1]+(g[i*2+3]-g[i*2+1])*u;ctx.strokeStyle=C.ink;ctx.globalAlpha=0.8;ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(gx,gy,sim.R,0,7);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}}}}
   // THE RED FLECK (build 75). Red is what stopped, and a collision leaves a little of it on you: one to three flecks stick to the
   // body after anything that cost momentum or was a hit, turn with it, and shake loose once most of what was lost has been won back
   // (or after seven seconds).
@@ -2398,7 +2431,7 @@ function draw(dt){
   if(r.yoJ>0){ctx.fillStyle=C.air;ctx.font='700 13px '+FONT;ctx.fillText('YO-YO  '+Math.max(0,Math.ceil(r.yoT))+'s',132,60)}
   let hx=12;const hy=41;ctx.textBaseline='middle';
   coinBump*=Math.exp(-dt*9);
-  ctx.fillStyle=C.coin;ctx.beginPath();ctx.arc(hx+6,hy,6+4*coinBump,0,7);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle=gold();ctx.beginPath();ctx.arc(hx+6,hy,6+4*coinBump,0,7);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke();
   {const a=-Math.PI/2+r.coins*Math.PI/6,L=(6+4*coinBump)*0.7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+6,hy);ctx.lineTo(hx+6+L*Math.cos(a),hy+L*Math.sin(a));ctx.stroke();ctx.lineCap='butt'}   // the counter's hand
   ctx.fillStyle=C.ink;ctx.font='700 '+(13+5*coinBump).toFixed(1)+'px '+FONT;ctx.fillText(String(r.coins),hx+17,hy+1);ctx.font='700 13px '+FONT;hx+=17+ctx.measureText(String(r.coins)).width+12;
   ctx.fillStyle=C.air;ctx.beginPath();ctx.moveTo(hx+6,hy-7);ctx.lineTo(hx+13,hy);ctx.lineTo(hx+6,hy+7);ctx.lineTo(hx-1,hy);ctx.fill();
@@ -2408,13 +2441,13 @@ function draw(dt){
     }
   // collected coins fly home to the counter, faster as they go; the counter jumps as each lands
   for(let i=flyers.length-1;i>=0;i--){const f=flyers[i];f.t+=dt;const k=Math.min(1,f.t/0.42),e=k*k,u=1-e,tx=18,ty=hy,cx=(f.x+tx)/2,cy=Math.min(f.y,ty)-50,x=u*u*f.x+2*u*e*cx+e*e*tx,y=u*u*f.y+2*u*e*cy+e*e*ty;
-    const R=5+(5+3*f.k)*Math.sin(Math.PI*Math.min(1,k*1.15)),a=-Math.PI/2+2*Math.PI*k;ctx.fillStyle=f.u?'#fffbe8':C.coin;ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();ctx.stroke();
+    const R=5+(5+3*f.k)*Math.sin(Math.PI*Math.min(1,k*1.15)),a=-Math.PI/2+2*Math.PI*k;ctx.fillStyle=f.u?'#fffbe8':gold();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();ctx.stroke();
     if(f.u){ctx.strokeStyle=C.coin;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(x,y,R-2,0,7);ctx.stroke();ctx.strokeStyle=C.ink}
     if(R>6.5){ctx.lineWidth=1.8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+R*0.72*Math.cos(a),y+R*0.72*Math.sin(a));ctx.stroke();ctx.lineCap='butt'}if(k>=1){flyers.splice(i,1);coinBump=1}}
   for(let i=rings.length-1;i>=0;i--){const g=rings[i];g.t+=dt;const k=g.t/0.45;if(k>=1){rings.splice(i,1);continue}ctx.strokeStyle=C.coin;ctx.globalAlpha=1-k;ctx.lineWidth=5*(1-k)+1;ctx.beginPath();ctx.arc(g.x,g.y,12+70*k,0,7);ctx.stroke();ctx.beginPath();ctx.arc(g.x,g.y,6+38*k,0,7);ctx.stroke();ctx.globalAlpha=1}
   if(beltFlash){const k=(performance.now()-beltFlash.t)/2600;if(k>=1)beltFlash=null;else{ctx.globalAlpha=Math.min(1,4*(1-k));const nm=BELTS[beltFlash.i][0]+' BELT';ctx.font='700 20px '+FONT;ctx.textAlign='center';const tw2=ctx.measureText(nm).width;beltChip(W/2-tw2/2-46,H*0.4-9,36,18,beltFlash.i);ctx.fillStyle=C.ink;ctx.fillText(nm,W/2+8,H*0.4+1);ctx.textAlign='left';ctx.globalAlpha=1}}
   const cb=r.combo,cage=cb?r.time-cb.t:9,MX=W*0.5;
-  courseHud(MX);
+  courseHud(MX,W,H);
   if(cb&&cage<1.3){                                                              // what you just landed, flashed for a second: icons, not sentences
     const wOf=it=>it.k==='shape'?32:it.n===1?30:50;let wd=16+60+(cb.ult?48:0);for(const it of cb.items)wd+=wOf(it);
     const pop=1+0.45*Math.max(0,1-cage/0.14),y0=72,hh=34,cy=y0+hh/2;let x=MX-wd/2+8;
