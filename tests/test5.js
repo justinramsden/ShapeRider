@@ -21,7 +21,8 @@ const bots={
       const t=p.tracks[r.ti],sl=sim.tS(t,r.x);st.air=false;st.did=false;st.flat=false;
       let want=r.side,hop=false,topWallSoon=false;
       for(const o of t.obs){const dx=o.x-r.x;if(dx<-10||o.hit)continue;const tt=dx/Math.max(100,r.v);
-        if(o.h>40){if(tt<0.5&&o.side===r.side)want=-o.side;if(o.side===1&&tt<1.0)topWallSoon=true}
+        if(o.nail){if(tt<1.0)topWallSoon=true;if(r.side<0&&tt<0.9)want=1;else if(r.side===1&&tt<0.24&&tt>0.1)hop=true}   // a nail goes through both sides: come up top and jump it
+        else if(o.h>40){if(tt<0.5&&o.side===r.side)want=-o.side;if(o.side===1&&tt<1.0)topWallSoon=true}
         else if(o.side===1&&r.side===1&&tt<0.2&&tt>0.07)hop=true;
         else if(o.side===-1&&r.side===-1&&tt<0.5)want=1}
       if(r.side<0&&want===r.side&&!topWallSoon)want=1;
