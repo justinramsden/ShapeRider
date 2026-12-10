@@ -1,4 +1,4 @@
-// Build 75: levels of FLOW, MEGA and RUSH wear out with riding time; a stall, an idle game or a course stops the clock (since build 93 a course no longer ignores the levels).
+// Build 75: levels of FLOW, MEGA and RUSH wear out with riding time; a stall or an idle game stops the clock (since build 93 a course no longer ignores the levels; since build 94 it wears them too).
 const fs=require('fs'),path=require('path');const h=fs.readFileSync(path.join(path.dirname(path.resolve(process.argv[1])),'..','index.html'),'utf8');
 const src=h.split('//SIM-START')[1].split('//SIM-END')[0];const createSim=new Function(src+';return createSim')();
 const DEF={g:1400,heavy:1.9,float:0.45,pop:620,spin:7,rail:1,challenge:1,vmin:50,look:1700};
@@ -21,10 +21,10 @@ function ride(sim,secs,active){if(!sim.D.course)sim.D.courseT=1e9;const N=120*se
 {const sim=createSim(14,Object.assign({},DEF)),r=sim.r;r.lv=[0,2,2,2];ride(sim,10,true);ride(sim,6,false);const a=r.life[1];ride(sim,120,false);ok(r.life[1]===a,'no wear while nobody is playing ('+a.toFixed(3)+' = '+r.life[1].toFixed(3)+')')}
 // 5. a stall stops the clock
 {const sim=createSim(15,Object.assign({},DEF)),r=sim.r;r.lv=[0,2,2,2];ride(sim,10,true);sim.hold(true);const a=r.life[2];ride(sim,60,true);ok(r.life[2]===a,'no wear while a stall or a speaker holds the game');sim.hold(false)}
-// 6. a course stops the clock; since build 93 bought levels count inside it
+// 6. since build 93 bought levels count inside a course, and since build 94 they wear there like anywhere
 {const sim=createSim(16,Object.assign({},DEF)),r=sim.r;r.lv=[0,4,4,4];ride(sim,10,true);ok(sim.lvNow(1)===4&&sim.lvNow(3)===4,'outside a course the bought level counts');
   sim.D.course={state:'out',x0:null,xEnd:null,t0:0,s0:0,score:0,n:0};const a=r.life[3];ride(sim,30,true);
-  ok(sim.lvNow(1)===4&&sim.lvNow(2)===4&&sim.lvNow(3)===4,'inside a course the bought level counts (build 93)');ok(r.life[3]===a&&r.lv[3]===4,'and the clock waits: nothing wore inside the course');
+  ok(sim.lvNow(1)===4&&sim.lvNow(2)===4&&sim.lvNow(3)===4,'inside a course the bought level counts (build 93)');ok(r.life[3]<a-0.05&&r.lv[3]===4,'and the clock runs: 30 seconds in a course wore the top level ('+a.toFixed(2)+' to '+r.life[3].toFixed(2)+')');
   r.rush=0;r.rushCd=0;const inp={heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0,rush:true};sim.step(inp,1/120);ok(Math.abs(r.rushT-7)<1e-9,'RUSH inside a course lasts the level 4 time ('+r.rushT+' s)');
   sim.D.course=null;ok(sim.lvNow(3)===4,'level 4 still counts once out')}
 console.log(bad?bad+' FAILED':'all passed');process.exit(bad?1:0);

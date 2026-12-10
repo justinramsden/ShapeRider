@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 93</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 94</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -303,7 +303,7 @@ function createSim(seed,P,packs){
   //   I       intensity: one number, 0 to 1, for how much is going on for the player right now. Music and anything else may read it.
   // Before each new stretch of ground it turns those into a target difficulty d and a mean slope M, then picks one feature.
   const D={skill:0.25,attn:0.3,stress:0,phase:'relax',pk:'',rk:'gather',ph0:0,phEnd:0,tp:0,tpPrev:0,I:0,vLong:300,deck:[],rdeck:[],lastPk:'',lastRk:'',take:null,heldT:0,finWait:0,rich:0,bonusT:-99,rph:'',rpk:'',pk0:0,peaks:0,hist:[],histT:0,d:0,M:0.07,Mn:0.07,vt:400,over:1,v:260,vAvg:260,under:0,
-    lastInput:-9,failT:-99,streak:0,n:0,clear:false,cal:1,calPi:0,since:{air:5,hole:5,split:3,loot:8,curve:5,fork:10,yo:14,rare:6},loc:'meadow',locEnd:55,ldeck:[],yoGap:22,forkP:null,idle:true,rest:true,idleN:0,active:0,graceT:0,sinceCard:{},power:0,force:'',enc:null,route:'',routeLeft:0,lootGap:40,lootLead:false,textHold:false,warned:0,bossN:0,nextBoss:'knot',bossSeen:{},landing:false,last:'',last2:'',log:[],count:{},land:'plain',landEnd:30,landK:1,landA:1,landW:1,landDeck:[],phrase:null,phraseGap:8,lastPhrase:'',hint:null,towns:0,townK:'',townSeen:{},courseTown:-1,courseGold:{},gate:false,course:null,courseT:-1e9,courseDue:false,courseRes:null,courseN:0};
+    lastInput:-9,failT:-99,streak:0,n:0,clear:false,cal:1,calPi:0,since:{air:5,hole:5,split:3,loot:8,curve:5,fork:10,yo:14,rare:6},loc:'meadow',locEnd:55,ldeck:[],yoGap:22,forkP:null,idle:true,rest:true,idleN:0,active:0,graceT:0,sinceCard:{},power:0,force:'',enc:null,route:'',routeLeft:0,lootGap:40,lootLead:false,textHold:false,warned:0,bossN:0,nextBoss:'knot',bossSeen:{},landing:false,last:'',last2:'',log:[],count:{},land:'plain',landEnd:30,landK:1,landA:1,landW:1,landDeck:[],phrase:null,phraseGap:8,lastPhrase:'',hint:null,towns:0,townK:'',townSeen:{},townLog:[],townAt:{},townTop:'',townI:0,rumoured:{},courseTown:-1,courseGold:{},gate:false,course:null,courseT:-1e9,courseDue:false,courseRes:null,courseN:0};
   function outcome(ok,d,w){note(ok?'cleared':'hit',d,D.last);
     D.n++;w=w||1;
     if(ok){D.streak++;D.skill=cl(D.skill+w*0.03*(D.streak>=4?2:1)*cl(d/Math.max(0.15,D.skill),0.3,1.3),0.05,1);D.stress=Math.min(1,D.stress+0.03+0.14*d)}
@@ -853,9 +853,9 @@ function createSim(seed,P,packs){
     for(let i=1;i<segs.length;i++){const d=segs[i][1]-segs[i-1][1];if(d>0)segs[i][0]=Math.max(segs[i][0],d/safeC(Math.max(D.v,420)*1.25))}
     const t=prog(gx,gy,gs,segs),p=push({feat:'guardpost',tracks:[t],path:[gs,segs]});adv(p);
     const town=D.towns++;p.town=town+1;
-    const tk=townKind(town),TW=TOWNS[tk],lb=!!TW.armed;D.townK=tk;p.townK=tk;D.townPc=0;D.townLaid=0;                                   // build 89: which town this is
+    const tk=townPick(),TW=TOWNS[tk],lb=false;D.townK=tk;p.townK=tk;D.townPc=0;D.townLaid=0;                                   // build 89: which town this is
     const wx=t.x0+(t.x1-t.x0)*0.3;                                                                                  // build 76: the wall comes early, and the guard rolls just inside it
-    if(town>=1||lb){const n=town>=2&&D.skill>0.6&&rnd()<0.15?2:1,g0=Math.min(wx+520,t.x1-80-(n-1)*220);for(let i=0;i<n;i++)guard(g0+i*220,false,town>=2||lb)}   // a town marked armed (Long Bowl) always posts an armed guard
+    if(town>=1||lb){const n=town>=2&&D.skill>0.6&&rnd()<0.15?2:1,g0=Math.min(wx+520,t.x1-80-(n-1)*220);for(let i=0;i<n;i++)guard(g0+i*220,false,town>=2||lb)}   // the guard goes by how many towns you have passed, never by which town it is
     townWall(wx,TW?TW.accent:'');
     if(TW){if(!D.townSeen[tk]&&TW.tale)told.push({key:'town_'+tk,who:'wayfarer',text:TW.tale});D.townSeen[tk]=(D.townSeen[tk]||0)+1}
     return p};
@@ -873,47 +873,76 @@ function createSim(seed,P,packs){
   //            dx sideways from there; h above the line (h<0: under the line).
   //   mus      how the town tune is played (page: auTick). hi: what Granny Loop says. tale: what the Wayfarer tells, once.
   //   build    a hand-made ground builder in place of ground/coins (Long Bowl).
+  //   price    the coins you must be holding for the town to appear (build 94; see townPick).
   // P.town (Tune: 'Next town') makes every town that one, for testing. All of it is a first pass for Justin to refine or replace.
   const TOWNS={
-    firstbead:{name:'FIRST BEAD',accent:'#3d8a5f',course:'leap',mus:{},
+    firstbead:{name:'FIRST BEAD',price:0,accent:'#3d8a5f',course:'leap',mus:{},
       ground:m=>[[200,0.3],[110,0.3],[190,-0.14],[70,-0.14],[220,0.3],[110,0.3],[190,-0.14],[70,-0.14]],one:1,coins:[{top:0,dx:-150,h:62},{top:0,dx:0,h:96},{top:0,dx:150,h:62}],
       hi:["Welcome, roller. Don't slow down on our account.",'First bead on the string, dear. Everyone starts here.'],
       tale:'Someone here was the first to leave the Line and come back down. Below, that leap is still in the air.'},
-    decree:{name:'THE DECREE',accent:'#7a4aa8',course:'afternoon',mus:{loop:2},
+    decree:{name:'THE DECREE',price:0,accent:'#7a4aa8',course:'afternoon',mus:{loop:2},
       ground:m=>[[150,-0.22],[170,-0.22],[90,0.36],[330,0.36],[120,0.1]],one:1,coins:[{top:0,dx:-150,h:60},{top:0,dx:0,h:100},{top:0,dx:170,h:60}],
       hi:["The king loved this day. We've had it ever since.",'Same hill as yesterday, dear. Same as tomorrow.'],
       tale:'A king ordered one good afternoon never to end. Up here it ended anyway. Below, it is still going.'},
-    longbowl:{name:'LONG BOWL',accent:'#4a63b0',course:'pendulum',armed:true,mus:{tempo:0.8,semi:-5,leadEvery:2,bassVol:0.38,dim:true},build:()=>F.longbowl(),
+    longbowl:{name:'LONG BOWL',price:0,accent:'#4a63b0',course:'pendulum',mus:{tempo:0.8,semi:-5,leadEvery:2,bassVol:0.38,dim:true},build:()=>F.longbowl(),
       hi:['We are slowing here, dear. Even the tune drags.','A blade stops a thing. Think before you carry one in here.','In heavy, out fast. It is the only hurry Long Bowl has left.'],
       tale:'A warrior swore to hold this bowl until relieved. Nobody ever came. Below, the oath is still swinging.'},
-    stair:{name:'STAIR',accent:'#2e8b96',course:'fall',mus:{semi:2,lift:true},
+    stair:{name:'STAIR',price:300,accent:'#2e8b96',course:'fall',mus:{semi:2,lift:true},
       ground:m=>[[50,-0.28],[45,-0.28],[56,0],[90,0],[50,-0.28],[45,-0.28],[56,0],[90,0],[50,-0.28],[45,-0.28],[56,0],[90,0],[80,0.32],[520,0.32]],
       one:2,coins:[{top:0,dx:20,h:56},{top:1,dx:20,h:78},{top:2,dx:20,h:100}],
       hi:['The wizard climbed to see farther ahead. Nobody sees farther than you do.','He says weight is a choice. He has never once managed it.'],
       tale:'The wizard reached the top step and found there was no next one. Below, he is still on his way down.'},
-    metronome:{name:'METRONOME',accent:'#7d8a2e',course:'heart',mus:{tempo:1.1,tick:2.4,full:true},
+    metronome:{name:'METRONOME',price:450,accent:'#7d8a2e',course:'heart',mus:{tempo:1.1,tick:2.4,full:true},
       ground:m=>[[45,-0.22],[45,-0.22],[100,0.34],[110,0.34],[45,-0.22],[45,-0.22],[100,0.34],[110,0.34],[45,-0.22],[45,-0.22],[100,0.34],[110,0.34]],
       one:1,coins:[{top:0,dx:0,h:60},{top:1,dx:0,h:60},{top:2,dx:0,h:60}],
       hi:['Hop on the tick, dear. Everyone here does.','We keep the count so the Line does not have to.'],
       tale:'This town counts every beat so that none go missing. Below, there is one that was kept on purpose.'},
-    remembering:{name:'THE REMEMBERING',accent:'#6f86a0',course:'thoughts',mus:{tempo:0.9,answer:true},
+    remembering:{name:'THE REMEMBERING',price:600,accent:'#6f86a0',course:'thoughts',mus:{tempo:0.9,answer:true},
       ground:m=>[[300,0.1],[300,0.07],[300,0.1]],one:1,coins:[{f:0.15,h:64},{f:0.5,h:-1},{f:0.85,h:64}],
       hi:["There's a coin under the line. We all see it. None of us can fall that way.",'They came back saying it was the same road every time.'],
       tale:'Someone here stood where the road split, chose, and wished they had not. Below, they are still choosing.'},
-    hush:{name:'HUSH',accent:'#45408f',course:'breath',mus:{leadEvery:4,bassVol:0.2,tick:0.5},
+    hush:{name:'HUSH',price:900,accent:'#45408f',course:'breath',mus:{leadEvery:4,bassVol:0.2,tick:0.5},
       ground:m=>[[380,0.07],[70,0.42],[60,0.42],[60,-0.3],[50,-0.3],[70,0.07],[200,0.07]],one:1,coins:[{bot:0,dx:-170,h:70},{bot:0,dx:0,h:124},{bot:0,dx:170,h:70}],
       hi:['Softly, dear. The whole town is holding it.','Jump high and say nothing.'],
       tale:'Something was about to happen here, and everyone breathed in. Below, nobody has breathed out yet.'},
-    thinplace:{name:'THIN PLACE',accent:'#a8589e',course:'miss',mus:{tempo:0.9,drop:4,bassEvery:2},
+    thinplace:{name:'THIN PLACE',price:1200,accent:'#a8589e',course:'miss',mus:{tempo:0.9,drop:4,bassEvery:2},
       crest:0.007,ground:m=>[[260,0.08],[40,-0.3],[40,-0.3],[60,0.38],[50,0.38],[40,-0.3],[40,-0.3],[60,0.38],[60,0.38],[200,0.08]],one:1,coins:[{top:0,dx:0,h:62},{top:1,dx:0,h:62},{top:1,dx:170,h:96}],
       hi:['The line is worn thin here. Keep low, dear.','It went by a tick away. We still flinch.'],
       tale:'A red thing came within a tick of this town, and missed. Below, it is still missing us, over and over.'},
-    lull:{name:'LULL',accent:'#3a9bc4',course:'hour',mus:{tempo:0.7,leadEvery:2},
+    lull:{name:'LULL',price:1500,accent:'#3a9bc4',course:'hour',mus:{tempo:0.7,leadEvery:2},
       ground:m=>[[560,0.2],[560,-0.02]],one:1,coins:[{f:0.12,h:62},{f:0.5,h:62},{f:0.88,h:62}],
       hi:['This is the quiet hour, dear. It comes round.','Nothing is chasing you here. Coast.'],
       tale:'An hour once passed here in which nothing went wrong. The town kept it. It is below, if you want it.'}};
   const TOWN_ORDER=['firstbead','decree','longbowl','stair','metronome','remembering','hush','thinplace','lull'];
-  const townKind=n=>P.town&&TOWNS[P.town]?P.town:TOWN_ORDER[n%TOWN_ORDER.length];
+  // WHICH TOWN COMES (build 94, Justin's rule). A town has a PRICE: the coins you must be HOLDING for it to appear, every time, not only
+  // the first. A town whose course is beaten (gold) is gone from the game. Each time a town is due (the page's shop timing, unchanged):
+  //   open town = one you can afford right now whose course is not beaten.   Top = the dearest open town (of equals, the earliest).
+  //   1. The rhythm: Top, 1 other, Top, 2 others, Top, 3 others; from then on Top and 3 others.
+  //   2. An 'other' is the open town visited longest ago (never visited counts as longest ago; of equals, the dearer).
+  //   3. Never the same town twice running.
+  //   4. An 'other' slot with no town that was not one of the last two stops is a PLAIN SHOP: wall, guard and clerk, no name, no course.
+  //   5. If the Top changes (a dearer town is now affordable, or the Top was beaten), the new Top comes next and the rhythm starts over.
+  //   6. With no open town at all, every stop is a plain shop.
+  // The point of the widening gaps and the fill: a rider stuck on a course they cannot beat meets it less and less often, and saving
+  // coins always opens somewhere new. P.town (Tune: 'Next town') overrides all of it, for testing.
+  const TOWN_RHYTHM='ToTooTooo',townPrice=k=>TOWNS[k].price||0;
+  function townOpen(){return TOWN_ORDER.filter(k=>r.coins>=townPrice(k)&&!D.courseGold[TOWNS[k].course])}
+  function townPick(){if(P.town&&TOWNS[P.town])return P.town;
+    const open=townOpen(),log=D.townLog,last=log[log.length-1],done=k=>{log.push(k);if(k)D.townAt[k]=log.length;return k};
+    if(!open.length){D.townTop='';return done('')}
+    let top=open[0];for(const k of open)if(townPrice(k)>townPrice(top))top=k;
+    if(top!==D.townTop){D.townTop=top;D.townI=0}
+    if(TOWN_RHYTHM[D.townI]==='T'&&top!==last){D.townI=D.townI>=TOWN_RHYTHM.length-1?TOWN_RHYTHM.length-4:D.townI+1;return done(top)}
+    const two=log.slice(-2),c=open.filter(k=>k!==top&&!two.includes(k));
+    c.sort((a,b)=>(D.townAt[a]||0)-(D.townAt[b]||0)||townPrice(b)-townPrice(a));
+    if(TOWN_RHYTHM[D.townI]!=='T')D.townI=D.townI>=TOWN_RHYTHM.length-1?TOWN_RHYTHM.length-4:D.townI+1;                 // an 'other' slot is used up; a Top slot that could not be the Top is kept for next time
+    return done(c.length?c[0]:'')}
+  // THE MESSENGER (build 94). The Herald passes on a rumour of the next town you cannot yet afford: once you hold half its price, or
+  // at once if no town is open to you. Once per town per game.
+  function rumour(){if(D.course||D.textHold||(D.rumT||0)>r.time)return;D.rumT=r.time+2;let nx='';
+    for(const k of TOWN_ORDER)if(r.coins<townPrice(k)&&!D.courseGold[TOWNS[k].course]&&(!nx||townPrice(k)<townPrice(nx)))nx=k;
+    if(!nx||D.rumoured[nx]||(r.coins<townPrice(nx)/2&&(townOpen().length||r.time<60)))return;D.rumoured[nx]=1;const nm=TOWNS[nx].name.split(' ').map(w=>w[0]+w.slice(1).toLowerCase()).join(' ');
+    told.push({key:'rumour_'+nx,who:'herald',text:'Rider! I have heard of a town called '+nm+'. They say it only shows itself to those carrying '+townPrice(nx)+' coins or more.'})}
   // TOWN COINS (build 92; Justin: build 90's towns had far too many). A town is a place to pick up a few coins, not to farm them.
   //   The first three towns you pass hang ONE coin at a time (the town's signature coin, `one` in its entry), on every second piece.
   //   Later towns hang their three, spread wide so that each takes its own move, on every third piece.
@@ -1227,13 +1256,13 @@ function createSim(seed,P,packs){
   const price=i=>i===3||!BASE[i]?0:Math.round(BASE[i]*(1-0.02*Math.min(15,r.used[i]))/10)*10;
   const upCost=i=>Math.round(UPC[i]*Math.pow(2.5,r.lv[i]-1)/5)*5;
   // WEAR (build 75). The top of the line is the Now, and what is bought there wears out, because time passes. Each bought level of
-  // FLOW, MEGA and RUSH lasts P.wear minutes of riding (6 unless set), counted only while the rider is riding: not at a stall, not
-  // while the game is left alone, and not inside a course. r.life[i] is what is left of the top level, 1 down to 0; when it runs out
+  // FLOW, MEGA and RUSH lasts P.wear minutes of riding (6 unless set), counted only while the rider is riding: not at a stall and not
+  // while the game is left alone (builds 75 to 93: nor inside a course; since build 94 a course wears them like any riding). r.life[i] is what is left of the top level, 1 down to 0; when it runs out
   // the power drops one level and the level below starts fresh. Level 1 never wears. Buying a level starts its clock full.
   // Builds 75 to 92: inside a course every power worked at level 1. Build 93 (Justin): bought levels count inside a course too, so a
-  // rider can buy a small advantage. They still do not wear there (wear, below): a course is a kept moment.
+  // rider can buy a small advantage. Build 94 (Justin): they wear out inside a course too.
   const lvOf=i=>r.lv[i];
-  function wear(dt){if(D.course||D.textHold||D.away)return;const T=60*Math.max(0.5,P.wear==null?6:P.wear);
+  function wear(dt){if(D.textHold||D.away)return;const T=60*Math.max(0.5,P.wear==null?6:P.wear);
     for(const i of[1,2,3])if(r.lv[i]>1&&(r.life[i]-=dt/T)<=0){r.lv[i]--;r.life[i]=1;r.wears++;say(PNAME[i]+' level '+r.lv[i])}}
   // ===== PACKS =====
   // A pack is a function that is handed this short list of tools and adds cards with it. It cannot reach anything else in the engine.
@@ -1666,7 +1695,7 @@ function createSim(seed,P,packs){
     if(r.ultLock>0)r.ultLock-=dt;if(r.ultCd>0)r.ultCd-=dt;
     if(inp.ult)tryUlt(inp.ult);
     if(r.rush>0){r.rush-=dt;if(r.rush<=0)r.rushCd=r.rushCdMax=23-3*lvOf(3)}else if(r.rushCd>0)r.rushCd-=dt;
-    wear(dt);
+    wear(dt);rumour();
     if(inp.rush&&r.rush<=0){                                                       // coins buy a few seconds of rush, then it has to recharge
       if(r.rushCd>0)say('recharging');
       else{r.used[3]++;startRush();say('RUSH');note('used',0,'RUSH')}}
@@ -1711,7 +1740,7 @@ function createSim(seed,P,packs){
   function pace(){const pc=pieces[r.pi]||{};let nx=null;
     for(let i=r.pi+1;i<pieces.length;i++){const q=pieces[i];if(q.ph!==pc.ph||q.pk!==pc.pk||q.fin){nx={phase:q.fin?'finale':q.ph,kind:q.pk||'',eta:Math.max(0,q.x0-r.x)/Math.max(200,r.speed)};break}}
     return{I:D.I,phase:pc.ph||'',kind:pc.pk||'',next:nx,take:D.course&&D.course.state!=='out'?'course':D.rest?'pause':D.take?D.take.name:''}}
-  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,lvNow:lvOf,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,courses:COURSES,catalogue:()=>SHOP,hold:(v,bar)=>{bar=bar==='guard'?'guard':'';if(D.textHold&&!v&&r.time-D.lastInput<10)D.lastInput=Math.max(D.lastInput,r.time-0.5);if(!v){if(D.townK)townLeft(D.townK);D.townK=''}else if(!bar){const pc=pieces[r.pi];D.townK=(pc&&pc.townK)||''}D.textHold=!!v;D.stop=v?{bar,n:0,at:bar?1:-1}:null},towns:TOWNS,fearDone:()=>{r.fear=0},audit:()=>changed};
+  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,lvNow:lvOf,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,courses:COURSES,catalogue:()=>SHOP,hold:(v,bar)=>{bar=bar==='guard'?'guard':'';if(D.textHold&&!v&&r.time-D.lastInput<10)D.lastInput=Math.max(D.lastInput,r.time-0.5);if(!v){if(D.townK)townLeft(D.townK);D.townK=''}else if(!bar){const pc=pieces[r.pi];D.townK=(pc&&pc.townK)||''}D.textHold=!!v;D.stop=v?{bar,n:0,at:bar?1:-1}:null},towns:TOWNS,townPick,townOpen,fearDone:()=>{r.fear=0},audit:()=>changed};
 }
 //SIM-END
 
@@ -2426,11 +2455,10 @@ const courseBest=id=>(SAVE.courses[id]||{}).best||0;
 const mastered=k=>courseBest(sim.courses[k].id)>=sim.courses[k].medals[2];
 // Which course the next course fork leads to (build 81): the first three courses not yet mastered are open; go round them in list order,
 // never the same one twice running unless it is the only one left; when all are mastered, no more course forks.
-// Build 89: a town's course (the Pendulum, for Long Bowl) is not in the turn until its town has been visited; from then on it is, on top of
-// the three. The sim is told which courses are mastered, so a town does not send you to one already won.
-function courseRoll(last){const D=sim.D,CS=sim.courses,um=CS.map((c,k)=>k).filter(k=>!mastered(k)),open=um.filter(k=>!CS[k].town).slice(0,3).concat(um.filter(k=>CS[k].town&&(SAVE.towns[CS[k].town]||SAVE.courses[CS[k].id]))).sort((a,b)=>a-b);
+// The page tells the sim which courses are beaten (gold), so that a beaten course's town is gone from the game.
+function courseRoll(last){const D=sim.D,CS=sim.courses;
   D.courseGold={};CS.forEach((c,k)=>{if(mastered(k))D.courseGold[c.id]=1});
-  if(!open.length){D.courseNone=true;return}D.courseNone=false;const o=open.filter(k=>k!==last);D.courseK=!o.length?open[0]:last==null?o[0]:(o.find(k=>k>last)??o[0])}
+  D.courseNone=true}   // build 94: no course comes round on its own clock any more. A course is reached through its town (the sim owes it as you leave), so which courses you meet, and how often, is the town rule's to decide (townPick)
 function courseHud(MX,W,H){const r=sim.r,D=sim.D,c=D.course,run=!!(c&&c.t0>0&&c.state==='run');
   if(run!==keptOn){keptOn=run;document.documentElement.classList.toggle('kept',run)}
   if(run){if(!ghostRec||ghostRec.c!==c){let y0=r.by;try{const g=sim.groundY(c.x0);if(isFinite(g))y0=g}catch(e){}ghostRec={c,id:c.id,y0,pts:[]}}
