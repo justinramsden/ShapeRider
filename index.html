@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 95</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 96</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -702,8 +702,12 @@ function createSim(seed,P,packs){
   // head showing underneath. Riding either side of the Line hits it, so it is the one hazard you cannot go under: jump it. Very rare, always
   // alone, with three coins arched over it to show the way. A shield takes it like any spike. The yo-yo cannot knock it away.
   const NAILH=84,NAILU=48;   // build 82: much bigger than a spike, above and below
-  F.nail=()=>{const m=D.Mn,ds=m+0.04-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),lead=rr(300,380),L=lead+rr(240,300);
-    const segs=[[e,m+0.04],[L,m+0.02]],t=prog(gx,gy,gs,segs),p=push({feat:'nail',tracks:[t],path:[gs,segs],d:0.5,cls:3});adv(p);
+  // Build 96 (Justin: no clean way to jump one; you came down in or before a spike, or on a rise). The nail used to be followed by 240 to
+  // 300 px of its own ground, and a jump over it carries about 470 px at the median, so 9 jumps in 10 came down on whatever was dealt
+  // next. Now the nail keeps a clear, gently falling run-out of 900 to 1,500 px behind it (1.6 times the speed you are expected to
+  // bring), and the piece after that may not be a hazard either (landing).
+  F.nail=()=>{const m=D.Mn,ds=m+0.04-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),lead=rr(300,380),out=cl(D.v*1.6,900,1500),L=lead+out;
+    const segs=[[e,m+0.04],[L,m+0.04]],t=prog(gx,gy,gs,segs),p=push({feat:'nail',tracks:[t],path:[gs,segs],d:0.5,cls:3,landing:true});adv(p);
     const x=t.x0+e+lead;t.obs.push({x,side:1,h:NAILH,hu:NAILU,nail:true,d:0.5,hit:false,done:false});
     for(const k of[-64,0,64])p.coins.push({x:x+k,y:tY(t,x+k)-(NAILH+40-(k?16:0)),got:false});return p};
   // Nothing already drawn is ever reshaped. A hole is cut once, from the speed the rider is expected to bring. Help, if any, is in the
