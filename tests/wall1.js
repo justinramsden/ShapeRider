@@ -10,7 +10,7 @@ for(const botName of['skilled','random','clumsy','idle']){const out={},times=[];
   let stop=null,last=-40;
   for(let i=0;i<120*400;i++){const inp={heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0};bots[botName](sim,st,inp);{const w=sim.ents.find(e=>e.kind==='townwall'&&!e.met&&!e.wait);if(w&&process.argv[2]){const gap=w.x-r.x;inp.jump=false;inp.emits=[];{inp.heavy=gap>+process.argv[3];inp.holdMs=inp.heavy?400:0;if(gap<=+process.argv[3]&&r.on)inp.jump=true}}}const m0=r.msg;sim.step(inp,1/120);
     const pa=sim.pace();
-    if(!stop&&r.time-last>45&&(pa.phase==='relax'||pa.phase==='fade')&&r.on&&!pa.take&&!r.ult){stop={t0:r.time,w:null};sim.hold(true,'guard');stops++}
+    if(!stop&&!sim.D.course&&!sim.D.courseAhead&&!(sim.D.forkP&&sim.D.forkP.fork.course)&&r.time-last>45&&(pa.phase==='relax'||pa.phase==='fade')&&r.on&&!pa.take&&!r.ult){stop={t0:r.time,w:null};sim.hold(true,'guard');stops++}
     if(stop){const w=sim.ents.find(e=>e.kind==='townwall'&&!e.counted);if(w&&!stop.w){stop.w=w;stop.tw=null}
       if(stop.w&&!stop.w.wait&&stop.tw==null)stop.tw=r.time;
       if(stop.w&&stop.w.met&&!stop.w.counted){stop.w.counted=1;const how=stop.w.open?'through':stop.w.rode?'over, across the top':r.msg.startsWith('OVER')?'over':r.msg==='UNDER'?'under':'passed('+r.msg+')';out[how]=(out[how]||0)+1;times.push(r.time-stop.tw);stop.pass=r.time}

@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 90</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 91</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -865,8 +865,9 @@ function createSim(seed,P,packs){
   // Build 90: EVERY town has a name now, and every course belongs to one. Towns come round in TOWN_ORDER (the guard still depends on
   // how many towns you have passed, not on which town it is). Each entry:
   //   accent   the town's colour.            course  the id of its course (COURSES carries the same link as town:).
-  //   ground   m => [[length, slope], ...]   one piece of its resting ground, laid over and over (slope + is downhill). Crests are
-  //            stretched until they cannot throw a rider, as on all resting ground.
+  //   ground   m => [[length, slope], ...]   one piece of its resting ground, laid over and over (slope + is downhill; each entry turns
+  //            to that slope over that length, so a held slope is a second entry). Build 91: bolder shapes. crest caps how sharp a top
+  //            may be (default 0.0055 per px): sharp enough to hop a rider who is riding hard, not one left alone.
   //   coins    its three coins: {top:n} over the n-th high point of the piece, {bot:n} over the n-th low point, or {f:0..1} along it;
   //            dx sideways from there; h above the line (h<0: under the line).
   //   mus      how the town tune is played (page: auTick). hi: what Granny Loop says. tale: what the Wayfarer tells, once.
@@ -874,23 +875,23 @@ function createSim(seed,P,packs){
   // P.town (Tune: 'Next town') makes every town that one, for testing. All of it is a first pass for Justin to refine or replace.
   const TOWNS={
     firstbead:{name:'FIRST BEAD',accent:'#3d8a5f',course:'leap',mus:{},
-      ground:m=>[[230,0.24],[230,-0.07],[230,0.24],[230,-0.07]],coins:[{top:0,dx:-50,h:62},{top:0,dx:0,h:80},{top:0,dx:50,h:62}],
+      ground:m=>[[200,0.3],[110,0.3],[190,-0.14],[70,-0.14],[220,0.3],[110,0.3],[190,-0.14],[70,-0.14]],coins:[{top:0,dx:-50,h:62},{top:0,dx:0,h:80},{top:0,dx:50,h:62}],
       hi:["Welcome, roller. Don't slow down on our account.",'First bead on the string, dear. Everyone starts here.'],
       tale:'Someone here was the first to leave the Line and come back down. Below, that leap is still in the air.'},
     decree:{name:'THE DECREE',accent:'#7a4aa8',course:'afternoon',mus:{loop:2},
-      ground:m=>[[200,-0.14],[120,-0.14],[220,0.3],[140,0.3]],coins:[{top:0,dx:-40,h:60},{top:0,dx:0,h:60},{top:0,dx:40,h:60}],
+      ground:m=>[[150,-0.22],[170,-0.22],[90,0.36],[330,0.36],[120,0.1]],coins:[{top:0,dx:-40,h:60},{top:0,dx:0,h:60},{top:0,dx:40,h:60}],
       hi:["The king loved this day. We've had it ever since.",'Same hill as yesterday, dear. Same as tomorrow.'],
       tale:'A king ordered one good afternoon never to end. Up here it ended anyway. Below, it is still going.'},
     longbowl:{name:'LONG BOWL',accent:'#4a63b0',course:'pendulum',armed:true,mus:{tempo:0.8,semi:-5,leadEvery:2,bassVol:0.38,dim:true},build:()=>F.longbowl(),
       hi:['We are slowing here, dear. Even the tune drags.','A blade stops a thing. Think before you carry one in here.','In heavy, out fast. It is the only hurry Long Bowl has left.'],
       tale:'A warrior swore to hold this bowl until relieved. Nobody ever came. Below, the oath is still swinging.'},
     stair:{name:'STAIR',accent:'#2e8b96',course:'fall',mus:{semi:2,lift:true},
-      ground:m=>[[80,-0.12],[50,-0.12],[110,0.05],[80,-0.12],[50,-0.12],[110,0.05],[80,-0.12],[50,-0.12],[110,0.05],[200,0.25],[380,0.25]],
+      ground:m=>[[50,-0.28],[45,-0.28],[56,0],[90,0],[50,-0.28],[45,-0.28],[56,0],[90,0],[50,-0.28],[45,-0.28],[56,0],[90,0],[80,0.32],[520,0.32]],
       coins:[{top:0,dx:20,h:56},{top:1,dx:20,h:78},{top:2,dx:20,h:100}],
       hi:['The wizard climbed to see farther ahead. Nobody sees farther than you do.','He says weight is a choice. He has never once managed it.'],
       tale:'The wizard reached the top step and found there was no next one. Below, he is still on his way down.'},
     metronome:{name:'METRONOME',accent:'#7d8a2e',course:'heart',mus:{tempo:1.1,tick:2.4,full:true},
-      ground:m=>[[70,0.23],[80,0.23],[70,-0.07],[50,-0.07],[70,0.23],[80,0.23],[70,-0.07],[50,-0.07],[70,0.23],[80,0.23],[70,-0.07],[50,-0.07]],
+      ground:m=>[[45,-0.22],[45,-0.22],[100,0.34],[110,0.34],[45,-0.22],[45,-0.22],[100,0.34],[110,0.34],[45,-0.22],[45,-0.22],[100,0.34],[110,0.34]],
       coins:[{top:0,dx:0,h:56},{top:1,dx:0,h:56},{top:2,dx:0,h:56}],
       hi:['Hop on the tick, dear. Everyone here does.','We keep the count so the Line does not have to.'],
       tale:'This town counts every beat so that none go missing. Below, there is one that was kept on purpose.'},
@@ -899,15 +900,15 @@ function createSim(seed,P,packs){
       hi:["There's a coin under the line. We all see it. None of us can fall that way.",'They came back saying it was the same road every time.'],
       tale:'Someone here stood where the road split, chose, and wished they had not. Below, they are still choosing.'},
     hush:{name:'HUSH',accent:'#45408f',course:'breath',mus:{leadEvery:4,bassVol:0.2,tick:0.5},
-      ground:m=>[[300,0.07],[120,0.07],[80,0.3],[90,-0.14],[130,0.07],[240,0.07]],coins:[{bot:0,dx:-44,h:104},{bot:0,dx:0,h:124},{bot:0,dx:44,h:104}],
+      ground:m=>[[380,0.07],[70,0.42],[60,0.42],[60,-0.3],[50,-0.3],[70,0.07],[200,0.07]],coins:[{bot:0,dx:-44,h:104},{bot:0,dx:0,h:124},{bot:0,dx:44,h:104}],
       hi:['Softly, dear. The whole town is holding it.','Jump high and say nothing.'],
       tale:'Something was about to happen here, and everyone breathed in. Below, nobody has breathed out yet.'},
     thinplace:{name:'THIN PLACE',accent:'#a8589e',course:'miss',mus:{tempo:0.9,drop:4,bassEvery:2},
-      ground:m=>[[280,0.08],[70,-0.2],[80,0.34],[70,-0.2],[80,0.34],[240,0.08]],coins:[{top:1,dx:60,h:62},{top:1,dx:90,h:62},{top:1,dx:120,h:62}],
+      crest:0.007,ground:m=>[[260,0.08],[40,-0.3],[40,-0.3],[60,0.38],[50,0.38],[40,-0.3],[40,-0.3],[60,0.38],[60,0.38],[200,0.08]],coins:[{top:1,dx:60,h:62},{top:1,dx:90,h:62},{top:1,dx:120,h:62}],
       hi:['The line is worn thin here. Keep low, dear.','It went by a tick away. We still flinch.'],
       tale:'A red thing came within a tick of this town, and missed. Below, it is still missing us, over and over.'},
     lull:{name:'LULL',accent:'#3a9bc4',course:'hour',mus:{tempo:0.7,leadEvery:2},
-      ground:m=>[[520,0.16],[520,0.02]],coins:[{f:0.12,h:62},{f:0.5,h:62},{f:0.88,h:62}],
+      ground:m=>[[560,0.2],[560,-0.02]],coins:[{f:0.12,h:62},{f:0.5,h:62},{f:0.88,h:62}],
       hi:['This is the quiet hour, dear. It comes round.','Nothing is chasing you here. Coast.'],
       tale:'An hour once passed here in which nothing went wrong. The town kept it. It is below, if you want it.'}};
   const TOWN_ORDER=['firstbead','decree','longbowl','stair','metronome','remembering','hush','thinplace','lull'];
@@ -915,7 +916,7 @@ function createSim(seed,P,packs){
   F.town=tk=>{const W=TOWNS[tk];if(W.build)return W.build();++D.idleN;
     const segs=W.ground(D.Mn).map(q=>q.slice());
     const d0=segs[0][1]-gs;segs[0][0]=Math.max(segs[0][0],Math.abs(d0)/(d0>0?safeC(D.v*1.25):0.0028));
-    for(let i=1;i<segs.length;i++){const d=segs[i][1]-segs[i-1][1];if(d>0){const vF=coast(Math.max(D.v,300)*1.15,gs,segs.slice(0,i),true);segs[i][0]=Math.max(segs[i][0],d/safeC(vF*1.04))}}   // no crest throws you, even going heavy
+    for(let i=1;i<segs.length;i++){const d=segs[i][1]-segs[i-1][1];if(d>0)segs[i][0]=Math.max(segs[i][0],d/(W.crest||0.0055))}   // build 91: a crest may be this sharp and no sharper: a rider left alone stays on the ground, one riding hard gets a small hop
     const t=prog(gx,gy,gs,segs),p=push({feat:'idle',townK:tk,tracks:[t],path:[gs,segs]});adv(p);
     const tops=[],bots=[];for(let i=1;i<t.n;i++){if(t.y[i]<t.y[i-1]&&t.y[i]<=t.y[i+1])tops.push(t.x0+i*DX);if(t.y[i]>t.y[i-1]&&t.y[i]>=t.y[i+1])bots.push(t.x0+i*DX)}
     W.coins.forEach((c,k)=>{const L=t.x1-t.x0,base=c.top!=null&&tops[c.top]!=null?tops[c.top]:c.bot!=null&&bots[c.bot]!=null?bots[c.bot]:t.x0+L*(c.f!=null?c.f:(k+1)/4);
@@ -1796,7 +1797,7 @@ function noteTick(){
   const r=sim.r,D=sim.D;for(const t of sim.told.splice(0))tip('s_'+t.key,t.text,null,'story',NPC[t.who]?t.who:'wayfarer');
   if(noteUp)return;
   if(!notes.length){if(noteHold){noteHold=false;sim.hold(false)}return}
-  if(!noteHold){if(D.course)return;const pa=sim.pace(),now=performance.now(),nt=notes[0];if(!nt.t0)nt.t0=now;      // nothing is said or sold inside a course
+  if(!noteHold){if(D.course||D.courseAhead||(D.forkP&&D.forkP.fork.course))return;const pa=sim.pace(),now=performance.now(),nt=notes[0];if(!nt.t0)nt.t0=now;      // nothing is said or sold inside a course, nor (build 91) begun with a course fork just ahead: taking the low road then would leave the game held, and the shop waiting, for the whole course
     const calm=D.rest||((pa.phase==='relax'||pa.phase==='pause'||pa.phase==='fade')&&r.on&&(D.I<0.65||(now-nt.t0>90000&&D.I<0.8))&&!pa.take&&!r.ult&&!r.loot&&!D.enc);   // only ever from a calm stretch, never forced
     if(calm&&(D.rest||nt.kind==='open'||now-noteT>12000)){noteHold=true;sim.hold(true,nt.kind==='shop'?'guard':'')}return}
   // Build 83: once the game is held on resting ground, nothing more is waited for: not slowing down, not landing. Only the wall (and a
