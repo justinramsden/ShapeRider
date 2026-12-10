@@ -1,4 +1,4 @@
-# Shape Rider Touch — build 89
+# Shape Rider Touch — build 90
 
 A phone-first, landscape, two-thumb freestyle trick game. One self-contained file: open `index.html` in a browser.
 
@@ -36,9 +36,10 @@ node tests/course1.js
 node tests/fork2.js
 node tests/wear1.js
 node tests/marks.js     # medal marks: silver = FLOW at every main jump, gold = MEGA
-node tests/town1.js     # build 89: Long Bowl with scripted riders, and that its course is offered next
+node tests/town1.js     # builds 89/90: every named town with scripted riders, and that its own course is offered next
 node tests/swing1.js    # build 89: the Pendulum, swing by swing
 node tests/playTown.js  # build 89: pictures of both from the real page (needs Playwright)
+node tests/playTowns.js # build 90: one picture of every town's ground from the real page (needs Playwright)
 ```
 
 A pass is `falls 0` for every rider, `all cards pass` from the bench, and `errors []` from playX. Some results vary run to run because rail balance uses true chance, so run twice before trusting a change.
