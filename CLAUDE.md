@@ -1,0 +1,50 @@
+# Shape Rider Touch: instructions for Claude Code
+
+Read this file first in every session. It carries the context that used to live in the claude.ai "ShapeRider" Project.
+
+## What this is
+
+A phone-first, landscape, two-thumb freestyle trick game by Justin. The whole game is one self-contained file, `index.html`. The simulation sits between `//SIM-START` and `//SIM-END`, and add-ons sit between `//PACK-START` and `//PACK-END`. `tests/` holds scripted riders and checks. See `README.md` for the test list.
+
+- This repo: github.com/justinramsden/ShapeRider (Justin's build).
+- Sibling repo: github.com/justinramsden/ShapeRiderCCCCCCC (Justin's nephew Sevin's version). **Sevin's version changes only through add-on packs and settings, never engine edits.** Both repos started from build 55. Work on it in its own sessions.
+
+## Where the design lives
+
+- `docs/world-concept.md`: the world and story draft. It is not final, but where code and story disagree, prefer changing the code to suit the story.
+- `docs/ideas-bank.md`: town, course, NPC and music ideas. **These are ideas, not rules.** Build an item only when Justin asks for it.
+- `docs/builds/`: notes for recent builds. Add one file per build (see "Every build" below).
+- The full build-by-build record before this move is in the handoff plan linked in `README.md`.
+
+## Standing rules (Justin's)
+
+- It is a freestyle trick jumping game, and constant motion is the core truth of the world: the rider never fully stops.
+- Red is for enemies and hazards only. Friendly characters are never red. Red is the part that hurts you.
+- No scenery that looks Earth-like. Keep backgrounds abstract.
+- Nothing drawn under the track as terrain (it makes the line look like a hilltop). Small marks threaded onto the line itself are good.
+- Little text, and no instruction text. No runtime AI.
+- No power or item makes the rider immune to collisions, RUSH included. Collisions should feel like a real setback.
+- Each new build starts from default settings. Justin will say when he wants a default changed permanently.
+- Changes that can only be judged by ear or feel go behind a Tune switch so they can be compared.
+- Bosses are not limited by any "never fight head on" rule.
+
+## Working method
+
+- A build may bundle several related changes. Do as much as is reasonable per build.
+- Strongly flag anything that could cause problems if not caught early, so Justin tests it first.
+- Say clearly what Justin has not yet play-tested. Never present Claude's own guesses (prices, marks, balance numbers) as tested.
+- Before calling a build done, run the README quick-check list. A pass is `falls 0` for every rider, `all cards pass` from the bench, and `errors []` from playX. Rail balance uses true chance, so run twice before trusting a change.
+
+## Every build
+
+1. Bump the build number in `README.md` and in the game.
+2. Run the quick checks.
+3. Write `docs/builds/build-NN.md`: what changed, why (Justin's words where he gave them), what to watch when playing, tests run, and what is not yet played.
+4. If Justin's feedback changes a rule or the world, update this file or `docs/world-concept.md` in the same commit.
+5. Commit with a message like `Build NN: <short summary>`.
+
+## Justin as a collaborator
+
+- Self-taught maker. Skip lessons, but briefly name the details he'd need to recognise when something relevant is beyond him.
+- He often gives several ideas at once. Think about how they combine, then act.
+- When something seems impossible or unsolved, say whether that was verified or assumed.
