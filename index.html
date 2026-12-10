@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 97</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 98</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -304,7 +304,7 @@ function createSim(seed,P,packs){
   //   I       intensity: one number, 0 to 1, for how much is going on for the player right now. Music and anything else may read it.
   // Before each new stretch of ground it turns those into a target difficulty d and a mean slope M, then picks one feature.
   const D={skill:0.25,attn:0.3,stress:0,phase:'relax',pk:'',rk:'gather',ph0:0,phEnd:0,tp:0,tpPrev:0,I:0,vLong:300,deck:[],rdeck:[],lastPk:'',lastRk:'',take:null,heldT:0,finWait:0,rich:0,bonusT:-99,rph:'',rpk:'',pk0:0,peaks:0,hist:[],histT:0,d:0,M:0.07,Mn:0.07,vt:400,over:1,v:260,vAvg:260,under:0,
-    lastInput:-9,failT:-99,streak:0,n:0,clear:false,cal:1,calPi:0,since:{air:5,hole:5,split:3,loot:8,curve:5,fork:10,yo:14,rare:6},loc:'meadow',locEnd:55,ldeck:[],yoGap:22,forkP:null,idle:true,rest:true,idleN:0,active:0,graceT:0,sinceCard:{},power:0,force:'',enc:null,route:'',routeLeft:0,lootGap:40,lootLead:false,textHold:false,warned:0,bossN:0,nextBoss:'knot',bossSeen:{},landing:false,last:'',last2:'',log:[],count:{},land:'plain',landEnd:30,landK:1,landA:1,landW:1,landDeck:[],phrase:null,phraseGap:8,lastPhrase:'',hint:null,calmX:-1e9,towns:0,townK:'',townSeen:{},townLog:[],townAt:{},townTop:'',townI:0,rumoured:{},courseTown:-1,courseGold:{},gate:false,course:null,courseT:-1e9,courseDue:false,courseRes:null,courseN:0};
+    lastInput:-9,failT:-99,streak:0,n:0,clear:false,cal:1,calPi:0,since:{air:5,hole:5,split:3,loot:8,curve:5,fork:10,yo:14,rare:6},loc:'meadow',locEnd:55,ldeck:[],yoGap:22,forkP:null,idle:true,rest:true,idleN:0,active:0,graceT:0,sinceCard:{},power:0,force:'',enc:null,route:'',routeLeft:0,lootGap:40,lootLead:false,textHold:false,warned:0,bossN:0,nextBoss:'knot',bossSeen:{},landing:false,last:'',last2:'',log:[],count:{},land:'plain',landEnd:30,landK:1,landA:1,landW:1,landDeck:[],phrase:null,phraseGap:8,lastPhrase:'',hint:null,calmX:-1e9,holdT:-99,panel:false,towns:0,townK:'',townSeen:{},townLog:[],townAt:{},townTop:'',townI:0,rumoured:{},courseTown:-1,courseGold:{},gate:false,course:null,courseT:-1e9,courseDue:false,courseRes:null,courseN:0};
   function outcome(ok,d,w){note(ok?'cleared':'hit',d,D.last);
     D.n++;w=w||1;
     if(ok){D.streak++;D.skill=cl(D.skill+w*0.03*(D.streak>=4?2:1)*cl(d/Math.max(0.15,D.skill),0.3,1.3),0.05,1);D.stress=Math.min(1,D.stress+0.03+0.14*d)}
@@ -449,7 +449,21 @@ function createSim(seed,P,packs){
   // a timed half pipe. While one runs, the cycle's clock is stopped. It may ask for plain ground (plain), or deal its own cards
   // (deal(c,w): change the weights w, or return a card's name). It ends after a count of pieces, at a time, or when done() says so,
   // and the cycle then carries on from 'exit' (a phase name), or from where it was.
-  function takeover(t){return D.take=Object.assign({name:'',pieces:0,until:0,done:null,deal:null,plain:true,intensity:0.3,exit:''},t)}
+  // ONE EVENT AT A TIME (build 98, from Justin's play). A takeover used to replace whatever takeover was running. A chest opened in a
+  // boss fight (or dealt during one) therefore took the dealer away from the boss, and four seconds later handed it to nobody: the boss
+  // stayed on stage while the ordinary deck, hazards and all, came back. Measured before the fix (tests/boss5.js): chests and hazards
+  // dealt in every boss's fights, and the boss without the dealer for about 80 seconds over 8 Ark fights. Now a boss's takeover (enc)
+  // cannot be replaced by a lesser one while the boss is on stage. The rules that keep events apart, all in one place:
+  //   - a boss holds the dealer until it leaves; no chest is dealt during a fight (lootDue), and opening one changes nothing;
+  //   - no boss arrives while the game is held for a town or a speaker, while a town wall is still ahead, for 12 seconds after a town
+  //     or speaker lets go, with a course fork ahead, or in the clear stretch after a course (bossFree);
+  //   - the page begins no town and no speaker while a boss is on stage, and no town within 12 seconds of the last panel closing;
+  //   - a wall or guard cannot touch you while a panel is open (D.panel, set by the page).
+  // None of this stops a boss from fighting over ordinary hazards one day: a boss chooses its own ground. An encounter with
+  // plain:false and no deal() of its own gets the ordinary deck, hazards included, and still cannot be interrupted.
+  function takeover(t){const cur=D.take;if(cur&&cur.enc&&!t.enc&&!(cur.done&&cur.done()))return cur;
+    return D.take=Object.assign({name:'',pieces:0,until:0,done:null,deal:null,plain:true,intensity:0.3,exit:'',enc:false},t)}
+  const bossFree=()=>!D.rest&&!D.textHold&&!D.gate&&!D.courseAhead&&!D.forkP&&r.time-D.holdT>12;
   function takeLive(){const t=D.take;if(!t)return null;if(t.pieces>0||(t.until&&r.time<t.until)||(t.done&&!t.done()))return t;
     D.take=null;if(t.exit==='relax')setPhase('relax',rr(7,11)*(P.cycle||1),D.rk);else if(t.exit==='fade'||D.phase==='fade')setPhase('fade',1);return null}
   // speed the rider should have on reaching the pen, coasting everything already drawn
@@ -794,7 +808,7 @@ function createSim(seed,P,packs){
       if(!e.wait&&!D.away){e.v=e.met?Math.min(e.v,0.4*r.speed):cl(Math.min(0.68*r.speed,r.speed-150),60,900);const nx=Math.min(e.x+e.v*dt,gx-60);e.rot+=(nx-e.x)/9;e.x=nx}   // it cannot outrun the ground
       if(!e.met)D.guardT=r.time;
       let y=null;try{y=groundY(e.x)}catch(_){}if(y==null||!isFinite(y)||e.x<r.x-2600){e.done=true;return}e.y=y;
-      if(e.met||D.away)return;
+      if(e.met||D.away||D.panel)return;                                                       // build 98: it cannot touch you while a shop or speaker panel is open
       const dx=r.x-e.x;
       if(dx>0){e.met=true;                                                                    // past it without a touch
         if(!r.on){const k=1+trickCount();r.score+=200*k;r.tp+=80*k;r.sqv+=4;say(k>1?'OVER x'+k:'OVER');note('cleared',0.4,'guard')}
@@ -831,7 +845,7 @@ function createSim(seed,P,packs){
       if(!e.wait&&!D.away){e.v=e.met?Math.min(e.v,0.4*r.speed):cl(0.5*r.speed,100,400);const nx=Math.min(e.x+e.v*dt,gx-60);e.rot+=(nx-e.x)/11;e.x=nx}   // it cannot outrun the ground
       if(e.open>0&&e.open<1)e.open=Math.min(1,e.open+dt*4);
       let y=null;try{y=groundY(e.x)}catch(_){}if(y==null||!isFinite(y)||e.x<r.x-1400){e.done=true;D.gate=false;return}e.y=y;
-      if(e.met){if(r.x-e.x>260)D.gate=false;return}if(D.away)return;                  // the town begins a little way past its wall
+      if(e.met){if(r.x-e.x>260)D.gate=false;return}if(D.away||D.panel)return;                  // the town begins a little way past its wall
       const dx=r.x-e.x;
       if(dx>WALLW+8){e.met=true;                                    // past it without a touch
         if(!r.on){const k=1+trickCount();r.score+=200*k;r.tp+=80*k;r.sqv+=4;say(k>1?'OVER x'+k:'OVER');note('cleared',0.4,'townwall')}
@@ -1050,9 +1064,9 @@ function createSim(seed,P,packs){
   card('summit',{build:()=>F.summit(),gives:'speed',intensity:0.3,loc:['peaks'],relax:{gather:1.4},peak:{speed:2.5,air:0.8},weight:c=>c.att>0.4&&c.since('summit')>=4&&!c.D.landing&&c.calm<=0&&c.D.over<1.35?1.3:0});
   card('guardpost',{build:()=>F.guardpost(),weight:()=>0});                      // dealt only by a rest stop before the shop
   card('idle',{build:()=>F.idle(),weight:()=>0});                                // chosen only while the game is resting
-  card('knot',{kind:'encounter',first:40,rare:1,intensity:0.6,weight:c=>c.D.nextBoss==='knot'&&c.D.warned>1&&c.D.phase==='build'&&!c.calm&&!c.D.landing&&!c.zone?6:0,build(){if(!D.enc)startKnot();return F.flow()}});
-  card('mirror',{kind:'encounter',first:40,rare:1,intensity:0.6,weight:c=>c.D.nextBoss==='mirror'&&c.D.warned>1&&c.D.phase==='build'&&!c.calm&&!c.D.landing&&!c.zone?6:0,build(){if(!D.enc)startMirror();return F.flow()}});
-  card('ark',{kind:'encounter',first:40,rare:1,intensity:0.7,weight:c=>c.D.nextBoss==='ark'&&c.D.warned>1&&c.D.phase==='build'&&!c.calm&&!c.D.landing&&!c.zone?6:0,build(){if(!D.enc)startArk();return F.flow()}});
+  card('knot',{kind:'encounter',first:40,rare:1,intensity:0.6,weight:c=>c.D.nextBoss==='knot'&&c.D.warned>1&&c.D.phase==='build'&&!c.calm&&!c.D.landing&&!c.zone&&bossFree()?6:0,build(){if(!D.enc)startKnot();return F.flow()}});
+  card('mirror',{kind:'encounter',first:40,rare:1,intensity:0.6,weight:c=>c.D.nextBoss==='mirror'&&c.D.warned>1&&c.D.phase==='build'&&!c.calm&&!c.D.landing&&!c.zone&&bossFree()?6:0,build(){if(!D.enc)startMirror();return F.flow()}});
+  card('ark',{kind:'encounter',first:40,rare:1,intensity:0.7,weight:c=>c.D.nextBoss==='ark'&&c.D.warned>1&&c.D.phase==='build'&&!c.calm&&!c.D.landing&&!c.zone&&bossFree()?6:0,build(){if(!D.enc)startArk();return F.flow()}});
   card('bigkick',{air:true,intensity:0.5,weight:()=>0,build(){const p=F.kicker({big:1,c:cl(0.005*Math.pow(650/Math.max(300,D.v),2),0.0011,0.005)});p.bossRamp=true;return p}});   // the finale's ramp: dealt only by a boss
   // PHRASES (build 58): cards that come in a planned run, so the course reads in sentences, not single words. Each step is a card and
   // a hint: size 0 to 1 (whoop, bowl, dive, kicker) or a flow shape. A phrase is dealt like a card, with its own weight and phase odds
@@ -1197,7 +1211,7 @@ function createSim(seed,P,packs){
       let x=PH.weight(c);if(ph==='relax')x*=(PH.relax&&PH.relax[D.rk])||0;else if(ph==='fade')x=0;else if(ph==='peak')x*=(PH.peak&&PH.peak[D.pk])||0;
       if(k===D.lastPhrase)x*=0.3;if(x>0)w['@'+k]=x}
     const hold=zones.some(z=>z.x1>gx&&z.x1<gx+900);                           // the end of a zone is coming: keep the ground plain
-    const lootDue=!D.rest&&!D.clear&&att>0.5&&S.loot>=D.lootGap&&(ph==='relax'||D.lootLead);     // a loot box is owed: it comes in gathering time, never to the half asleep
+    const lootDue=!D.rest&&!D.enc&&!D.clear&&att>0.5&&S.loot>=D.lootGap&&(ph==='relax'||D.lootLead);     // a loot box is owed: it comes in gathering time, never to the half asleep
     let dealt='';if(tk&&tk.deal){const k=tk.deal(c,w);if(typeof k==='string'&&cards[k])dealt=k}
     const sumOK=lootDue&&w.summit>0&&!D.clear&&!calm&&!hold;                       // in the peaks a chest owed may wait on a summit instead
     if(lootDue||D.clear||calm||hold)for(const k in w)w[k]=k==='flow'?1:k==='summit'&&sumOK?2.5:k==='dive'&&gs<0.3&&!lootDue&&D.over<1.1?1.4:0;   // ultimate coming down, a loot box opening, a takeover asking for room: keep it open and easy
@@ -1274,7 +1288,7 @@ function createSim(seed,P,packs){
   const api={card,build:k=>cards[k].build(),rnd,rr,cl,P,D,r,DX,zones,ents,gAt,tY,tS,prog,push,adv,coast,say,note,report:outcome,
     pen:()=>({x:gx,y:gy,s:gs}),locale:(k,spec)=>{LOCS[k]=Object.assign({},LDEF,{cards:{}},spec)},land:(k,spec)=>{LANDS[k]=Object.assign({v:1,amp:1,wave:1,t:[15,25]},spec)},phrase:(k,spec)=>{PHRASES[k]=Object.assign({weight:()=>0.25},spec)},zone:z=>{zones.push(z);return z},addEnt:e=>{ents.push(e);return e},takeover,tell:(key,text,who)=>{told.push({key,text,who})},      // tell: a line of story or advice. The game shows it at the next calm moment and waits for a tap
     
-    encounter:e=>{ents.push(e);D.enc=e;takeover({name:e.name||'encounter',done:()=>e.done||D.enc!==e,plain:e.plain!==false,deal:e.deal||null,intensity:e.intensity||0.6,exit:e.exit||'fade'});return e}};
+    encounter:e=>{ents.push(e);D.enc=e;takeover({enc:true,name:e.name||'encounter',done:()=>e.done||D.enc!==e,plain:e.plain!==false,deal:e.deal||null,intensity:e.intensity||0.6,exit:e.exit||'fade'});return e}};
   for(const pk of packs||[])pk(api);
   F.flow();F.flow();for(const q of pieces){q.ph='pause';q.pk='';q.int=0}r.y=r.by=tY(pieces[0].tracks[0],r.x);ensure(r.x+P.look);
 
@@ -1745,7 +1759,7 @@ function createSim(seed,P,packs){
   function pace(){const pc=pieces[r.pi]||{};let nx=null;
     for(let i=r.pi+1;i<pieces.length;i++){const q=pieces[i];if(q.ph!==pc.ph||q.pk!==pc.pk||q.fin){nx={phase:q.fin?'finale':q.ph,kind:q.pk||'',eta:Math.max(0,q.x0-r.x)/Math.max(200,r.speed)};break}}
     return{I:D.I,phase:pc.ph||'',kind:pc.pk||'',next:nx,take:D.course&&D.course.state!=='out'?'course':D.rest?'pause':D.take?D.take.name:''}}
-  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,lvNow:lvOf,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,courses:COURSES,catalogue:()=>SHOP,hold:(v,bar)=>{bar=bar==='guard'?'guard':'';if(D.textHold&&!v&&r.time-D.lastInput<10)D.lastInput=Math.max(D.lastInput,r.time-0.5);if(!v){if(D.townK)townLeft(D.townK);D.townK=''}else if(!bar){const pc=pieces[r.pi];D.townK=(pc&&pc.townK)||''}D.textHold=!!v;D.stop=v?{bar,n:0,at:bar?1:-1}:null},towns:TOWNS,townPick,townOpen,fearDone:()=>{r.fear=0},audit:()=>changed};
+  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,lvNow:lvOf,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,courses:COURSES,catalogue:()=>SHOP,hold:(v,bar)=>{bar=bar==='guard'?'guard':'';if(D.textHold&&!v&&r.time-D.lastInput<10)D.lastInput=Math.max(D.lastInput,r.time-0.5);if(!v){if(D.townK)townLeft(D.townK);D.townK='';if(D.textHold)D.holdT=r.time}else if(!bar){const pc=pieces[r.pi];D.townK=(pc&&pc.townK)||''}D.textHold=!!v;D.stop=v?{bar,n:0,at:bar?1:-1}:null},towns:TOWNS,townPick,townOpen,fearDone:()=>{r.fear=0},audit:()=>changed};
 }
 //SIM-END
 
@@ -1808,7 +1822,11 @@ const PB=[null,ub[1],ub[2],rb],PC=[null];for(const i of[1,2,3]){const c=document
 // is tapped. Then the cycle carries on from a short relax, so reading never stretches the calm for long. One note per calm stretch.
 // kind: 'open' (the opening instructions, shown one after another), 'story' (not switched off with the tutorial), or a tutorial tip.
 const tipEl=document.getElementById('tip'),tipped={},notes=[];let tipBtn=null,noteUp=null,noteHold=false,noteT=-1e9,tutorial=true;
-function tip(key,text,btn,kind,who){if(tipped[key]||!tutorial)return;tipped[key]=1;const nt={key,text,btn:btn||null,kind:kind||'tip',who:who||'wayfarer'};if(who!=='herald')notes.push(nt);else if(noteHold&&notes[0]&&notes[0].kind==='shop')notes.splice(1,0,nt);else notes.unshift(nt)}      // a warning goes to the front of the line, but never in front of a shop already on its way (build 83)
+// Build 98: the Herald also carries rumours of towns (build 94). Those are ordinary lines, not boss warnings: they wait their turn, are
+// not thrown away when no boss is due, and reading one does not count as having read a warning. (Before this, a rumour was dropped
+// unless a boss warning happened to be pending, so most were never shown.)
+const isRumour=nt=>!!nt&&typeof nt.key==='string'&&nt.key.indexOf('s_rumour_')===0;
+function tip(key,text,btn,kind,who){if(tipped[key]||!tutorial)return;tipped[key]=1;const nt={key,text,btn:btn||null,kind:kind||'tip',who:who||'wayfarer'};if(who!=='herald'||isRumour(nt))notes.push(nt);else if(noteHold&&notes[0]&&notes[0].kind==='shop')notes.splice(1,0,nt);else notes.unshift(nt)}      // a warning goes to the front of the line, but never in front of a shop already on its way (build 83)
 // THE WORDS. The game explains almost nothing: two thumbs, and the card at the bottom of the screen shows the shapes. What text there
 // is belongs to the world, spoken by the people who ride the Line. NPC: who they are. STORY: what the Wayfarer says, one line every
 // few minutes, in order. Change the words here; nothing else needs to know.
@@ -1845,15 +1863,16 @@ function drawNPC(g,who,x,y,k,ph){
 function sayPanel(who,text){tipEl.textContent='';const top=document.createElement('div');top.className='npc';const tx=document.createElement('div'),nm=document.createElement('em'),sp=document.createElement('span');nm.textContent=NPC[who].name+(who==='granny'&&shopFear?' \u00b7 FEAR':'');sp.textContent=text;tx.appendChild(nm);tx.appendChild(sp);top.appendChild(tx);tipEl.appendChild(top)}
 function noteTick(){
   const r=sim.r,D=sim.D;for(const t of sim.told.splice(0))tip('s_'+t.key,t.text,null,'story',NPC[t.who]?t.who:'wayfarer');
+  D.panel=!!noteUp&&!tipEl.hidden;                                    // build 98: the sim is told when a panel is open, so that no wall or guard can touch the rider behind it
   if(noteUp)return;
   if(!notes.length){if(noteHold){noteHold=false;sim.hold(false)}return}
-  if(!noteHold){if(D.course||D.courseAhead||(D.forkP&&D.forkP.fork.course))return;const pa=sim.pace(),now=performance.now(),nt=notes[0];if(!nt.t0)nt.t0=now;      // nothing is said or sold inside a course, nor (build 91) begun with a course fork just ahead: taking the low road then would leave the game held, and the shop waiting, for the whole course
+  if(!noteHold){if(D.course||D.courseAhead||(D.forkP&&D.forkP.fork.course)||D.enc)return;const pa=sim.pace(),now=performance.now(),nt=notes[0];if(!nt.t0)nt.t0=now;      // nothing is said or sold inside a course, nor (build 91) begun with a course fork just ahead: taking the low road then would leave the game held, and the shop waiting, for the whole course
     const calm=D.rest||((pa.phase==='relax'||pa.phase==='pause'||pa.phase==='fade')&&r.on&&(D.I<0.65||(now-nt.t0>90000&&D.I<0.8))&&!pa.take&&!r.ult&&!r.loot&&!D.enc);   // only ever from a calm stretch, never forced
-    if(calm&&(D.rest||nt.kind==='open'||now-noteT>12000)){noteHold=true;sim.hold(true,nt.kind==='shop'?'guard':'')}return}
+    if(calm&&(nt.kind==='open'||now-noteT>12000||(D.rest&&nt.kind!=='shop'))){noteHold=true;sim.hold(true,nt.kind==='shop'?'guard':'')}return}   // build 98: a town (its wall and guard) never begins within 12 seconds of the last panel closing, even for a rider at rest; nor anything with a boss on stage
   // Build 83: once the game is held on resting ground, nothing more is waited for: not slowing down, not landing. Only the wall (and a
   // guard, if there is one) must be behind you first. Before this, a fast rider could ride on past the wall for a long time.
   const pc=sim.pieces[r.pi],st=D.stop;if(pc.ph!=='pause'||(st&&st.bar&&!pc.ready)||((D.gate||r.time-(D.guardT||-9)<0.5)&&notes[0].kind==='shop'))return;          // on the calm ground past the barrier
-  noteUp=notes.shift();if(noteUp.who==='herald'&&(sim.D.enc||!sim.D.warned)){noteUp=null;return}          // a warning that arrives after the fact is not worth saying
+  noteUp=notes.shift();if(noteUp.who==='herald'&&!isRumour(noteUp)&&(sim.D.enc||!sim.D.warned)){noteUp=null;return}          // a warning that arrives after the fact is not worth saying
   if(noteUp.kind==='shop'){if(!shopCan()||!shopRoll()){noteUp=null;shopQueued=false;return}noteUp.who='granny';shopFear=!!r.fear;{const th=(sim.towns[townNow()]||{}).hi,L=shopFear?SHOPFEAR:th||SHOPHI;shopLine=L[(Math.random()*L.length)|0]}shopDraw();shopTouch=performance.now()}
   else{sayPanel(noteUp.who||'wayfarer',noteUp.text);const sm=document.createElement('small');sm.textContent='tap';tipEl.appendChild(sm)}
   tipEl.hidden=false;tipBtn=noteUp.btn;if(tipBtn)tipBtn.classList.add('nudge');sfx('note')}
@@ -1946,7 +1965,7 @@ function shopTick(){const r=sim.r,now=performance.now();
   if(started&&r.time>25&&!shopQueued&&!(noteUp&&noteUp.kind==='shop')&&now-shopT>100000&&shopCan()){shopQueued=true;notes.push({key:'shop',kind:'shop',text:'',btn:null})}
   if(noteUp&&noteUp.kind==='shop'){if(shopSig!==r.coins+'|'+sim.shop().map(o=>o.key).join()+'|'+r.lv.join()+'|'+shopLine)shopDraw()}}
 function shopClose(){shopT=performance.now();shopQueued=false;if(shopFear){sim.fearDone();shopFear=false}noteAck()}
-function noteAck(){if(!noteUp)return;if(noteUp.who==='herald'&&sim.D.warned===1)sim.D.warned=2;noteUp=null;noteT=performance.now();tipEl.hidden=true;tipEl.style.bottom='';if(tipBtn){tipBtn.classList.remove('nudge');tipBtn=null}
+function noteAck(){if(!noteUp)return;if(noteUp.who==='herald'&&!isRumour(noteUp)&&sim.D.warned===1)sim.D.warned=2;noteUp=null;noteT=performance.now();tipEl.hidden=true;tipEl.style.bottom='';if(tipBtn){tipBtn.classList.remove('nudge');tipBtn=null}
   if(!(notes[0]&&notes[0].kind==='open')){noteHold=false;sim.hold(false)}}
 tipEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sim.D.lastInput=sim.r.time;   // build 86: a tap on the shop or a speaker counts as a touch, so shopping or reading never drops the game into the pause
   
