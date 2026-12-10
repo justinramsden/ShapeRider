@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 94</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 95</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -144,6 +144,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
     <label>Rail wobble <output id="o_rail"></output><input id="s_rail" type="range" min="0.3" max="2" step="0.1"></label>
     <div class="row">
       <button id="b_restart" type="button">Restart</button>
+      <button id="b_wipe" type="button">Reset progress</button>
       <button id="b_defaults" type="button">Reset to defaults</button>
       <button id="b_copy" type="button">Copy settings</button>
       <button id="b_bench" type="button">Test add-ons</button>
@@ -2005,6 +2006,14 @@ addEventListener('load',()=>{document.getElementById('c_snd').addEventListener('
   for(const[k,id]of MX)document.getElementById(id).addEventListener('change',e=>{MOD[k]=e.target.checked});
   for(const k of['music','sfx','tempo','bright','soft','echo']){const sl=document.getElementById('s_m_'+k),o=document.getElementById('o_m_'+k);sl.value=MOD[k];o.textContent=MOD[k];sl.addEventListener('input',()=>{MOD[k]=+sl.value;o.textContent=sl.value})}});
 document.getElementById('b_restart').onclick=reset;
+// RESET PROGRESS (build 95). Forgets everything kept between games: every course best and medal (so beaten courses and their towns come
+// back), the belt and lifetime points, best per minute and minutes played. Settings are not touched. It takes two taps: the first arms
+// the button for four seconds ('Tap again to erase'), the second does it and restarts the run. A page here cannot ask with a dialog.
+{const b=document.getElementById('b_wipe');let armed=0,tm=0;const idle=()=>{armed=0;b.textContent='Reset progress';b.style.background=''};
+  b.onclick=()=>{clearTimeout(tm);if(!armed){armed=1;b.textContent='Tap again to erase';b.style.background='var(--gold,#f2c230)';tm=setTimeout(idle,4000);return}
+    SAVE={life:0,best:0,mins:0,courses:{},towns:{}};bk.fill(0);rate=0;hScore=0;hT=0;beltWas=0;beltFlash=null;courseShow=null;ghostRec=null;saveT=0;
+    try{localStorage.removeItem('shapeRider.v1')}catch(_){}
+    reset();armed=0;b.style.background='';b.textContent='Progress erased';tm=setTimeout(idle,1600)}}
 // ---- the test bench ----
 // Every card, built in or added, is run over and over under two scripted riders: one who never touches the screen and one who is busy.
 // A card passes if the numbers stay sane, nobody gets stuck, nothing changes once it is on screen, and the rider who does nothing never falls.
@@ -2267,7 +2276,7 @@ const ED={pitch:{get:q=>(q.deg+4)/16,set:(q,v)=>{q.deg=Math.round(v*16-4)}},leng
 var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.parse(JSON.stringify(SOUNDS));
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
-// points, best per minute) is not a setting and is always kept. "Reset to defaults" in Tune puts every setting back mid-game.
+// points, best per minute, course bests) is not a setting and is kept until "Reset progress" in Tune (build 95) erases it. "Reset to defaults" in Tune puts every setting back mid-game.
 const BUILD=88;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
