@@ -2,9 +2,9 @@
 //   none   no powers at all (for reference)
 //   play   THE RULES AS A PLAYER HAS THEM, powers at level 1: FLOW is free but recharges; MEGA costs trick points and shares the
 //          recharge. The rider arrives with one MEGA's worth of trick points banked, and at every main jump fires MEGA if it can,
-//          else FLOW if it can. GOLD = 1.9 times the best of these runs, to the nearest 500 (Justin's own bests on two courses were
-//          both 1.8 times it; the scripted rider does far fewer tricks than a person). SILVER = three quarters of gold. BRONZE = half
-//          of silver. In build 93 no gold was raised above its old mark.
+//          else FLOW if it can. GOLD = 1.35 times the best of these runs, to the nearest 500 (build 99; it was 1.9 in build 93, which
+//          proved too high: Justin's play of build 95 put a good run at about 1.4 times the scripted rider, and he set The First
+//          Leap's gold at 7,000). SILVER = three quarters of gold. BRONZE = half of silver.
 //   flowp  the same, FLOW only (for reference)
 //   top    'play' with every power bought to its top level: what buying upgrades is worth inside a course (build 93: they count there)
 //   flow / mega   a power at EVERY main jump, recharge and price ignored: the old silver and gold marks (builds 82 to 92). Gold set
@@ -30,5 +30,5 @@ const NC=createSim(1,DEF).courses.length,up=v=>Math.ceil(v/500)*500;
 for(let k=0;k<NC;k++){const c=createSim(1,DEF).courses[k];if(ONLY&&ONLY!==c.id)continue;const row={};
   for(const mode of['none','flowp','play','top','flow','mega']){const sc=[];let mg=0,fl=0;for(let s=0;s<N;s++){const q=ride(k,mode,100+s*17+k);if(q.score!=null)sc.push(q.score);mg+=q.megas;fl+=q.flows}
     sc.sort((a,b)=>a-b);row[mode]={med:sc[sc.length>>1],max:sc[sc.length-1],n:sc.length,megas:+(mg/N).toFixed(1),flows:+(fl/N).toFixed(1)}}
-  const near=v=>Math.round(v/500)*500,gd=near(1.9*row.play.max),sv=near(0.75*gd);
+  const near=v=>Math.round(v/500)*500,gd=near(1.35*row.play.max),sv=near(0.75*gd);
   console.log(c.id.padEnd(9),'T',String(c.T).padStart(2),'| none',row.none.max,'| flow only',row.flowp.med,row.flowp.max,'('+row.flowp.flows+' flows) | play',row.play.med,row.play.max,'('+row.play.megas+' megas, '+row.play.flows+' flows) | top levels',row.top.med,row.top.max,'| every-jump flow',row.flow.max,'mega',row.mega.max,'| now',JSON.stringify(c.medals),'-> suggested ['+near(sv/2)+','+sv+','+gd+']  (top levels are worth +'+Math.round(100*(row.top.max/row.play.max-1))+'%)')}

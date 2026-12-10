@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 98</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 99</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -1104,21 +1104,22 @@ function createSim(seed,P,packs){
   // MEDAL MARKS, build 93 (Justin: gold was too high for most courses). Builds 82 to 92 set gold at what a scripted rider scored with
   // MEGA at EVERY main jump, price and recharge ignored, which no player can do; how far out of reach that put gold differed a lot from
   // course to course. Now tests/marks.js rides each course by the rules a player has (one MEGA banked, then FLOW as it recharges, powers at
-  // level 1). Justin's two known bests (The Long Afternoon 13,530, The First Leap 9,570) are both 1.8 times that rider's best, so gold is
-  // 1.9 times it: a little past a good player's early best, with no gold raised above its old mark. Silver is three quarters of gold,
-  // bronze half of silver. Bought levels count inside a course now, which is the way to close the last of the gap.
+  // level 1). Build 93 set gold at 1.9 times that rider's best, from Justin's two bests on build 81. That was too high: on build 95 he
+  // scored 7,394 on The First Leap, 1.4 times the scripted rider, and set its gold at 7,000 himself (build 97). Build 99: every gold
+  // is now about 1.35 times the scripted rider's best, to the nearest 500. Silver is three quarters of gold, bronze half of silver.
+  // Bought levels count inside a course, which is the way to close the last of the gap.
   const COURSES=[
-    {id:'afternoon',name:'THE LONG AFTERNOON',sub:'60 seconds of easy rollers',T:60,seed:20261208,cut:[0.3,0.56,0.72,0.9],medals:[5500,11000,14500],town:'decree'},
+    {id:'afternoon',name:'THE LONG AFTERNOON',sub:'60 seconds of easy rollers',T:60,seed:20261208,cut:[0.3,0.56,0.72,0.9],medals:[4000,7500,10000],town:'decree'},
     {id:'leap',name:'THE FIRST LEAP',sub:'30 seconds of kickers and air',T:30,seed:20261277,cut:[0.14,0.3,0.36,0.84],medals:[3000,5500,7000],town:'firstbead'},   // build 97: gold 7,000 set by Justin from play (he scored 6,446 then 7,394): the first course should be the gentlest
-    {id:'breath',name:'A HELD BREATH',sub:'45 seconds of bowls, back to back',T:45,seed:20261341,cut:[0.12,0.3,0.86,0.93],medals:[3500,7000,9000],town:'hush'},
-    {id:'thoughts',name:'SECOND THOUGHTS',sub:'45 seconds of ups and downs',T:45,seed:20261409,cut:[0.08,0.75,0.85,0.93],medals:[3500,6500,8500],town:'remembering'},
-    {id:'fall',name:'THE LONG FALL',sub:'35 seconds of drops',T:35,seed:20261463,cut:[0.1,0.2,0.28,0.4],medals:[3500,7000,9500],town:'stair'},
-    {id:'miss',name:'A NEAR MISS',sub:'25 seconds, short and sharp',T:25,seed:20261521,cut:[0.04,0.14,0.2,0.6],medals:[3000,6000,8000],town:'thinplace'},
-    {id:'heart',name:'HEARTBEAT',sub:'40 seconds of bowls and rollers',T:40,seed:20261587,cut:[0.06,0.45,0.85,0.95],medals:[3000,5500,7500],town:'metronome'},
-    {id:'hour',name:'THE QUIET HOUR',sub:'90 seconds of a little of everything',T:90,seed:20261633,cut:[0.3,0.5,0.65,0.85],medals:[7500,14500,19000],town:'lull'},
+    {id:'breath',name:'A HELD BREATH',sub:'45 seconds of bowls, back to back',T:45,seed:20261341,cut:[0.12,0.3,0.86,0.93],medals:[2500,5000,6500],town:'hush'},
+    {id:'thoughts',name:'SECOND THOUGHTS',sub:'45 seconds of ups and downs',T:45,seed:20261409,cut:[0.08,0.75,0.85,0.93],medals:[2500,5000,6500],town:'remembering'},
+    {id:'fall',name:'THE LONG FALL',sub:'35 seconds of drops',T:35,seed:20261463,cut:[0.1,0.2,0.28,0.4],medals:[3000,5500,7000],town:'stair'},
+    {id:'miss',name:'A NEAR MISS',sub:'25 seconds, short and sharp',T:25,seed:20261521,cut:[0.04,0.14,0.2,0.6],medals:[2000,4000,5500],town:'thinplace'},
+    {id:'heart',name:'HEARTBEAT',sub:'40 seconds of bowls and rollers',T:40,seed:20261587,cut:[0.06,0.45,0.85,0.95],medals:[2000,4000,5500],town:'metronome'},
+    {id:'hour',name:'THE QUIET HOUR',sub:'90 seconds of a little of everything',T:90,seed:20261633,cut:[0.3,0.5,0.65,0.85],medals:[5000,10000,13500],town:'lull'},
     // Build 89: a town's course. Not in the turn until its town has been visited; then it is the very next course offered. swing: its
     // ground is ONE piece laid over and over (F.swing), so it is locked: the same swing until the time is up, and then the road opens.
-    {id:'pendulum',name:'THE PENDULUM',sub:'45 seconds of one swing, over and over',T:45,seed:20261701,cut:[1,1,1,1],medals:[5000,9500,12500],swing:true,town:'longbowl'}];   // marks from tests/marks.js, like the others
+    {id:'pendulum',name:'THE PENDULUM',sub:'45 seconds of one swing, over and over',T:45,seed:20261701,cut:[1,1,1,1],medals:[3500,7000,9000],swing:true,town:'longbowl'}];   // marks from tests/marks.js, like the others
   const courseReg=k=>{for(let i=1;i<=COURSES.length;i++){const j=(k+i)%COURSES.length;if(!COURSES[j].town)return j}return(k+1)%COURSES.length};   // the next course that is not a town's; since build 90 every course is, so (without the page's turn) simply the next
   D.courseK=courseReg(Math.abs(seed|0)%COURSES.length+COURSES.length-1);
   // THE SWING: across the bottom of a bowl, up its wall to a lip, and from the lip the long far wall to land on, which runs down into
