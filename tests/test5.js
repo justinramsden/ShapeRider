@@ -49,6 +49,13 @@ const bots={
       }
     }},
 };
+// Build 89: since build 87 the road you take at a fork is decided by the side of the Line you are on, and a course is down the low road,
+// so a rider who stays on top never begins one (marks.js and course1.js had silently stopped riding courses). The course tests call
+// this after the rider has chosen its inputs: with a course fork ahead, go underneath and stay there until the road is chosen.
+bots.lowRoad=function(sim,inp){const r=sim.r,D=sim.D,f=D.forkP&&D.forkP.fork;if(D.course||!(D.courseAhead||(f&&f.course)))return;
+  inp.emits=inp.emits.filter(e=>e.id!=='f');inp.jump=false;if(r.on&&r.side>0)inp.emits.push({d:1,id:'f',chain:'',side:'L'})};
+// Build 89: the lip of a swing (the Pendulum) throws a rider only gently; a player jumps from it. So does this: call it after the rider.
+bots.lips=function(sim,inp){const r=sim.r,pc=sim.pieces[r.pi],w=pc&&pc.swing;if(w&&r.on&&r.side>0){const d=w.xc-r.x;if(d<Math.max(26,r.v*0.03)&&d>-30)inp.jump=true}};
 function run(seed,botName,secs,opts){opts=opts||{};
   const P=Object.assign({},DEF,opts.P||{}),sim=createSim(seed,P),r=sim.r,D=sim.D,st={rnd:lcg(seed*977+botName.length),hold:0,useL1:seed%2===0};
   const N=120*secs,win=[];let w={falls:0,hits:0,crash:0},lastF=0,lastH=0,lastMsg='',maxAhead=0,sumv=0,maxv=0,airN=0;

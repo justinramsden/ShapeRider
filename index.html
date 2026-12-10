@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 88</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 89</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -121,6 +121,10 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
     <label class="chk"><input id="c_mx_fill" type="checkbox" checked> Wall drum fill</label>
     <label class="chk"><input id="c_mx_drive" type="checkbox" checked> Driving music</label>
     <label class="chk"><input id="c_mx_bar" type="checkbox" checked> Change on bar lines</label>
+    <label class="chk"><input id="c_town_all" type="checkbox"> Every town is Long Bowl</label>
+    <label class="chk"><input id="c_mx_bowl" type="checkbox" checked> Long Bowl music</label>
+    <label class="chk"><input id="c_mx_pend" type="checkbox" checked> Pendulum bass note</label>
+    <label class="chk"><input id="c_rod" type="checkbox" checked> Pendulum rod</label>
     <label>Challenge <output id="o_challenge"></output><input id="s_challenge" type="range" min="0.4" max="1.6" step="0.05"></label>
     <label>Upgrade life, minutes <output id="o_wear"></output><input id="s_wear" type="range" min="2" max="20" step="1"></label>
     <label>Music volume <output id="o_m_music"></output><input id="s_m_music" type="range" min="0" max="1" step="0.05"></label>
@@ -298,7 +302,7 @@ function createSim(seed,P,packs){
   //   I       intensity: one number, 0 to 1, for how much is going on for the player right now. Music and anything else may read it.
   // Before each new stretch of ground it turns those into a target difficulty d and a mean slope M, then picks one feature.
   const D={skill:0.25,attn:0.3,stress:0,phase:'relax',pk:'',rk:'gather',ph0:0,phEnd:0,tp:0,tpPrev:0,I:0,vLong:300,deck:[],rdeck:[],lastPk:'',lastRk:'',take:null,heldT:0,finWait:0,rich:0,bonusT:-99,rph:'',rpk:'',pk0:0,peaks:0,hist:[],histT:0,d:0,M:0.07,Mn:0.07,vt:400,over:1,v:260,vAvg:260,under:0,
-    lastInput:-9,failT:-99,streak:0,n:0,clear:false,cal:1,calPi:0,since:{air:5,hole:5,split:3,loot:8,curve:5,fork:10,yo:14,rare:6},loc:'meadow',locEnd:55,ldeck:[],yoGap:22,forkP:null,idle:true,rest:true,idleN:0,active:0,graceT:0,sinceCard:{},power:0,force:'',enc:null,route:'',routeLeft:0,lootGap:40,lootLead:false,textHold:false,warned:0,bossN:0,nextBoss:'knot',bossSeen:{},landing:false,last:'',last2:'',log:[],count:{},land:'plain',landEnd:30,landK:1,landA:1,landW:1,landDeck:[],phrase:null,phraseGap:8,lastPhrase:'',hint:null,towns:0,gate:false,course:null,courseT:-1e9,courseDue:false,courseRes:null,courseN:0};
+    lastInput:-9,failT:-99,streak:0,n:0,clear:false,cal:1,calPi:0,since:{air:5,hole:5,split:3,loot:8,curve:5,fork:10,yo:14,rare:6},loc:'meadow',locEnd:55,ldeck:[],yoGap:22,forkP:null,idle:true,rest:true,idleN:0,active:0,graceT:0,sinceCard:{},power:0,force:'',enc:null,route:'',routeLeft:0,lootGap:40,lootLead:false,textHold:false,warned:0,bossN:0,nextBoss:'knot',bossSeen:{},landing:false,last:'',last2:'',log:[],count:{},land:'plain',landEnd:30,landK:1,landA:1,landW:1,landDeck:[],phrase:null,phraseGap:8,lastPhrase:'',hint:null,towns:0,townK:'',townSeen:{},courseTown:-1,courseGold:{},gate:false,course:null,courseT:-1e9,courseDue:false,courseRes:null,courseN:0};
   function outcome(ok,d,w){note(ok?'cleared':'hit',d,D.last);
     D.n++;w=w||1;
     if(ok){D.streak++;D.skill=cl(D.skill+w*0.03*(D.streak>=4?2:1)*cl(d/Math.max(0.15,D.skill),0.3,1.3),0.05,1);D.stress=Math.min(1,D.stress+0.03+0.14*d)}
@@ -496,6 +500,7 @@ function createSim(seed,P,packs){
   // resting ground: slow rolling hills, nothing in reach. Every other piece hangs three coins a hop above the line, and every third is a
   // long inviting dip: reasons to touch the screen again, never a reason to worry.
   F.idle=()=>{
+    if(D.townK==='longbowl'&&D.rest)return F.longbowl();                                 // build 89: inside Long Bowl the resting ground is the town's own shape
     const m=D.Mn,k=++D.idleN,tempt=k%3===0;
     const segs=tempt?[[rr(200,260),m+0.02],[rr(240,300),0.36],[rr(120,160),0.36],[rr(260,320),-0.08],[rr(160,220),m]]
                     :[[rr(220,320),m+0.07],[rr(200,300),m-0.06],[rr(200,300),m+0.05],[rr(160,240),m]];
@@ -571,7 +576,7 @@ function createSim(seed,P,packs){
   // from the foot of the climb. The course is always down the LOW road: going under is how you reach a kept moment.
   F.fork=()=>{
     if(D.courseDue){const up=-0.09,d0=up-gs,d1=0.1-up,segs=[[Math.max(240,Math.abs(d0)/(d0>0?safeC(D.v*1.25):0.0028)),up],[rr(360,430),up],[Math.max(260,d1/safeC(Math.max(D.v,420)*1.25)),0.1]]   // build 88: gentler and shorter (was slope 0.15 for 600-700 px): it left slow riders crawling for many seconds;
-      const t=prog(gx,gy,gs,segs),q=push({feat:'flow',shape:'lead',courseLead:D.courseK,tracks:[t],path:[gs,segs]});adv(q);D.courseAhead={k:D.courseK,x0:q.x0}}
+      const t=prog(gx,gy,gs,segs),q=push({feat:'flow',shape:'lead',courseLead:courseUp(),tracks:[t],path:[gs,segs]});adv(q);D.courseAhead={k:courseUp(),x0:q.x0}}
     const type=D.forkType!=null?D.forkType:rnd()<0.5?0:rnd()<0.5?1:2,need=cl(P.look+500,1900,2600),c=type===0?0:type===1?700:1160,cm=c+(type===0?600:type===1?620:820);
     const L=Math.round((cm+need)/DX)*DX,nn=L/DX,xs=gx,ys=gy,s0=gs,kS=0.8*gPen()/Math.pow(1.3*Math.max(300,D.v),2),segs=[];
     let len=0,sl=s0,up=false;
@@ -582,7 +587,7 @@ function createSim(seed,P,packs){
     const off=u=>type===0?380*S3(u/600)+0.25*Math.max(0,u-420):type===1?(u<c?-650*(1-u/c):tail(u-c,0.25,0.68)):(u<c?640*(1-u/c):-tail(u-c,0.4,0.15));
     for(let i=0;i<=nn;i++)yb[i]=A.y[i]+off(i*DX);
     const B=mkTrack(xs,yb);B.s1=(yb[nn]-yb[nn-1])/DX;if(type===1)B.live0=xs+c-160;if(type===2)B.live0=xs+c-230;if(type)B.fadeIn=520;   // a road that arrives from above or below fades in from nothing (build 87)
-    const p=push({feat:'fork',tracks:[A,B],path:[s0,segs],fork:{type,cx:type?xs+c:null,commitX:xs+cm,hi:type===2?1:0,lx:xs+c+(type===0?520:400),course:D.courseDue,ck:D.courseK}});if(type)p.enter=0;adv(p);
+    const p=push({feat:'fork',tracks:[A,B],path:[s0,segs],fork:{type,cx:type?xs+c:null,commitX:xs+cm,hi:type===2?1:0,lx:xs+c+(type===0?520:400),course:D.courseDue,ck:courseUp()}});if(type)p.enter=0;adv(p);
     for(const t of[A,B])for(let x=xs+(t===B&&type?c+60:240);x<xs+L-200;x+=330)for(let k=0;k<3;k++)p.coins.push({x:x+k*56,y:tY(t,x+k*56)-26,got:false});
     D.forkP=p;return p};
   function commitFork(){
@@ -594,7 +599,7 @@ function createSim(seed,P,packs){
     D.courseAhead=null;
     // Build 87: taking the marked road always starts the course, unless a boss is on. Before, it was cancelled without a word if the rider
     // had gone three seconds without a touch (coasting down the road counts as resting), or a takeover or zone had begun.
-    if(f.course){if(ti===1-f.hi&&!D.enc)D.course={state:'gate',k:D.courseK,id:COURSES[D.courseK].id,T:COURSES[D.courseK].T,rs:COURSES[D.courseK].seed,n:0,x0:null,xEnd:null,t0:0,s0:0,score:0,landing:false};else D.courseT=r.time-COURSE_GAP+50}   // the marked road leads to the course; the other road, and it is offered again in a while
+    if(f.course){if(ti===1-f.hi&&!D.enc){D.course={state:'gate',k:f.ck,id:COURSES[f.ck].id,T:COURSES[f.ck].T,rs:COURSES[f.ck].seed,n:0,x0:null,xEnd:null,t0:0,s0:0,score:0,landing:false};if(f.ck===D.courseTown)D.courseTown=-1}else D.courseT=r.time-COURSE_GAP+50}   // the marked road leads to the course; the other road, and it is offered again in a while
     ensure(r.x+P.look);
   }
 
@@ -814,7 +819,7 @@ function createSim(seed,P,packs){
   //   into it: the panel is knocked flat and you ride through for a rough landing's worth of momentum (15%) and some speed.
   // D.gate is true until the wall is well behind you: the shop waits for it. Once passed it falls behind and is gone.
   const WALLH=92,WALLW=24;
-  function townWall(x){const e={kind:'townwall',x,y:0,v:0,wait:true,met:false,open:0,rot:0,
+  function townWall(x,acc){const e={kind:'townwall',acc:acc||'',x,y:0,v:0,wait:true,met:false,open:0,rot:0,
     step(dt,e){
       if(e.wait&&e.x-r.x<380)e.wait=false;                                 // it starts rolling as you come up on it
       if(!e.wait&&!D.away){e.v=e.met?Math.min(e.v,0.4*r.speed):cl(0.5*r.speed,100,400);const nx=Math.min(e.x+e.v*dt,gx-60);e.rot+=(nx-e.x)/11;e.x=nx}   // it cannot outrun the ground
@@ -837,7 +842,7 @@ function createSim(seed,P,packs){
         g.strokeStyle=dark;g.lineWidth=1.6;g.beginPath();g.moveTo(x0+5,-ph+18+i*7);g.lineTo(x0+5,-ph+38+i*5);g.moveTo(x0+11,-24-i*6);g.lineTo(x0+11,-8);g.stroke();
         g.beginPath();g.arc(x0+9,-ph+30+i*11,2.4,0,7);g.stroke();g.strokeStyle=ink;g.lineWidth=2.6}                                       // grain and a knot
       g.strokeStyle=red;g.lineWidth=3.5;for(const yy of[-14,-ph+24]){g.beginPath();g.moveTo(-W,yy);g.lineTo(W,yy);g.stroke()}g.strokeStyle=ink;g.lineWidth=2.6;   // red lashings: this can cost you
-      g.fillStyle=wood;g.beginPath();g.rect(-W-4,-ph,2*W+8,9);g.fill();g.stroke();                                // a flat beam across the top: a place to land
+      g.fillStyle=e.acc||wood;g.beginPath();g.rect(-W-4,-ph,2*W+8,9);g.fill();g.stroke();                         // a flat beam across the top: a place to land (build 89: painted in the town's own colour, if it has one)
       g.strokeStyle=dark;g.lineWidth=1.6;g.beginPath();g.moveTo(-W+4,-ph+4.5);g.lineTo(-4,-ph+4.5);g.moveTo(6,-ph+4.5);g.lineTo(W-2,-ph+4.5);g.stroke()}};
     D.gate=true;ents.push(e);return e}
   // the ground at the edge of a town: gentle hills, no coins, and the town wall rolling ahead. The first town has only its wall. The
@@ -847,9 +852,34 @@ function createSim(seed,P,packs){
     for(let i=1;i<segs.length;i++){const d=segs[i][1]-segs[i-1][1];if(d>0)segs[i][0]=Math.max(segs[i][0],d/safeC(Math.max(D.v,420)*1.25))}
     const t=prog(gx,gy,gs,segs),p=push({feat:'guardpost',tracks:[t],path:[gs,segs]});adv(p);
     const town=D.towns++;p.town=town+1;
+    const tk=townKind(town),TW=TOWNS[tk],lb=tk==='longbowl';D.townK=tk;p.townK=tk;                                   // build 89: which town this is
     const wx=t.x0+(t.x1-t.x0)*0.3;                                                                                  // build 76: the wall comes early, and the guard rolls just inside it
-    if(town>=1){const n=town>=2&&D.skill>0.6&&rnd()<0.15?2:1,g0=Math.min(wx+520,t.x1-80-(n-1)*220);for(let i=0;i<n;i++)guard(g0+i*220,false,town>=2)}
-    townWall(wx);return p};
+    if(town>=1||lb){const n=town>=2&&D.skill>0.6&&rnd()<0.15?2:1,g0=Math.min(wx+520,t.x1-80-(n-1)*220);for(let i=0;i<n;i++)guard(g0+i*220,false,town>=2||lb)}   // Long Bowl always posts an armed guard
+    townWall(wx,TW?TW.accent:'');
+    if(TW){if(!D.townSeen[tk]&&TW.tale)told.push({key:'town_'+tk,who:'wayfarer',text:TW.tale});D.townSeen[tk]=(D.townSeen[tk]||0)+1}
+    return p};
+  // TOWNS WITH A NAME (build 89). A town is the wall, the guard and the resting ground behind them. A named town changes what can be
+  // changed without new pictures: the shape of its ground, where its three coins hang, one colour of its own (never red) on the wall's
+  // beam, the marks on its line and its coin rims, and how the town tune is played. Each is tied to one course, the kept memory of that
+  // town, offered at the next fork after the town is left.
+  //   LONG BOWL: every third town (the third is the first with an armed guard). One wide dip, again and again: you go in heavy and
+  //   come out fast. A coin over each rim, a hop up, and one high over the middle. The town is slowing: its tune drags. Its course is
+  //   THE PENDULUM. P.town (Tune: 'Every town is Long Bowl') makes every town this one, for testing.
+  const TOWNS={longbowl:{name:'LONG BOWL',accent:'#4a63b0',course:'pendulum',tale:'A warrior swore to hold this bowl until relieved. Nobody ever came. Below, the oath is still swinging.'}};
+  const townKind=n=>P.town&&TOWNS[P.town]?P.town:n%3===2?'longbowl':'';
+  F.longbowl=()=>{const m=D.Mn;++D.idleN;
+    const segs=[[200,m+0.02],[280,0.34],[160,0.34],[430,-0.13],[150,-0.13]];
+    const d0=segs[0][1]-gs;segs[0][0]=Math.max(segs[0][0],Math.abs(d0)/(d0>0?safeC(D.v*1.25):0.0028));
+    segs[1][0]=Math.max(segs[1][0],(0.34-segs[0][1])/safeC(Math.max(D.v,420)*1.25));
+    const vF=coast(Math.max(D.v,300)*1.15,gs,segs,true);segs.push([(m+0.13)/safeC(vF*1.04),m]);                     // the far rim is too gentle to throw you, even going heavy
+    const t=prog(gx,gy,gs,segs),p=push({feat:'idle',townK:'longbowl',tracks:[t],path:[gs,segs]});adv(p);
+    let ib=1;for(let i=1;i<t.n;i++)if(t.y[i]>t.y[ib])ib=i;let ir=ib;while(ir<t.n-1&&t.y[ir+1]<t.y[ir])ir++;         // the bottom of the bowl, and the top of the far rim
+    const xa=t.x0+90,xb=t.x0+ib*DX,xr=Math.min(t.x0+ir*DX,t.x1-40);p.bowl={xb,yb:t.y[ib]};
+    p.coins.push({x:xa,y:tY(t,xa)-70,got:false},{x:xb,y:t.y[ib]-120,got:false},{x:xr,y:tY(t,xr)-70,got:false});    // rim, high over the middle, rim
+    return p};
+  // leaving a named town: its course is owed, and comes at the next fork (unless gold is already won on it)
+  function townLeft(tk){const k=COURSES.findIndex(c=>c.town===tk);if(k<0||D.course||D.courseGold[COURSES[k].id]||!D.townSeen[tk])return;D.courseTown=k;D.courseT=Math.min(D.courseT,r.time-COURSE_GAP+10)}
+  const courseUp=()=>D.courseTown>=0?D.courseTown:D.courseK;                                                        // which course the next course fork leads to
   // SPIDER WEBS (build 72). A fan of thread strung up from one point on the Line, 70 tall. It never hurts.
   //   no torch: riding or flying into it is sticky. It tears, and takes 40% of your speed and a graze of momentum (10%).
   //   a torch:  it burns away just before you reach it, for a few points, and you ride straight on.
@@ -967,8 +997,26 @@ function createSim(seed,P,packs){
     {id:'fall',name:'THE LONG FALL',sub:'35 seconds of drops',T:35,seed:20261463,cut:[0.1,0.2,0.28,0.4],medals:[4000,7500,9500]},
     {id:'miss',name:'A NEAR MISS',sub:'25 seconds, short and sharp',T:25,seed:20261521,cut:[0.04,0.14,0.2,0.6],medals:[3500,7000,10000]},
     {id:'heart',name:'HEARTBEAT',sub:'40 seconds of bowls and rollers',T:40,seed:20261587,cut:[0.06,0.45,0.85,0.95],medals:[2500,5000,9000]},
-    {id:'hour',name:'THE QUIET HOUR',sub:'90 seconds of a little of everything',T:90,seed:20261633,cut:[0.3,0.5,0.65,0.85],medals:[8500,17000,28000]}];
-  D.courseK=Math.abs(seed|0)%COURSES.length;
+    {id:'hour',name:'THE QUIET HOUR',sub:'90 seconds of a little of everything',T:90,seed:20261633,cut:[0.3,0.5,0.65,0.85],medals:[8500,17000,28000]},
+    // Build 89: a town's course. Not in the turn until its town has been visited; then it is the very next course offered. swing: its
+    // ground is ONE piece laid over and over (F.swing), so it is locked: the same swing until the time is up, and then the road opens.
+    {id:'pendulum',name:'THE PENDULUM',sub:'45 seconds of one swing, over and over',T:45,seed:20261701,cut:[1,1,1,1],medals:[7000,13500,20000],swing:true,town:'longbowl'}];   // marks from tests/marks.js, like the others
+  const courseReg=k=>{for(let i=1;i<=COURSES.length;i++){const j=(k+i)%COURSES.length;if(!COURSES[j].town)return j}return k};   // the next course that is not a town's
+  D.courseK=courseReg(Math.abs(seed|0)%COURSES.length+COURSES.length-1);
+  // THE SWING: across the bottom of a bowl, up its wall to a lip, and from the lip the long far wall to land on, which runs down into
+  // the bottom of the next bowl. Fixed numbers, so every swing is the same swing. They were chosen with scripted riders
+  // (tests/swing1.js): a rider who goes heavy down the wall and jumps from the lip is in the air about three seconds and comes down on
+  // the far wall every time; one who never touches the screen still crosses the lip at a roll, not a crawl. A rider who overshoots lands
+  // on the next wall's rise and loses that swing's speed, nothing more.
+  const SWING={su:-0.45,sd:0.42,curve:0.0026,up:230,crest:105,run:2600};
+  F.swing=()=>{
+    const W=SWING,segs=[[Math.max(60,(gs-W.su)/W.curve),W.su],[W.up,W.su],[W.crest,W.sd],[W.run,W.sd]];
+    const t=prog(gx,gy,gs,segs),p=push({feat:'whoop',tracks:[t],path:[gs,segs],landing:true});adv(p);
+    const xc=t.x0+segs[0][0]+W.up,yc=tY(t,xc);
+    let ib=0;for(let i=1;i<t.n;i++){if(t.y[i]>t.y[ib])ib=i;else break}p.swing={xb:t.x0+ib*DX,yb:t.y[ib],xc,yc};       // the bottom of the bowl, and the lip
+    for(const k of[-2,-1,0,1,2])p.coins.push({x:p.swing.xb+k*52,y:tY(t,p.swing.xb+k*52)-26,got:false});                  // five along the bottom: the heavy line
+    coinArc(p,xc,yc,700,-900,0.2,1.2,5);                                  // and five up the first of a good jump from the lip
+    return p};
   function courseNext(){const c=D.course,tp=penT(),dT=tp-D.tpPrev;D.phEnd+=dT;D.landEnd+=dT;D.locEnd+=dT;D.tpPrev=tp;        // the cycle, the land and the region wait
     const first=pieces.length,label=(pk)=>{for(let i=first;i<pieces.length;i++){const q=pieces[i];q.land='';q.phrase='';q.ph='take';q.pk=pk;q.int=0.4;q.fin=false;q.ready=false;q.vRaw=0}};
     if(c.state==='gate'||c.state==='end'){                                                         // ordinary calm ground: the run-in before the gate, and the run-out after time is up
@@ -980,15 +1028,15 @@ function createSim(seed,P,packs){
     const q=rnd(),sz=rnd(),sh=['roll','sweep','double','ripple','lean','kick','shelf'][(rnd()*7)|0];let kind='flow',hint={shape:sh};
     if(c.landing){hint={shape:['sweep','roll','double'][(sz*3)|0]}}                                 // after a jump, room to land
     else{const u=COURSES[c.k].cut;if(q<u[0]){}else if(q<u[1]){kind='whoop';hint={size:sz}}else if(q<u[2]){kind='bowl';hint={size:sz}}else if(q<u[3]){kind='kicker';hint={size:sz}}else{kind='dive';hint={size:sz*0.6}}}
-    D.hint=hint;const p=cards[kind].build();D.hint=null;c.landing=!!p.landing;c.rs=rs;c.n++;if(c.x0==null)c.x0=p.x0+40;
+    D.hint=hint;const sw=COURSES[c.k].swing,p=sw?F.swing():cards[kind].build();D.hint=null;c.landing=!sw&&!!p.landing;c.rs=rs;c.n++;if(c.x0==null)c.x0=p.x0+40;
     rs=sv.rs;r.pace=sv.pace;r.ultLock=sv.ul;D.v=sv.v;D.vt=sv.vt;D.over=sv.over;D.Mn=sv.Mn;D.M=sv.M;D.attn=sv.attn;D.skill=sv.skill;D.landA=sv.la;D.landW=sv.lw;D.loc=sv.loc;D.rest=sv.rest;D.landing=sv.landing;D.phase=sv.phase;D.rich=sv.rich;D.d=sv.d;
     label('course');for(let i=first;i<pieces.length;i++){pieces[i].course=c.n;pieces[i].ck=c.k}}
   function courseTick(){const c=D.course;if(!c)return;
     if(!c.t0&&c.x0!=null&&r.x>=c.x0){c.t0=r.time;c.s0=r.score}                                      // through the gate: the clock starts
     if(c.state==='run'&&c.t0&&r.time-c.t0>=c.T){c.state='end';c.score=Math.round(r.score-c.s0)}   // time: the score is closed
-    if(c.xEnd!=null&&r.x>=c.xEnd){D.courseN++;D.courseRes={n:D.courseN,score:c.score,k:c.k,id:c.id};D.courseK=(c.k+1)%COURSES.length;D.course=null;D.courseT=r.time}}
+    if(c.xEnd!=null&&r.x>=c.xEnd){D.courseN++;D.courseRes={n:D.courseN,score:c.score,k:c.k,id:c.id};if(!COURSES[c.k].town)D.courseK=courseReg(c.k);D.course=null;D.courseT=r.time}}
   function next(){
-    D.courseDue=!D.course&&!D.courseNone&&!D.rest&&!D.take&&!D.enc&&!zones.length&&D.active>25&&r.time-D.courseT>COURSE_GAP;
+    D.courseDue=!D.course&&(!D.courseNone||D.courseTown>=0)&&!D.rest&&!D.take&&!D.enc&&!zones.length&&D.active>25&&r.time-D.courseT>COURSE_GAP;
     if(D.course&&D.course.state!=='out'){courseNext();return}
     const att=D.attn,cyc=P.cycle||1,tp=penT(),tk=takeLive();
     const warm=cl((D.active-6)/14,0,1);                             // a run warms up: nothing dangerous for the first six seconds of play, full strength by twenty
@@ -1592,7 +1640,7 @@ function createSim(seed,P,packs){
   function pace(){const pc=pieces[r.pi]||{};let nx=null;
     for(let i=r.pi+1;i<pieces.length;i++){const q=pieces[i];if(q.ph!==pc.ph||q.pk!==pc.pk||q.fin){nx={phase:q.fin?'finale':q.ph,kind:q.pk||'',eta:Math.max(0,q.x0-r.x)/Math.max(200,r.speed)};break}}
     return{I:D.I,phase:pc.ph||'',kind:pc.pk||'',next:nx,take:D.course&&D.course.state!=='out'?'course':D.rest?'pause':D.take?D.take.name:''}}
-  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,lvNow:lvOf,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,courses:COURSES,catalogue:()=>SHOP,hold:(v,bar)=>{bar=bar==='guard'?'guard':'';if(D.textHold&&!v&&r.time-D.lastInput<10)D.lastInput=Math.max(D.lastInput,r.time-0.5);D.textHold=!!v;D.stop=v?{bar,n:0,at:bar?1:-1}:null},fearDone:()=>{r.fear=0},audit:()=>changed};
+  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,lvNow:lvOf,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,courses:COURSES,catalogue:()=>SHOP,hold:(v,bar)=>{bar=bar==='guard'?'guard':'';if(D.textHold&&!v&&r.time-D.lastInput<10)D.lastInput=Math.max(D.lastInput,r.time-0.5);if(!v){if(D.townK)townLeft(D.townK);D.townK=''}else if(!bar){const pc=pieces[r.pi];D.townK=(pc&&pc.townK)||''}D.textHold=!!v;D.stop=v?{bar,n:0,at:bar?1:-1}:null},towns:TOWNS,fearDone:()=>{r.fear=0},audit:()=>changed};
 }
 //SIM-END
 
@@ -1671,6 +1719,9 @@ const STORY=['They say the Line was drawn in one stroke, and whoever drew it nev
   'Granny Loop has sold from that wheel since before the first fork. Do not haggle.',
   'Some say the Line has an end. I have only ever found more of it.'];
 const SHOPHI=['Roll with me a while, dear. Coins for comforts?','Still rolling? Good. I have a few things in the pack.','Quick now. My wheel is not what it was.','Fresh wares, and the road is quiet. Have a look.'];
+// build 89: what she says in a town with a name, in place of the usual greeting
+const TOWNHI={longbowl:['We are slowing here, dear. Even the tune drags.','A blade stops a thing. Think before you carry one in here.','In heavy, out fast. It is the only hurry Long Bowl has left.']};
+const townNow=()=>{const pc=sim.pieces[sim.r.pi];return(pc&&pc.townK)||sim.D.townK||''};
 const SHOPFEAR=['Oh! It is you. A quarter off, dear, anything. Just keep that blade low.','I heard about my guard. Everything is a quarter off. Everything.','No trouble here, rider. Cheaper for you today. Much cheaper.'];
 const SHOPBUY=['A fine choice, dear.','That one has served me well.','Mind how you go with it.'];
 let storyI=0,storyT=0,storyGap=150,shopLine='',shopFear=false;
@@ -1699,7 +1750,7 @@ function noteTick(){
   // guard, if there is one) must be behind you first. Before this, a fast rider could ride on past the wall for a long time.
   const pc=sim.pieces[r.pi],st=D.stop;if(pc.ph!=='pause'||(st&&st.bar&&!pc.ready)||((D.gate||r.time-(D.guardT||-9)<0.5)&&notes[0].kind==='shop'))return;          // on the calm ground past the barrier
   noteUp=notes.shift();if(noteUp.who==='herald'&&(sim.D.enc||!sim.D.warned)){noteUp=null;return}          // a warning that arrives after the fact is not worth saying
-  if(noteUp.kind==='shop'){if(!shopCan()||!shopRoll()){noteUp=null;shopQueued=false;return}noteUp.who='granny';shopFear=!!r.fear;shopLine=shopFear?SHOPFEAR[(Math.random()*SHOPFEAR.length)|0]:SHOPHI[(Math.random()*SHOPHI.length)|0];shopDraw();shopTouch=performance.now()}
+  if(noteUp.kind==='shop'){if(!shopCan()||!shopRoll()){noteUp=null;shopQueued=false;return}noteUp.who='granny';shopFear=!!r.fear;{const th=TOWNHI[townNow()],L=shopFear?SHOPFEAR:th||SHOPHI;shopLine=L[(Math.random()*L.length)|0]}shopDraw();shopTouch=performance.now()}
   else{sayPanel(noteUp.who||'wayfarer',noteUp.text);const sm=document.createElement('small');sm.textContent='tap';tipEl.appendChild(sm)}
   tipEl.hidden=false;tipBtn=noteUp.btn;if(tipBtn)tipBtn.classList.add('nudge');sfx('note')}
 // THE BUTTON TEST. Four placements of the three power buttons, 45 seconds of real riding each. A button lights up (FLOW or MEGA as
@@ -1848,6 +1899,8 @@ for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin
 document.getElementById('c_card').addEventListener('change',e=>showCard=e.target.checked);
 document.getElementById('c_dir').addEventListener('change',e=>showDir=e.target.checked);
 document.getElementById('c_scene').addEventListener('change',e=>{showScene=e.target.checked;scene=null;parts=null});
+document.getElementById('c_town_all').addEventListener('change',e=>{P.town=e.target.checked?'longbowl':''});   // build 89, a test aid: the next town, and every one after, is Long Bowl
+document.getElementById('c_rod').addEventListener('change',e=>{showRod=e.target.checked});
 addEventListener('load',()=>{document.getElementById('c_snd').addEventListener('change',e=>{MOD.on=e.target.checked});document.getElementById('c_mus').addEventListener('change',e=>{MOD.musicOn=e.target.checked});
   for(const[k,id]of MX)document.getElementById(id).addEventListener('change',e=>{MOD[k]=e.target.checked});
   for(const k of['music','sfx','tempo','bright','soft','echo']){const sl=document.getElementById('s_m_'+k),o=document.getElementById('o_m_'+k);sl.value=MOD[k];o.textContent=MOD[k];sl.addEventListener('input',()=>{MOD[k]=+sl.value;o.textContent=sl.value})}});
@@ -1965,8 +2018,8 @@ const _=null,MUSIC={bpm:150,key:4,scale:[0,3,5,7,10],bars:[
   {root:3, chord:[3,7,10],  lead:[15,_,15,14,15,_,19,_,22,_,19,_,15,_,14,_]},
   {root:10,chord:[10,14,17],lead:[17,_,17,14,17,_,14,_,10,_,14,_,17,_,14,12]},
   {root:7, chord:[7,11,14], lead:[11,_,11,_,14,_,14,_,18,_,18,_,23,_,_,_]}]};
-const MOD={on:true,musicOn:true,music:0.5,sfx:0.7,tempo:1,bright:0.8,soft:0,echo:0.25,lift:0.3,mxIdle:true,mxTown:true,mxFill:true,mxDrive:true,mxBar:true},MOD0=Object.assign({},MOD);
-const MX=[['mxIdle','c_mx_idle'],['mxTown','c_mx_town'],['mxFill','c_mx_fill'],['mxDrive','c_mx_drive'],['mxBar','c_mx_bar']];   // build 84: the music test switches, one per change
+const MOD={on:true,musicOn:true,music:0.5,sfx:0.7,tempo:1,bright:0.8,soft:0,echo:0.25,lift:0.3,mxIdle:true,mxTown:true,mxFill:true,mxDrive:true,mxBar:true,mxBowl:true,mxPend:true},MOD0=Object.assign({},MOD);
+const MX=[['mxIdle','c_mx_idle'],['mxTown','c_mx_town'],['mxFill','c_mx_fill'],['mxDrive','c_mx_drive'],['mxBar','c_mx_bar'],['mxBowl','c_mx_bowl'],['mxPend','c_mx_pend']];   // build 84: the music test switches, one per change
 const AU={ctx:null,out:null,lp:null,dl:null,fb:null,mg:null,sg:null,nb:null,next:0,step:0,dens:0,made:0,sec:'idle',ks:0,dBar0:0,fillBar:-1,town:false,townBar:-1,leadEnd:0};
 function auStart(){
   if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}
@@ -2022,9 +2075,14 @@ const DRIVE={                                       // original parts for fast p
     ['.','.',17,'.',17,'.',22,'.','.','.',17,'.',14,_,10,'.'],
     [11,_,'.',11,'.','.',14,'.',19,_,_,'.','.','.','.','.']]};
 const TOWNMASK=[[2,2,2,1,2,2,2,0],[2,2,2,0,2,1,2,0]];   // per idle bar: 2 lead and bass, 1 bass only, 0 nothing new (the echo rings); two passes alternate
-let mTown=false;
+let mTown=false,swingAt=null,swingN=0;
+// THE PENDULUM's note (build 89): each time the rider crosses the bottom of the bowl, one low note, on two roots in turn, so the course
+// tolls like a clock. In the music's key. Tune: 'Pendulum bass note'.
+function swingNote(){const r=sim.r,pc=sim.pieces[r.pi],w=pc&&pc.swing;if(!w||swingAt===pc||r.x<w.xb)return;swingAt=pc;swingN++;
+  if(!MOD.on||!MOD.mxPend||!sim.D.course||sim.D.course.state!=='run')return;const t=AU.ctx.currentTime,semi=swingN%2?0:8,f=261.63*Math.pow(2,(MUSIC.key+(AU.ks||0)+semi)/12-1);
+  tone(AU.sg,{t,f,len:1.1,attack:0.004,slide:0,wave:'triangle',vol:0.5,bright:0.4,echo:0.35});tone(AU.sg,{t,f:f*2,len:0.5,attack:0.004,slide:0,wave:'sine',vol:0.16,bright:0.5,echo:0.35})}
 function auTick(){
-  const c=AU.ctx;if(!c)return;const D=sim.D,r=sim.r,pa=sim.pace(),I=D.I;
+  const c=AU.ctx;if(!c)return;const D=sim.D,r=sim.r,pa=sim.pace(),I=D.I;swingNote();
   const mOn=MOD.on&&MOD.musicOn;AU.mg.gain.value=mOn?MOD.music*0.6:0;AU.ms.gain.value=mOn?1:0;AU.sg.gain.value=MOD.on?MOD.sfx:0;AU.ss.gain.value=MOD.on?1:0;AU.lp.frequency.value=500+Math.pow(Math.min(1,MOD.bright+MOD.lift*0.5*I),2)*9000;
   let dn=D.idle?0:pa.phase==='peak'?3:pa.phase==='build'?2:1;if(!D.idle&&pa.next&&(pa.next.phase==='peak'||pa.next.phase==='finale')&&pa.next.eta<2.5)dn=3;
   // the town: from the moment the wall is behind you until the game lets go of the resting ground
@@ -2038,8 +2096,8 @@ function auTick(){
         if((tgt==='build'||tgt==='peak')&&was!=='build'&&was!=='peak')AU.dBar0=bar;                                   // the driving parts start from their A part
         AU.ks=MOD.mxDrive&&tgt==='peak'?2:0;                                                                            // a peak steps the key up a tone; anything else brings it home
         const tw=tgt==='town';AU.dl.delayTime.setTargetAtTime(tw?0.36:0.28,t,0.3);AU.fb.gain.setTargetAtTime(tw?0.5:0.35,t,0.3)}}
-    const sec=AU.sec,town=sec==='town',drive=MOD.mxDrive&&(sec==='build'||sec==='peak'),pk=sec==='peak',d0=sec==='idle'?0:sec==='relax'?1:sec==='build'?2:sec==='peak'?3:0;AU.dens=d0;
-    const spb=60/(MUSIC.bpm*MOD.tempo*(town?0.85:!drive&&d0>=3?1+0.2*MOD.lift:1)),s16=spb/4,ks=AU.ks,fq=(semi,oct)=>261.63*Math.pow(2,(MUSIC.key+ks+semi)/12+oct);
+    const sec=AU.sec,town=sec==='town',lbm=town&&MOD.mxBowl&&townNow()==='longbowl',drive=MOD.mxDrive&&(sec==='build'||sec==='peak'),pk=sec==='peak',d0=sec==='idle'?0:sec==='relax'?1:sec==='build'?2:sec==='peak'?3:0;AU.dens=d0;
+    const spb=60/(MUSIC.bpm*MOD.tempo*(town?(lbm?0.68:0.85):!drive&&d0>=3?1+0.2*MOD.lift:1)),s16=spb/4,ks=AU.ks,fq=(semi,oct)=>261.63*Math.pow(2,(MUSIC.key+ks+semi)/12+oct);
     const B=MUSIC.bars[bar%MUSIC.bars.length];AU.step++;
     if(bar===AU.fillBar){                                                                                                // the wall's drum fill: one bar
       if(p===0)tone(AU.mg,{t,f:150,len:0.12,attack:0.001,slide:-24,wave:'sine',vol:0.42,bright:0.5,echo:0});
@@ -2047,8 +2105,9 @@ function auTick(){
         if(p%2===0)tone(AU.mg,{t,f:fq([12,10,7,3][(p-8)/2],-1),len:s16*1.6,attack:0.002,slide:-5,wave:'sine',vol:0.3,bright:0.5,echo:0})}}   // falling toms
     if(town){                                                                                                            // TOWN: two voices and the tick
       const m=TOWNMASK[Math.floor(bar/8)%2][bar%8];
-      if(p===0&&m>=1)tone(AU.mg,{t,f:fq(B.root,-1),len:spb*2.2,attack:0.02,slide:0,wave:'triangle',vol:0.3,bright:0.35,echo:0.2});
-      if(p===0&&m===2)tone(AU.mg,{t,f:fq(B.root,0),len:spb*3,attack:0.05,slide:0,wave:'square',vol:0.075,bright:0.25,echo:0.9});
+      const lo=lbm?-5:0;                                                                                                // Long Bowl (build 89): a fourth lower, slower (above), the bass forward, and the lead only every other bar
+      if(p===0&&m>=1)tone(AU.mg,{t,f:fq(B.root+lo,-1),len:spb*2.2,attack:0.02,slide:0,wave:'triangle',vol:lbm?0.38:0.3,bright:lbm?0.3:0.35,echo:0.2});
+      if(p===0&&m===2&&!(lbm&&bar%2))tone(AU.mg,{t,f:fq(B.root+lo,0),len:spb*3,attack:0.05,slide:0,wave:'square',vol:0.075,bright:lbm?0.2:0.25,echo:0.9});
       if(p%4===2&&bar!==AU.fillBar)tone(AU.mg,{t,noise:1,f:8000,len:0.02,attack:0.001,slide:0,vol:0.04,bright:1,echo:0});
       AU.next+=s16;continue}
     if(drive){                                                                                                           // BUILD and PEAK: the driving parts
@@ -2156,7 +2215,7 @@ let bgRGB=null;function bgNow(dt){const p=sim.pieces[sim.r.pi],L=(p&&sim.locales
 // downhill with you, on a plateau they lie flat, rolling hills swell them, broken ground makes them short and quick. Their colour is a
 // faint tint of the region's line colour: never red, and far thinner and paler than the Line itself, so they never read as track.
 // Tune > Scenery turns it all off.
-let scene=null,showScene=true;let fleck=null,fleckLoss=-9,fleckHit=0;
+let scene=null,showScene=true,showRod=true;let fleck=null,fleckLoss=-9,fleckHit=0;
 const SCN=[{f:0.08,base:0.3,amp:0.045,ink:0.1,w:2,r:3},{f:0.16,base:0.5,amp:0.06,ink:0.16,w:3,r:4.5},{f:0.3,base:0.72,amp:0.08,ink:0.24,w:4,r:6}];  // far to near: parallax, baseline (down from the top), swell height, shade, line width, rider size
 const SLAND={plain:{a:1,w:1,d:0.012},descent:{a:0.8,w:1.3,d:-0.05},plateau:{a:0.25,w:1.6,d:0.03,top:0.04},rollers:{a:1.7,w:1.5,d:0.012},broken:{a:0.9,w:0.4,d:0.012}};
 function sHash(i,k){let t=(i*374761393+k*668265263)>>>0;t=Math.imul(t^t>>>13,1274126177);return((t^t>>>16)>>>0)/4294967296}
@@ -2214,16 +2273,26 @@ function regionMark(reg,x,y,tx,ty,k){const nx=-ty,ny=tx,P=(a,b)=>[x+(a*tx+b*nx)*
   else if(reg==='peaks'){const [a,b]=P(-8,0),[c,d]=P(0,-8),[e,f]=P(8,0),[g,h]=P(0,8);ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.lineTo(e,f);ctx.lineTo(g,h);ctx.closePath();ctx.fill()}
   else if(reg==='terraces'){for(const o of[-3.5,3.5]){const [a,b]=P(o,-9),[c,d]=P(o,9);ctx.moveTo(a,b);ctx.lineTo(c,d)}ctx.stroke()}
   else if(reg==='hollows'){ctx.arc(x,y,8*k,0,7);ctx.stroke()}
+  else if(reg==='longbowl'){for(const[o,h]of[[-4,12],[4,6]]){const [a,b]=P(o,-h),[c,d]=P(o,h);ctx.moveTo(a,b);ctx.lineTo(c,d)}ctx.stroke()}   // Long Bowl: a long tick and a short one, a pair
   else if(reg==='course'){for(const o of[-5,4]){const [a,b]=P(o-4,-8),[c,d]=P(o+4,0),[e,f]=P(o-4,8);ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.lineTo(e,f)}ctx.stroke()}   // the course: a double chevron
   else{const [a,b]=P(0,-10),[c,d]=P(0,10);ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}}
-function drawDecor(p,t,bi,LL){if(p.curve||t.kind||t.ghost||p.grip||t.rail)return;
+// THE PENDULUM'S ROD (build 89). Over the bottom of every bowl of the Pendulum hangs a pivot, and from it a rod. As the rider comes
+// down the wall the rod swings out to meet it, carries it across the bottom, and lets go at the lip: the rider is the bob. Drawn only;
+// it changes nothing about the ride. Tune: 'Pendulum rod'.
+function drawRod(p){const w=p.swing,L=330,px=w.xb+40,py=w.yb-L;if(px<camX-700||px>camX+viewW+700)return;
+  const r=sim.r,span=w.xc-w.xb+70,dx=r.bx-px,k0=1-Math.abs(dx)/span,k=k0<=0?0:k0>=0.35?1:k0/0.35,e=k*k*(3-2*k);   // how firmly the rod holds the rider: 0 away, 1 across the bottom
+  const tx=px+(r.bx-px)*e,ty=(w.yb-34)+(r.by-(w.yb-34))*e;
+  ctx.strokeStyle=C.ink;ctx.lineCap='round';ctx.globalAlpha=0.7;ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(tx,ty);ctx.stroke();
+  if(e<0.98){ctx.globalAlpha=0.7*(1-e);ctx.beginPath();ctx.arc(tx,ty,11,0,7);ctx.stroke()}                                          // with no rider on it, an empty ring where the bob should be
+  ctx.globalAlpha=0.9;ctx.fillStyle=C.paper;ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(px,py,10,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(px-34,py-10);ctx.lineTo(px+34,py-10);ctx.stroke();ctx.globalAlpha=1;ctx.lineCap='butt'}
+function drawDecor(p,t,bi,LL){if(p.curve||t.kind||t.ghost||p.grip||t.rail)return;   // build 89: in a named town the marks are the town's own, in its colour
   const x0=Math.max(t.x0+30,camX-30),x1=Math.min(t.x1-30,camX+viewW+30);if(x1<=x0)return;
-  const col=sMix(LL.line,0.42);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineCap='round';ctx.lineJoin='round';
+  const TW=p.townK&&sim.towns[p.townK],col=TW?sMix(TW.accent,0.7):sMix(LL.line,0.42);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineCap='round';ctx.lineJoin='round';
   let x=t.x0+30,k=0;
   while(x<x1){const h=sHash(p.i*7+bi,k);x+=90+110*h;k++;if(x<x0||x>x1||x>t.x1-40)continue;
     if((t.lip||p.gap)&&x>t.x1-70||p.ledge&&x<t.x0+70)continue;
     let near=false;for(const o of t.obs)if(Math.abs(o.x-x)<80)near=true;if(near)continue;
-    const f=sim.tS(t,x),q=Math.sqrt(1+f*f);regionMark(p.loc||'meadow',x,sim.tY(t,x),1/q,f/q,1)}
+    const f=sim.tS(t,x),q=Math.sqrt(1+f*f);regionMark(TW?p.townK:p.loc||'meadow',x,sim.tY(t,x),1/q,f/q,1)}
   ctx.lineCap='butt'}
 // REGION GATES (build 62; build 66: the region's bead). Where a new region begins, a pale arch stands over the line, and above it a
 // short piece of line carrying that region's bead, drawn large: the same bead that is threaded on its Line. The rider passes through.
@@ -2274,12 +2343,16 @@ const courseBest=id=>(SAVE.courses[id]||{}).best||0;
 const mastered=k=>courseBest(sim.courses[k].id)>=sim.courses[k].medals[2];
 // Which course the next course fork leads to (build 81): the first three courses not yet mastered are open; go round them in list order,
 // never the same one twice running unless it is the only one left; when all are mastered, no more course forks.
-function courseRoll(last){const D=sim.D,open=sim.courses.map((c,k)=>k).filter(k=>!mastered(k)).slice(0,3);
+// Build 89: a town's course (the Pendulum, for Long Bowl) is not in the turn until its town has been visited; from then on it is, on top of
+// the three. The sim is told which courses are mastered, so a town does not send you to one already won.
+function courseRoll(last){const D=sim.D,CS=sim.courses,um=CS.map((c,k)=>k).filter(k=>!mastered(k)),open=um.filter(k=>!CS[k].town).slice(0,3).concat(um.filter(k=>CS[k].town&&SAVE.towns[CS[k].town])).sort((a,b)=>a-b);
+  D.courseGold={};CS.forEach((c,k)=>{if(mastered(k))D.courseGold[c.id]=1});
   if(!open.length){D.courseNone=true;return}D.courseNone=false;const o=open.filter(k=>k!==last);D.courseK=!o.length?open[0]:last==null?o[0]:(o.find(k=>k>last)??o[0])}
 function courseHud(MX,W,H){const r=sim.r,D=sim.D,c=D.course,run=!!(c&&c.t0>0&&c.state==='run');
   if(run!==keptOn){keptOn=run;document.documentElement.classList.toggle('kept',run)}
   if(run){if(!ghostRec||ghostRec.c!==c){let y0=r.by;try{const g=sim.groundY(c.x0);if(isFinite(g))y0=g}catch(e){}ghostRec={c,id:c.id,y0,pts:[]}}
     const n=Math.floor((r.time-c.t0)/0.1);while(ghostRec.pts.length<n*2+2)ghostRec.pts.push(Math.round(r.bx-c.x0),Math.round(r.by-ghostRec.y0))}
+  for(const k in D.townSeen)if(!SAVE.towns[k]){SAVE.towns[k]=1;saveT=0}                                          // a town once visited stays found
   if(D.courseN<courseSeen)courseSeen=D.courseN;
   if(D.courseRes&&D.courseN!==courseSeen){courseSeen=D.courseN;const q=D.courseRes;setTimeout(()=>courseRoll(q.k),0);const co=sim.courses[q.k],sc=q.score,was=courseBest(q.id),best=sc>was;
     if(best){SAVE.courses[q.id]={best:sc,ghost:ghostRec&&ghostRec.id===q.id?ghostRec.pts.slice(0,1400):[]};saveT=0}
@@ -2318,7 +2391,7 @@ function coinGot(p,c,sx,sy){
 // does not count). The best ever is kept. THE BELT is an honour for all the trick points ever scored, kept between games.
 const BELTS=[['WHITE','#ffffff',0],['YELLOW','#f2c230',5e3],['ORANGE','#ff8a1f',15e3],['GREEN','#2e9e5b',35e3],['BLUE','#2b6fd6',7e4],['PURPLE','#7b4bc4',12e4],['BROWN','#7a4a2a',18e4],
   ['BLACK','#12202c',25e4],['BLACK II','#12202c',6e5],['BLACK III','#12202c',12e5],['BLACK IV','#12202c',2e6],['BLACK V','#12202c',3e6]];
-let SAVE={life:0,best:0,mins:0,courses:{}};try{const q=JSON.parse(localStorage.getItem('shapeRider.v1'));if(q&&q.life>=0)SAVE=Object.assign(SAVE,q)}catch(e){}if(!SAVE.courses||typeof SAVE.courses!=='object')SAVE.courses={};delete SAVE.course;   // build 78: a best and its run per course; the single build 74 best is dropped (bought levels counted then)
+let SAVE={life:0,best:0,mins:0,courses:{},towns:{}};try{const q=JSON.parse(localStorage.getItem('shapeRider.v1'));if(q&&q.life>=0)SAVE=Object.assign(SAVE,q)}catch(e){}if(!SAVE.courses||typeof SAVE.courses!=='object')SAVE.courses={};if(!SAVE.towns||typeof SAVE.towns!=='object')SAVE.towns={};delete SAVE.course;   // build 78: a best and its run per course; the single build 74 best is dropped (bought levels counted then)
 const beltOf=v=>{let i=0;while(i+1<BELTS.length&&v>=BELTS[i+1][2])i++;return i};
 const bk=new Array(60).fill(0);let hScore=0,hT=0,rate=0,saveT=0,beltWas=beltOf(SAVE.life),beltFlash=null;
 function honour(dt){
@@ -2415,6 +2488,7 @@ function draw(dt){
         ctx.lineJoin='round';ctx.globalAlpha=1}
       ctx.fillStyle=C.mute;for(let j=14;j<c.n;j+=26){const a=c.TH[j],x=c.X[j],y=c.Y[j];ctx.beginPath();ctx.moveTo(x+Math.cos(a)*11,y+Math.sin(a)*11);ctx.lineTo(x+Math.cos(a+2.5)*10,y+Math.sin(a+2.5)*10);ctx.lineTo(x+Math.cos(a-2.5)*10,y+Math.sin(a-2.5)*10);ctx.fill()}}
     if((showScene||p.loc==="course")&&p.i>0&&!p.curve&&ps[p.i-1]&&ps[p.i-1].loc!==p.loc)drawGate(p,LL);
+    if(p.swing&&showRod)drawRod(p);
     p.tracks.forEach((t,bi)=>{
       if(t.ghost)return;
       if((p.fork&&p.fork.course&&bi===1-p.fork.hi&&sim.D.forkP===p)||(p.courseLead!=null&&sim.D.courseAhead)){const fx=p.fork?p.fork.lx:t.x0+140,fy=sim.tY(t,fx)-34;ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.lineCap='round';       // the road to the course: a small arch under three medals
@@ -2447,7 +2521,8 @@ function draw(dt){
     for(const c of p.coins){
       if(c.x<camX-30||c.x>camX+viewW+30)continue;
       if(!c.got){if(c.u){ctx.fillStyle='#fffbe8';ctx.beginPath();ctx.arc(c.x,c.y,7.5,0,7);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke();ctx.strokeStyle=C.coin;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(c.x,c.y,5.6,0,7);ctx.stroke()}   // under the line: a pale disc with a gold rim, so the difference is lightness and survives zooming out (build 77)
-      else{ctx.fillStyle=gold();ctx.beginPath();ctx.arc(c.x,c.y,7.5,0,7);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke()}}
+      else{ctx.fillStyle=gold();ctx.beginPath();ctx.arc(c.x,c.y,7.5,0,7);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke();
+        if(p.townK&&sim.towns[p.townK]){ctx.strokeStyle=sim.towns[p.townK].accent;ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,4.6,0,7);ctx.stroke()}}}   // a town's coins wear a ring of its colour (build 89)
       else{if(!c.fl){c.fl=1;coinGot(p,c,(c.x-camX)*sc/dpr,(c.y-camY)*sc/dpr)}const a=(r.time-c.t)/0.25;if(a<1){ctx.strokeStyle=C.coin;ctx.globalAlpha=1-a;ctx.lineWidth=3;ctx.beginPath();ctx.arc(c.x,c.y,8+a*18,0,7);ctx.stroke();ctx.globalAlpha=1}}
     }
     if(p.loot&&!p.loot.got&&p.loot.x>camX-40&&p.loot.x<camX+viewW+40){const lb=p.loot;ctx.strokeStyle=[C.ink,C.air,C.coin][lb.rar];ctx.lineWidth=2.5;ctx.globalAlpha=0.6;if(lb.under){ctx.beginPath();ctx.moveTo(lb.x,lb.y-26);ctx.lineTo(lb.x,lb.y+lb.h+4);ctx.stroke()}else{ctx.setLineDash([5,9]);ctx.beginPath();ctx.moveTo(lb.x,lb.y+30);ctx.lineTo(lb.x,lb.y+lb.h-6);ctx.stroke();ctx.setLineDash([])}ctx.globalAlpha=1;ctx.save();ctx.translate(lb.x,lb.y+Math.sin(r.time*4+lb.x)*5);const pu=0.5+0.5*Math.sin(r.time*6);ctx.strokeStyle=[C.ink,C.air,C.coin][lb.rar];ctx.globalAlpha=0.5-0.35*pu;ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,40+18*pu,0,7);ctx.stroke();ctx.globalAlpha=1;ctx.rotate(Math.sin(r.time*2.2+lb.x)*0.14);crate(26,[C.paper,C.air,C.coin][lb.rar]);ctx.restore()}
