@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 92</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 93</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -1053,18 +1053,24 @@ function createSim(seed,P,packs){
   // a course leaves once gold is won on it, and the next in the list takes its place. Build 82: marks come from
   // tests/marks.js: silver is a skilled scripted rider firing FLOW at every main jump, gold the same with MEGA (cooldowns and costs ignored),
   // best of three runs rounded up to 500; bronze is half of silver.
+  // MEDAL MARKS, build 93 (Justin: gold was too high for most courses). Builds 82 to 92 set gold at what a scripted rider scored with
+  // MEGA at EVERY main jump, price and recharge ignored, which no player can do; how far out of reach that put gold differed a lot from
+  // course to course. Now tests/marks.js rides each course by the rules a player has (one MEGA banked, then FLOW as it recharges, powers at
+  // level 1). Justin's two known bests (The Long Afternoon 13,530, The First Leap 9,570) are both 1.8 times that rider's best, so gold is
+  // 1.9 times it: a little past a good player's early best, with no gold raised above its old mark. Silver is three quarters of gold,
+  // bronze half of silver. Bought levels count inside a course now, which is the way to close the last of the gap.
   const COURSES=[
-    {id:'afternoon',name:'THE LONG AFTERNOON',sub:'60 seconds of easy rollers',T:60,seed:20261208,cut:[0.3,0.56,0.72,0.9],medals:[6000,11500,15000],town:'decree'},
+    {id:'afternoon',name:'THE LONG AFTERNOON',sub:'60 seconds of easy rollers',T:60,seed:20261208,cut:[0.3,0.56,0.72,0.9],medals:[5500,11000,14500],town:'decree'},
     {id:'leap',name:'THE FIRST LEAP',sub:'30 seconds of kickers and air',T:30,seed:20261277,cut:[0.14,0.3,0.36,0.84],medals:[4000,7500,10000],town:'firstbead'},
-    {id:'breath',name:'A HELD BREATH',sub:'45 seconds of bowls, back to back',T:45,seed:20261341,cut:[0.12,0.3,0.86,0.93],medals:[2500,4500,9500],town:'hush'},
-    {id:'thoughts',name:'SECOND THOUGHTS',sub:'45 seconds of ups and downs',T:45,seed:20261409,cut:[0.08,0.75,0.85,0.93],medals:[2500,4500,8500],town:'remembering'},
-    {id:'fall',name:'THE LONG FALL',sub:'35 seconds of drops',T:35,seed:20261463,cut:[0.1,0.2,0.28,0.4],medals:[4000,7500,9500],town:'stair'},
-    {id:'miss',name:'A NEAR MISS',sub:'25 seconds, short and sharp',T:25,seed:20261521,cut:[0.04,0.14,0.2,0.6],medals:[3500,7000,10000],town:'thinplace'},
-    {id:'heart',name:'HEARTBEAT',sub:'40 seconds of bowls and rollers',T:40,seed:20261587,cut:[0.06,0.45,0.85,0.95],medals:[2500,5000,9000],town:'metronome'},
-    {id:'hour',name:'THE QUIET HOUR',sub:'90 seconds of a little of everything',T:90,seed:20261633,cut:[0.3,0.5,0.65,0.85],medals:[8500,17000,28000],town:'lull'},
+    {id:'breath',name:'A HELD BREATH',sub:'45 seconds of bowls, back to back',T:45,seed:20261341,cut:[0.12,0.3,0.86,0.93],medals:[3500,7000,9000],town:'hush'},
+    {id:'thoughts',name:'SECOND THOUGHTS',sub:'45 seconds of ups and downs',T:45,seed:20261409,cut:[0.08,0.75,0.85,0.93],medals:[3500,6500,8500],town:'remembering'},
+    {id:'fall',name:'THE LONG FALL',sub:'35 seconds of drops',T:35,seed:20261463,cut:[0.1,0.2,0.28,0.4],medals:[3500,7000,9500],town:'stair'},
+    {id:'miss',name:'A NEAR MISS',sub:'25 seconds, short and sharp',T:25,seed:20261521,cut:[0.04,0.14,0.2,0.6],medals:[3000,6000,8000],town:'thinplace'},
+    {id:'heart',name:'HEARTBEAT',sub:'40 seconds of bowls and rollers',T:40,seed:20261587,cut:[0.06,0.45,0.85,0.95],medals:[3000,5500,7500],town:'metronome'},
+    {id:'hour',name:'THE QUIET HOUR',sub:'90 seconds of a little of everything',T:90,seed:20261633,cut:[0.3,0.5,0.65,0.85],medals:[7500,14500,19000],town:'lull'},
     // Build 89: a town's course. Not in the turn until its town has been visited; then it is the very next course offered. swing: its
     // ground is ONE piece laid over and over (F.swing), so it is locked: the same swing until the time is up, and then the road opens.
-    {id:'pendulum',name:'THE PENDULUM',sub:'45 seconds of one swing, over and over',T:45,seed:20261701,cut:[1,1,1,1],medals:[7000,13500,20000],swing:true,town:'longbowl'}];   // marks from tests/marks.js, like the others
+    {id:'pendulum',name:'THE PENDULUM',sub:'45 seconds of one swing, over and over',T:45,seed:20261701,cut:[1,1,1,1],medals:[5000,9500,12500],swing:true,town:'longbowl'}];   // marks from tests/marks.js, like the others
   const courseReg=k=>{for(let i=1;i<=COURSES.length;i++){const j=(k+i)%COURSES.length;if(!COURSES[j].town)return j}return(k+1)%COURSES.length};   // the next course that is not a town's; since build 90 every course is, so (without the page's turn) simply the next
   D.courseK=courseReg(Math.abs(seed|0)%COURSES.length+COURSES.length-1);
   // THE SWING: across the bottom of a bowl, up its wall to a lip, and from the lip the long far wall to land on, which runs down into
@@ -1224,8 +1230,9 @@ function createSim(seed,P,packs){
   // FLOW, MEGA and RUSH lasts P.wear minutes of riding (6 unless set), counted only while the rider is riding: not at a stall, not
   // while the game is left alone, and not inside a course. r.life[i] is what is left of the top level, 1 down to 0; when it runs out
   // the power drops one level and the level below starts fresh. Level 1 never wears. Buying a level starts its clock full.
-  // A course is a kept moment: nothing bought in the Now counts there, so every power works at level 1 inside one (lvOf).
-  const lvOf=i=>D.course?1:r.lv[i];
+  // Builds 75 to 92: inside a course every power worked at level 1. Build 93 (Justin): bought levels count inside a course too, so a
+  // rider can buy a small advantage. They still do not wear there (wear, below): a course is a kept moment.
+  const lvOf=i=>r.lv[i];
   function wear(dt){if(D.course||D.textHold||D.away)return;const T=60*Math.max(0.5,P.wear==null?6:P.wear);
     for(const i of[1,2,3])if(r.lv[i]>1&&(r.life[i]-=dt/T)<=0){r.lv[i]--;r.life[i]=1;r.wears++;say(PNAME[i]+' level '+r.lv[i])}}
   // ===== PACKS =====
@@ -2006,7 +2013,7 @@ function ultUI(){
     const pc=Math.round(fill*20)*5+'%',cls='ult '+(i===3?'gold ':'')+st+(b===tipBtn?' nudge':'')+(PT&&PT.ask&&PB[PT.ask.i]===b?' ask':'');
     if(b.className!==cls)b.className=cls;
     if(b.dataset.p!==pc){b.dataset.p=pc;b.style.setProperty('--p',pc)}
-    const inC=!!sim.D.course,lab=i===3?(r.rush>0?'on':r.rushCd>0?Math.ceil(r.rushCd)+'s':'ready'):cost||(r.ult&&r.ult.lvl===i?'on':r.ultCd>0?Math.ceil(r.ultCd)+'s':'ready'),key=lab+'/'+lv+'/'+lf+'/'+inC;if(b.dataset.k!==key){b.dataset.k=key;b.querySelector('span').textContent=lab;b.querySelector('i').style.visibility=inC?'hidden':'';   // no level pips in a course: bought levels do not count there (build 81)
+    const inC=!!sim.D.course,lab=i===3?(r.rush>0?'on':r.rushCd>0?Math.ceil(r.rushCd)+'s':'ready'):cost||(r.ult&&r.ult.lvl===i?'on':r.ultCd>0?Math.ceil(r.ultCd)+'s':'ready'),key=lab+'/'+lv+'/'+lf+'/'+inC;if(b.dataset.k!==key){b.dataset.k=key;b.querySelector('span').textContent=lab;b.querySelector('i').style.visibility='';   // build 93: level pips show inside a course again, because bought levels count there now
 b.querySelectorAll('u').forEach((e,j)=>{e.className=j<lv?'on':'';e.style.opacity=j===lv-1&&lf<10?(0.2+0.08*lf).toFixed(2):''})}   // the top level fades as it wears (build 75)
     const c=PC[i],uc=sim.upCost(i),show=false;                 // the upgrade arrow only shows when it can be bought
     if(c.hidden===show)c.hidden=!show;if(show){chip=chip||c;if(c.dataset.c!==''+uc){c.dataset.c=uc;c.querySelector('span').textContent=uc}}
