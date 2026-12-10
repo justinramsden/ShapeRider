@@ -6,7 +6,7 @@ await p.evaluate(()=>{begin();shopForce=['up1','up2','up3','yo','lowg'];let id=0
     if(r.on){if(!pc.curve){const t=pc.tracks[r.ti];const want=sim.tS(t,r.x)>0.08;if(want&&!touches.has('h'))tdown('h',112,190);if(!want&&touches.has('h'))tup('h');
       if((t.lip||pc.gap)&&t.x1-r.x<40&&r.v>400){tup('h');tdown('a'+(++id),560,150);setTimeout(()=>tup('a'+id),120)}}}},15)});
 const lay=()=>p.evaluate(()=>[...document.querySelectorAll('#tip button')].map(b=>(b.dataset.buy||'go')+'@'+Math.round(b.getBoundingClientRect().left)+','+Math.round(b.getBoundingClientRect().top)+(b.className==='no'?'(no)':'')).join(' '));
-for(let i=0;i<1500;i++){if(await p.evaluate(()=>!!(noteUp&&noteUp.kind==='shop'&&!tipEl.hidden)))break;await p.waitForTimeout(60)}
+for(let i=0;i<2500;i++){const q=await p.evaluate(()=>noteUp&&!tipEl.hidden?noteUp.kind:'');if(q==='shop')break;if(q)await p.locator('#tip').tap();await p.waitForTimeout(60)}   // build 98: a speaker (the Herald's rumour of a town, say) may come first; tap it away as a player would
 console.log('open  ',await lay());
 await p.locator('#tip button[data-buy="up2"]').tap();await p.waitForTimeout(700);await p.screenshot({path:'x_shop.png'});
 console.log('MEGA  ',await lay(),'|',await p.evaluate(()=>tipEl.querySelector('.npc span').textContent+' | lv '+sim.r.lv.slice(1)+' coins '+sim.r.coins));
