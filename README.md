@@ -1,4 +1,4 @@
-# Shape Rider Touch — build 93
+# Shape Rider Touch — build 94
 
 A phone-first, landscape, two-thumb freestyle trick game. One self-contained file: open `index.html` in a browser.
 
@@ -37,6 +37,7 @@ node tests/fork2.js
 node tests/wear1.js
 node tests/marks.js     # medal marks: gold = 1.9 x a scripted rider playing by the real rules (build 93)
 node tests/coins1.js    # build 93: coins earned per minute, and what the shop charges
+node tests/pick1.js     # build 94: which town comes, for set coins held and courses beaten
 node tests/town1.js     # builds 89/90: every named town with scripted riders, and that its own course is offered next
 node tests/swing1.js    # build 89: the Pendulum, swing by swing
 node tests/playTown.js  # build 89: pictures of both from the real page (needs Playwright)
