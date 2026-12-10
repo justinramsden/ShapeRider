@@ -7,7 +7,7 @@ const prints={};let bad=0;   // build 78: three courses; each must be the same g
 for(const botName of['skilled','random','clumsy','idle']){const scores=[];let offered=0,begun=0,done=0,falls=0,hits=0,v=0,n=0,changed=0;
   for(const seed of[7,42,1234,99]){const sim=createSim(seed,Object.assign({},DEF,{audit:true})),r=sim.r,D=sim.D,st={rnd:lcg(seed*977+botName.length),hold:0,useL1:seed%2===0};
     const seenF=new Set();let was=null,f0=0,h0=0,res=0;
-    for(let i=0;i<120*600;i++){const inp={heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0};bots[botName](sim,st,inp);if(botName==='idle')D.lastInput=r.time;sim.step(inp,1/120);
+    for(let i=0;i<120*600;i++){const inp={heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0};bots[botName](sim,st,inp);if(botName!=='random')bots.lowRoad(sim,inp);if(botName==='idle')D.lastInput=r.time;sim.step(inp,1/120);
       if(D.forkP&&D.forkP.fork.course&&!seenF.has(D.forkP)){seenF.add(D.forkP);offered++}
       const c=D.course;if(c&&!was){begun++;f0=r.falls;h0=r.hits}
       if(c&&c.t0&&c.state==='run'){v+=r.speed;n++}

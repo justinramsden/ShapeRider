@@ -12,13 +12,14 @@ function ride(k,mode,seed){const sim=createSim(seed,Object.assign({},DEF)),r=sim
     if(!D.course){D.courseK=k;if(D.courseRes&&D.courseRes.k===k)res=D.courseRes}
     inC=!!(D.course&&D.course.t0);
     r.tp=mode==='none'?0:1e7;                                   // no powers, or powers always affordable
-    bots.skilled(sim,st,inp);inp.ult=0;
+    bots.skilled(sim,st,inp);bots.lowRoad(sim,inp);bots.lips(sim,inp);inp.ult=0;
     if(inC&&mode!=='none'&&!r.on&&!r.ult&&st.t>0.04&&st.t<0.1&&r.vy<-MAINV){r.ultCd=0;r.ultLock=0;inp.ult=mode==='flow'?1:2;jumps++}
     if(inC){if(!r.on)air+=1/120;else if(air>0){airs.push(air);air=0}}
     sim.step(inp,1/120)}
   return{score:res?res.score:null,jumps,long:airs.filter(a=>a>0.8).length,falls:r.falls}}
 const out=[];
-for(let k=0;k<8;k++){const row={};for(const mode of['none','flow','mega']){const sc=[];let j=0,lg=0;for(let s=0;s<N;s++){const q=ride(k,mode,100+s*17+k);if(q.score!=null)sc.push(q.score);j+=q.jumps;lg+=q.long}
+const NC=createSim(1,DEF).courses.length;   // build 89: every course in the list, the towns' courses too
+for(let k=0;k<NC;k++){const row={};for(const mode of['none','flow','mega']){const sc=[];let j=0,lg=0;for(let s=0;s<N;s++){const q=ride(k,mode,100+s*17+k);if(q.score!=null)sc.push(q.score);j+=q.jumps;lg+=q.long}
     sc.sort((a,b)=>a-b);row[mode]={med:sc[sc.length>>1],min:sc[0],max:sc[sc.length-1],n:sc.length,jumps:(j/N).toFixed(1),long:(lg/N).toFixed(1)}}
   out.push([k,row]);const c=createSim(1,DEF).courses[k];
   console.log(c.id.padEnd(9),'none',JSON.stringify(row.none),'| flow',JSON.stringify(row.flow),'| mega',JSON.stringify(row.mega))
