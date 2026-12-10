@@ -37,7 +37,7 @@ A phone-first, landscape, two-thumb freestyle trick game by Justin. The whole ga
 
 ## Every build
 
-1. Bump the build number in `README.md` and in the game.
+1. Bump the build number in two places: the `README.md` heading and `const BUILD` in `index.html` (the only number in the game; the Tune label reads it). `tests/build1.js` fails until both agree and the build note exists.
 2. Run the quick checks.
 3. Write `docs/builds/build-NN.md`: what changed, why (Justin's words where he gave them), what to watch when playing, tests run, and what is not yet played.
 4. If Justin's feedback changes a rule or the world, update this file or `docs/world-concept.md` in the same commit.

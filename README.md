@@ -1,4 +1,4 @@
-# Shape Rider Touch — build 99
+# Shape Rider Touch — build 100
 
 A phone-first, landscape, two-thumb freestyle trick game. One self-contained file: open `index.html` in a browser.
 
@@ -22,6 +22,7 @@ npx playwright install chromium
 Quick check before publishing a build:
 
 ```
+node tests/build1.js    # build 100: README, the game's BUILD and docs/builds agree on the build number
 node tests/test5.js idle
 node tests/test5.js clumsy
 node tests/test5.js random
