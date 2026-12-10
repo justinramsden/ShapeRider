@@ -108,7 +108,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 96</small></summary>
+  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 97</small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -304,7 +304,7 @@ function createSim(seed,P,packs){
   //   I       intensity: one number, 0 to 1, for how much is going on for the player right now. Music and anything else may read it.
   // Before each new stretch of ground it turns those into a target difficulty d and a mean slope M, then picks one feature.
   const D={skill:0.25,attn:0.3,stress:0,phase:'relax',pk:'',rk:'gather',ph0:0,phEnd:0,tp:0,tpPrev:0,I:0,vLong:300,deck:[],rdeck:[],lastPk:'',lastRk:'',take:null,heldT:0,finWait:0,rich:0,bonusT:-99,rph:'',rpk:'',pk0:0,peaks:0,hist:[],histT:0,d:0,M:0.07,Mn:0.07,vt:400,over:1,v:260,vAvg:260,under:0,
-    lastInput:-9,failT:-99,streak:0,n:0,clear:false,cal:1,calPi:0,since:{air:5,hole:5,split:3,loot:8,curve:5,fork:10,yo:14,rare:6},loc:'meadow',locEnd:55,ldeck:[],yoGap:22,forkP:null,idle:true,rest:true,idleN:0,active:0,graceT:0,sinceCard:{},power:0,force:'',enc:null,route:'',routeLeft:0,lootGap:40,lootLead:false,textHold:false,warned:0,bossN:0,nextBoss:'knot',bossSeen:{},landing:false,last:'',last2:'',log:[],count:{},land:'plain',landEnd:30,landK:1,landA:1,landW:1,landDeck:[],phrase:null,phraseGap:8,lastPhrase:'',hint:null,towns:0,townK:'',townSeen:{},townLog:[],townAt:{},townTop:'',townI:0,rumoured:{},courseTown:-1,courseGold:{},gate:false,course:null,courseT:-1e9,courseDue:false,courseRes:null,courseN:0};
+    lastInput:-9,failT:-99,streak:0,n:0,clear:false,cal:1,calPi:0,since:{air:5,hole:5,split:3,loot:8,curve:5,fork:10,yo:14,rare:6},loc:'meadow',locEnd:55,ldeck:[],yoGap:22,forkP:null,idle:true,rest:true,idleN:0,active:0,graceT:0,sinceCard:{},power:0,force:'',enc:null,route:'',routeLeft:0,lootGap:40,lootLead:false,textHold:false,warned:0,bossN:0,nextBoss:'knot',bossSeen:{},landing:false,last:'',last2:'',log:[],count:{},land:'plain',landEnd:30,landK:1,landA:1,landW:1,landDeck:[],phrase:null,phraseGap:8,lastPhrase:'',hint:null,calmX:-1e9,towns:0,townK:'',townSeen:{},townLog:[],townAt:{},townTop:'',townI:0,rumoured:{},courseTown:-1,courseGold:{},gate:false,course:null,courseT:-1e9,courseDue:false,courseRes:null,courseN:0};
   function outcome(ok,d,w){note(ok?'cleared':'hit',d,D.last);
     D.n++;w=w||1;
     if(ok){D.streak++;D.skill=cl(D.skill+w*0.03*(D.streak>=4?2:1)*cl(d/Math.max(0.15,D.skill),0.3,1.3),0.05,1);D.stress=Math.min(1,D.stress+0.03+0.14*d)}
@@ -1081,7 +1081,7 @@ function createSim(seed,P,packs){
   // Build 78: THREE COURSES, each a kept moment with a name, a line saying what it holds and how long it lasts, its own ground (seed),
   // its own mix of features (cut: the shares of flow / whoop / bowl / kicker, the rest dives), its own length T and medal marks (guesses).
   // They come round in turn; which one a game starts on depends on its seed. The Long Afternoon is the build 74 course, made longer.
-  const COURSE_GAP=150,COURSE_M=0.11;
+  const COURSE_GAP=150,COURSE_M=0.11,CALM_T=7;   // CALM_T (build 97, Justin): the page shows a course's result card over the middle of the screen for 6 seconds; no hazard is dealt until a second after it has gone. Counted as distance, at a generous speed, from where the course ends.
   // Build 81: eight courses and higher marks (Justin took gold on the first three at the first try under the old marks). The page shows
   // three at a time, the first three in this list not yet mastered (gold), and never the same one twice running while another is open;
   // a course leaves once gold is won on it, and the next in the list takes its place. Build 82: marks come from
@@ -1095,7 +1095,7 @@ function createSim(seed,P,packs){
   // bronze half of silver. Bought levels count inside a course now, which is the way to close the last of the gap.
   const COURSES=[
     {id:'afternoon',name:'THE LONG AFTERNOON',sub:'60 seconds of easy rollers',T:60,seed:20261208,cut:[0.3,0.56,0.72,0.9],medals:[5500,11000,14500],town:'decree'},
-    {id:'leap',name:'THE FIRST LEAP',sub:'30 seconds of kickers and air',T:30,seed:20261277,cut:[0.14,0.3,0.36,0.84],medals:[4000,7500,10000],town:'firstbead'},
+    {id:'leap',name:'THE FIRST LEAP',sub:'30 seconds of kickers and air',T:30,seed:20261277,cut:[0.14,0.3,0.36,0.84],medals:[3000,5500,7000],town:'firstbead'},   // build 97: gold 7,000 set by Justin from play (he scored 6,446 then 7,394): the first course should be the gentlest
     {id:'breath',name:'A HELD BREATH',sub:'45 seconds of bowls, back to back',T:45,seed:20261341,cut:[0.12,0.3,0.86,0.93],medals:[3500,7000,9000],town:'hush'},
     {id:'thoughts',name:'SECOND THOUGHTS',sub:'45 seconds of ups and downs',T:45,seed:20261409,cut:[0.08,0.75,0.85,0.93],medals:[3500,6500,8500],town:'remembering'},
     {id:'fall',name:'THE LONG FALL',sub:'35 seconds of drops',T:35,seed:20261463,cut:[0.1,0.2,0.28,0.4],medals:[3500,7000,9500],town:'stair'},
@@ -1126,7 +1126,7 @@ function createSim(seed,P,packs){
     if(c.state==='gate'||c.state==='end'){                                                         // ordinary calm ground: the run-in before the gate, and the run-out after time is up
       const d=COURSE_M-gs,segs=[[Math.max(260,Math.abs(d)/(d>0?safeC(Math.max(D.vAvg,640)*1.25):0.0028)),COURSE_M],[c.state==='gate'?420:700,COURSE_M]];
       const t=prog(gx,gy,gs,segs),p=push({feat:'flow',shape:'lead',tracks:[t],path:[gs,segs]});adv(p);label('course');
-      if(c.state==='gate')c.state='run';else{c.state='out';c.xEnd=p.x0+40;D.landing=false;D.last='flow';D.phrase=null}return}
+      if(c.state==='gate')c.state='run';else{c.state='out';c.xEnd=p.x0+40;D.calmX=c.xEnd+CALM_T*Math.max(800,D.v,r.speed)*1.3;D.landing=true;D.last='flow';D.phrase=null}return}   // build 97: clear ground while the result card is up
     const sv={rs,pace:r.pace,ul:r.ultLock,v:D.v,vt:D.vt,over:D.over,Mn:D.Mn,M:D.M,attn:D.attn,skill:D.skill,la:D.landA,lw:D.landW,loc:D.loc,rest:D.rest,landing:D.landing,phase:D.phase,rich:D.rich,d:D.d};
     rs=c.rs;r.pace=1;r.ultLock=1;D.v=640;D.vt=640;D.over=1;D.Mn=D.M=COURSE_M;D.attn=1;D.skill=0.6;D.landA=1;D.landW=1;D.loc='course';D.rest=false;D.landing=c.landing;D.phase='build';D.rich=0.5;D.d=0.3;
     const q=rnd(),sz=rnd(),sh=['roll','sweep','double','ripple','lean','kick','shelf'][(rnd()*7)|0];let kind='flow',hint={shape:sh};
@@ -1242,7 +1242,7 @@ function createSim(seed,P,packs){
     // the yo-yo crate: a treat now and then, at an easy hop's height
     if(kind==='flow'&&!D.rest&&!p.loot&&!lootDue&&S.yo>=D.yoGap&&att>0.4&&r.yoJ<=0&&r.own.yo){const t=p.tracks[0],x=t.x1-140;p.yobox={x,y:tY(t,x)-78,got:false};S.yo=0;D.yoGap=38+(rnd()*24|0)}else S.yo++;
     S.air=cd.air?0:S.air+1;S.hole=kind==='hole'?0:S.hole+1;S.split=kind==='split'?0:S.split+1;S.fork=kind==='fork'?0:S.fork+1;
-    D.landing=!!p.landing;D.last2=D.last;D.last=kind;D.count[kind]=(D.count[kind]||0)+1;
+    D.landing=!!p.landing||gx<D.calmX;D.last2=D.last;D.last=kind;D.count[kind]=(D.count[kind]||0)+1;
     D.log.push(kind+(p.d?' '+p.d.toFixed(2):''));if(D.log.length>4)D.log.shift();
   }
   function ensure(x){for(let i=0;i<60&&gx<x&&!D.forkP;i++)next()}     // nothing is drawn past a fork until the rider has taken a road
