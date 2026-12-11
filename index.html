@@ -131,6 +131,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
     <label class="chk"><input id="c_thead" type="checkbox" checked> Town header in shop</label>
     <label class="chk"><input id="c_tline" type="checkbox" checked> Course line after shop</label>
     <label class="chk"><input id="c_keep" type="checkbox" checked> Town keepers</label>
+    <label class="chk"><input id="c_lowg" type="checkbox" checked> Long low gravity</label>
     <label class="chk"><input id="c_mx_bowl" type="checkbox" checked> Each town's own music</label>
     <label class="chk"><input id="c_mx_pend" type="checkbox" checked> Pendulum bass note</label>
     <label class="chk"><input id="c_rod" type="checkbox" checked> Pendulum rod</label>
@@ -170,10 +171,11 @@ var SHAPE_PACKS=(typeof SHAPE_PACKS!=='undefined'&&SHAPE_PACKS)||[];
 SHAPE_PACKS.push(function(api){
   // LOW GRAVITY: a rule changer. It marks a long stretch of course as a zone with 45% gravity and lets the director carry on inside it.
   // Because the zone is fixed before the ground is drawn, every gap and ramp in it is cut for low gravity.
+  // Build 102 (Justin): twice as long as before, 6800 to 9600 px. Tune 'Long low gravity' off (P.lowgShort) gives the old 3400 to 4800.
   api.card('lowg',{kind:'rule',first:48,power:1,rare:1,shop:{name:'LOW GRAVITY',price:150,need:6000,say:'low gravity zones appear'},gives:'air',peak:{air:4},
     weight:c=>c.att>0.4&&c.since('lowg')>=55&&!c.zone&&!c.D.landing&&c.calm<=0&&(c.D.phase!=='peak'||c.D.pk==='air')?0.8:0,
     build(){const pen=api.pen();if(api.zones.some(z=>z.x1>pen.x))return api.build('flow');      // never one zone inside another
-      api.zone({x0:pen.x,x1:pen.x+api.rr(3400,4800),g:0.45,power:1,name:'LOW GRAVITY',tint:'#1b8a9e'});return api.build('flow')}});
+      api.zone({x0:pen.x,x1:pen.x+api.rr(3400,4800)*(api.P.lowgShort?1:2),g:0.45,power:1,name:'LOW GRAVITY',tint:'#1b8a9e'});return api.build('flow')}});
 });
 //PACK-END
 </script>
@@ -2063,7 +2065,7 @@ document.getElementById('c_scene').addEventListener('change',e=>{showScene=e.tar
 {const el=document.getElementById('c_town');for(const k in sim.towns){const o=document.createElement('option');o.value=k;o.textContent=sim.towns[k].name.charAt(0)+sim.towns[k].name.slice(1).toLowerCase();el.appendChild(o)}
   el.addEventListener('change',e=>{P.town=e.target.value});document.getElementById('c_threes').addEventListener('change',e=>{P.threes=e.target.checked})}   // builds 89/90, a test aid: the next town, and every one after, is the one chosen
 document.getElementById('c_rod').addEventListener('change',e=>{showRod=e.target.checked});
-for(const[id,f]of[['c_tname',v=>showTName=v],['c_thead',v=>showTHead=v],['c_tline',v=>showTLine=v],['c_keep',v=>keepersOn=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
+for(const[id,f]of[['c_tname',v=>showTName=v],['c_thead',v=>showTHead=v],['c_tline',v=>showTLine=v],['c_keep',v=>keepersOn=v],['c_lowg',v=>{P.lowgShort=!v}]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
 addEventListener('load',()=>{document.getElementById('c_snd').addEventListener('change',e=>{MOD.on=e.target.checked});document.getElementById('c_mus').addEventListener('change',e=>{MOD.musicOn=e.target.checked});
   for(const[k,id]of MX)document.getElementById(id).addEventListener('change',e=>{MOD[k]=e.target.checked});
   for(const k of['music','sfx','tempo','bright','soft','echo']){const sl=document.getElementById('s_m_'+k),o=document.getElementById('o_m_'+k);sl.value=MOD[k];o.textContent=MOD[k];sl.addEventListener('input',()=>{MOD[k]=+sl.value;o.textContent=sl.value})}});
@@ -2341,17 +2343,17 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // points, best per minute, course bests) is not a setting and is kept until "Reset progress" in Tune (build 95) erases it. "Reset to defaults" in Tune puts every setting back mid-game.
 // BUILD is the one place the page keeps its build number (build 100): the Tune label and bug reports read it. tests/build1.js fails
 // if README.md disagrees or docs/builds has no note for it.
-const BUILD=101;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=102;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
-  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(!showTName)out.push('town name off');if(!showTHead)out.push('town header off');if(!showTLine)out.push('course line off');if(!keepersOn)out.push('keepers off');
+  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(!showTName)out.push('town name off');if(!showTHead)out.push('town header off');if(!showTLine)out.push('course line off');if(!keepersOn)out.push('keepers off');if(P.lowgShort)out.push('short low gravity');
   if((document.body.dataset.lay||'A')!=='A')out.push('buttons '+document.body.dataset.lay);const n=soundsEdited();if(n)out.push(n+' sounds edited');return out}
 function resetDefaults(){
   for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail']){P[k]=DEF[k];document.getElementById('s_'+k).value=DEF[k];document.getElementById('o_'+k).textContent=DEF[k]}
   Object.assign(MOD,MOD0);for(const k of['music','sfx','tempo','bright','soft','echo']){document.getElementById('s_m_'+k).value=MOD[k];document.getElementById('o_m_'+k).textContent=MOD[k]}
   for(const k in SOUNDS0)Object.assign(SOUNDS[k],JSON.parse(JSON.stringify(SOUNDS0[k])));try{localStorage.removeItem('shapeRider.sounds')}catch(_){}
-  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_tname',true],['c_thead',true],['c_tline',true],['c_keep',true]].concat(MX.map(([k,id])=>[id,MOD0[k]]))){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
+  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_tname',true],['c_thead',true],['c_tline',true],['c_keep',true],['c_lowg',true]].concat(MX.map(([k,id])=>[id,MOD0[k]]))){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
   setLay('A');const b=document.getElementById('b_defaults');b.textContent='Defaults restored';setTimeout(()=>b.textContent='Reset to defaults',1400)}
 document.getElementById('b_defaults').onclick=resetDefaults;
 function panelOpen(kind){if(PT)return;auStart();
