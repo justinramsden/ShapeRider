@@ -84,6 +84,7 @@ These came out of Justin playing each build. They are the firmest part of this f
 - Courses no longer rotate three at a time on their own clock. Towns have coin prices and a picking rhythm, and a messenger tells of dearer towns (build 94).
 - Bought upgrade levels now count inside courses (build 93) and wear out there too (build 94).
 - Medal marks were lowered: gold is now about 1.35 times a scripted rider playing by the real rules (builds 93, 97, 99). Gold on a course beats it and removes it from your game.
+- Every named town has its own shopkeeper, tied to its story (build 101): the Threader, the Day Clerk, the Relief, the Apprentice, the Counter, Maybe, the Whisperer, the Mender and the Hour-keeper. Plain shops have the Pedlar. Granny Loop is retired. A town's name, and its course with your best, are shown as labels (at the wall, in the shop, and on the way to the fork); a plain shop shows none, which is how you know it is not a town.
 - Winning (Justin, 10 Dec 2026, build 100): gold on every course wins the game. Once a course has gold there is no reason to return to it or its town, so both leave your game for good. Fewer towns and courses as you near the end is intended, not a dead end to fix. Justin will likely add other features and late-game things later.
 - Early towns should hang only a single coin; where there are three, all three should be possible but challenging, spaced out, with no farming.
 

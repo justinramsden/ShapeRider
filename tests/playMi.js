@@ -10,7 +10,7 @@ await p.evaluate(()=>{begin();let id=0,cp=null;shopT=performance.now()+1e9;sim.D
         if(e&&e.st==='turn'){cp=e.seq.slice();let dly=140;tup('a'+k);for(const code of cp){const tid='s'+(++id);setTimeout(()=>{let x=560,y=140;tdown(tid,x,y);let j=0;for(const ch of code){j++;setTimeout(()=>{x+=ch==='R'?40:ch==='L'?-40:0;y+=ch==='D'?40:ch==='U'?-40:0;tmove(tid,x,y)},j*45)}setTimeout(()=>tup(tid),code.length*45+60)},dly);dly+=code.length*45+140}setTimeout(()=>{cp=null},dly+200)}
         else setTimeout(()=>tup('a'+k),120)}}},15)});
 const shots={};let herald='';for(let i=0;i<3000;i++){const q=await p.evaluate(()=>({who:noteUp&&noteUp.who,txt:noteUp&&noteUp.text,vis:!tipEl.hidden,st:sim.D.enc&&sim.D.enc.st,seq:sim.D.enc&&sim.D.enc.seq,dead:sim.D.enc&&sim.D.enc.dead,msg:sim.r.msg,t:sim.r.time}));
-  if(q.vis&&q.who&&q.who!=='granny'){if(q.who==='herald')herald=q.txt;await p.locator('#tip').tap()}
+  if(q.vis&&q.who&&!(q.who==='pedlar'||/^k_/.test(q.who))){if(q.who==='herald')herald=q.txt;await p.locator('#tip').tap()}
   if(q.st==='show'&&!shots.show&&q.seq&&q.seq.length){await p.waitForTimeout(900);await p.screenshot({path:'mi_show.png'});shots.show=1}
   if(q.st==='turn'&&!shots.turn){await p.waitForTimeout(300);await p.screenshot({path:'mi_turn.png'});shots.turn=1}
   if(q.st==='finale'&&!shots.fin){await p.waitForTimeout(600);await p.screenshot({path:'mi_fin.png'});shots.fin=1}
