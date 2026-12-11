@@ -1,134 +1,138 @@
-# Shape Rider world concept (DRAFT, NOT COMMITTED)
+# Shape Rider world concept
 
-Status: exploratory draft from 8 Dec 2026, updated 9 Dec 2026 (build 88). Justin likes the direction but nothing is set in stone; the story will develop as the game is built. Where code and story disagree, prefer changing the code to suit the story.
+Status: rewritten 11 Dec 2026 for build 103. Justin: "I want to use the new artistic concept instead of the older visions for the game world." The idea behind it is his, and is set out in `docs/time-and-gravity.md`. The lore and every line of wording below are Claude's first pass at telling that idea as a story. Justin has not yet read or played them, and his older notes (not yet found) may change them. Where code and story disagree, prefer changing the code to suit the story.
 
-11 Dec 2026: Justin wants his theory of time and gravity to guide the art (`docs/time-and-gravity.md`). Parts of this file disagree with it: "the line is time", the Kept as a past that remains, and the far lines as "other Nows". Section 4 of that file lists them. They stand as written until Justin settles them.
-
-Companion files: `docs/ideas-bank.md` (an ideas bank for towns, courses, NPC lines and music; ideas, not rules), `docs/builds/` and the handoff plan linked in `README.md` (the build-by-build record).
+Companion files: `docs/time-and-gravity.md` (the idea, and the plan for the art), `docs/ideas-bank.md` (town, course, NPC and music ideas; ideas, not rules), `docs/builds/` and the handoff plan linked in `README.md` (the build-by-build record).
 
 ## The concept
 
-The line is time, and everything alive is moving along it. Nobody chose this. Moving is what being alive means here, so towns roll, shopkeepers trade while rolling, and a wall is just something that travels more slowly than you do.
+The game tells Justin's idea of time and gravity as a story, through a metaphor, and never explains it. Justin: "Get players to imagine a world where Time is just the flip side of gravity and imagine a world with no past or future." It is still a freestyle trick game first, and part RPG.
 
-The line has two sides.
+- One Line. The Line is all the space there is. It was drawn in one stroke and folds back on itself, so it seems like more.
+- Weight is the only clock. Nobody here has ever found time, only weight, and things moving because of it. A clock is a weight in motion. Where there is no weight, at the top of a leap, nothing happens. The rider can choose its own weight, so it chooses how much happens. Nobody knows why it can, and the rider doesn't either.
+- Only now. The Line lets go of what has been ridden, and it is not there ahead until someone is. Nothing is kept and nothing comes next.
+- Moving is what being alive means. What stops has no weight to spend, so nothing happens to it again. That is what red is.
+- Gold is a figment. Where weight is busy, folk imagine time, and coins are what it sheds. Nothing bought lasts, because nothing does.
 
-- The Now is the top. It is always new, it never repeats, and anything you buy there wears out, because time passes.
-- The Kept is underneath. Every moment already ridden is held there, upside down and unchanged, and what you bring back from it lasts.
+## Who believes what (the RPG part)
 
-Gravity is belonging. Everyone falls toward their own side. People in the Now have heard there is an underside, and most don't believe it.
+- The Wayfarer knows, and says it a line at a time, plainly and without proof. The Wayfarer is the one voice of the idea.
+- The towns believe otherwise. Every town keeps a moment and says it is still there, below. The kept moment is the town's course, and the shopkeeper is its keeper. Each town holds its own version of the mistake:
 
-Red is what stopped. A moment that refused to pass hardens, turns red and clings to the line. Short spikes and crawlers hold one side. Now and then one is driven right through both sides like a nail.
+| Town | Keeps | What the town believes |
+| --- | --- | --- |
+| First Bead | The First Leap | that the first leap is still in the air |
+| The Decree | The Long Afternoon | that a king can order a day never to end |
+| Long Bowl | The Pendulum | nothing wrong: they tell the hours by a weight swinging, the one honest clock |
+| Stair | The Long Fall | that tomorrow is a place you can climb to and look at |
+| Metronome | Heartbeat | that beats are things, and can be counted so none go missing |
+| The Remembering | Second Thoughts | that somewhere there is another road where they chose well |
+| Hush | A Held Breath | that what comes next is on its way |
+| Thin Place | A Near Miss | that the red thing is still just missing them |
+| Lull | The Quiet Hour | that an hour can be kept |
 
-Red as a scale (built in build 75; Justin has played it and raised no problem with it): the more red something has, the more stopped it is, and red is the part that hurts you.
+- The rider's quest. Ride a kept moment so well (gold) that the town can put it down. Town and course then leave the game for good (build 100). The game is won when nothing is kept.
+- The Herald shouts warnings of bosses and rumours of towns. A dear town "is only there" for those carrying enough gold.
+- Bosses. Still open (Justin, 9 Dec 2026: a boss that does not move makes little sense; no rule limits what a boss fight can be). Current wording: the Knot is the Line tied in a fold, with something sitting in it. The Mirror is "only what was done, wearing a shape", so it can only repeat. The Ark hangs above the Line "where nothing weighs", keeping its gold.
+
+## How the idea shows on screen
+
+| The idea | In the game | Built |
+| --- | --- | --- |
+| Gravity and time are one thing | The background is one field: the Line's tick marks grown tall, bent toward weight, with rings falling in to the rider | 103 |
+| Weight is the clock | Everything that moves by itself runs on the weight the rider feels: still at the top of a leap, quick when heavy or pressed into a dip, slow in low gravity | 103 |
+| A clock is a weight in motion | The motes are small pendulums. No dials, hands or digits in the world | 103 |
+| Without weight, nothing happens | In the air the colour drains and the field stands straight and still. Space still slides past; only clocks stop | 103 |
+| Riding well makes more happen | The field grows louder with clean landings, spins and powers | 103 |
+| Red is what stopped | A collision drains the field flat and pale; it returns as the red fleck shakes loose | 103 |
+| Memory is carried, not stored | The outline of your best run rides beside you in a course | 78 |
+| The rider chooses which way is down | Under the Line, every pendulum swings over to hang the other way | 103 |
+| Only now | The Line lets go behind the rider and forms just ahead | not built |
+| One Line, folded | Far lines joined by hairpins into one | not built |
+| No world pulse | Music clocked by landings and weight | not built |
+
+## Red
+
+Red is what stopped. Red as a scale (built in build 75; Justin has played it and raised no problem with it): the more red something has, the more stopped it is, and red is the part that hurts you.
 
 - Spikes and nails: fully red.
 - Crawlers: nearly all red, with a grey slice of what they were.
 - Guards: town wood colour; only an armed guard's blade is red. An unarmed guard has no red.
 - Webs and bunched ticks: only a faint red mark where they meet the line, since they only slow you.
 - The rider: a red fleck sticks after a collision and shakes loose as momentum is won back.
-- Red is not used for anything else on screen (combo text, boost counter, course timer, thumb fire).
+- Red is not used for anything else on screen. The field's colours stay between yellow-green and violet (build 103).
 - Not yet decided: the town wall's red lashings, and bosses.
 
-The rider can change its own weight. Something that chooses how heavy it is also chooses which way is down. Nobody knows why the rider can do this, and the rider doesn't either.
+## Decided in play (builds 75 to 102)
 
-## The story
-
-- Start. The line ahead is getting thinner and the towns are slowing. In the distance, other lines have gone still and red.
-- Middle. Townsfolk tell of riders who "went under" and came back with old things. You find the places where the low road leads below, and each one holds a kept stretch of track you can ride again and again. These are the courses.
-- Bosses. Open. The earlier idea was that each is a large stopped moment, but Justin's view (9 Dec 2026) is that a boss that does not move makes little sense, so how bosses work and what they are needs more exploring. No rule limits what a boss fight can be.
-- End. Open. Suggestion: there isn't one, and the line keeps going because someone keeps riding it.
-
-## Decided in play (builds 75 to 88)
-
-These came out of Justin playing each build. They are the firmest part of this file. Later builds (89 to 99) changed some of them; see `docs/builds/` and the note at the end of this section.
+These came out of Justin playing each build, and they are the firmest part of this file. Build 103 changed only the wording around them, as noted.
 
 ### Coins
 
-- Coins are figments shed by moving time. This is said by an NPC, not drawn: Justin did not like a clock hand on the coins. The Wayfarer's line: "The gold? Figments. Time sheds them where it moves fast. Spend them quick: nothing bought up here lasts."
+- Coins are figments. This is said by an NPC, not drawn: Justin did not like a clock hand on the coins. The Wayfarer's line since build 103: "The gold? Figments. Where weight is busy, folk imagine time, and this is what it sheds. Spend it quick: nothing bought lasts, because nothing does."
 - On the track a coin is a plain gold disc. Under the line it is a pale disc with a gold rim (Justin likes this; a hollow ring did not read when zoomed out).
 
 ### Hazards and enemies
 
-- Bunched ticks replaced the thicket: the line's own marks crowded together and standing tall where time has bunched up. A sword slices them; without one you snag and slow. Justin likes the look.
+- Bunched ticks: the line's own marks crowded together and standing tall. A sword slices them; without one you snag and slow. Justin likes the look. The field of build 103 is the same marks grown to fill the screen.
 - The nail: a big red spike through both sides of the line, outlined, with a wide head underneath. Going under does not avoid it; it must be jumped. Justin wanted it common (about one every 2.5 minutes for a rider doing well) and menacing, noticeably bigger than a spike, especially below.
 - Webs are fine as they are. They appear before a torch can be bought.
 - Guards roll the way you are going at about two thirds of your speed, just inside the town wall, so there is time to react. Like the wall they mark a boundary more than they bar the way; the surprise is killing one by crashing into it carelessly with a sword. Justin: "the guards are good now after the walls."
 - The town wall's behaviour is liked as it is.
 
-### Courses (kept moments)
+### Courses (what a town keeps)
 
-- A course is a named kept moment with a line saying what it holds and how long it lasts. Eight exist: The Long Afternoon, The First Leap, A Held Breath, Second Thoughts, The Long Fall, A Near Miss, Heartbeat, The Quiet Hour.  Justin: "very clearly differentiated now."
-- The way in is always the LOW road of a fork: going under is how you reach the Kept. A short, gentle climb comes first and the course is named from its foot.
+- A course is a named moment with a line saying what it holds and how long it lasts. Nine exist: The Long Afternoon, The First Leap, A Held Breath, Second Thoughts, The Long Fall, A Near Miss, Heartbeat, The Quiet Hour, The Pendulum. Justin: "very clearly differentiated now."
+- A course is reached only through its town (build 94), and the way in is always the LOW road of a fork. A short, gentle climb comes first and the course is named from its foot. Townsfolk say the moment is "kept below"; the Wayfarer says nothing is kept.
 - The gate is a ring on the line. Inside, light and dark swap. A dashed outline rides where you were on your best run.
 - The clock, score and medals sit in the lower middle of the screen, away from the trick banners.
-- Three courses are open at a time and come round in turn, never the same one twice running. Gold on a course retires it and the next one opens.
-- Medal marks come from play: silver is a skilled scripted rider using FLOW at every main jump, gold the same with MEGA (`tests/marks.js`), bronze half of silver.
-- Bought upgrade levels do not count inside a course, and the level marks are hidden on the buttons there.
+- Medal marks come from play: gold is about 1.35 times a scripted rider playing by the real rules (builds 93, 97, 99, `tests/marks.js`).
+- Bought upgrade levels count inside a course (build 93) and wear out there too (build 94).
 - Taking the low road always starts the course.
+- Winning (Justin, 10 Dec 2026, build 100): gold on every course wins the game. Once a course has gold there is no reason to return to it or its town, so both leave your game for good. Fewer towns and courses as you near the end is intended.
 
 ### Powers and wear
 
-- Bought levels of FLOW, MEGA and RUSH wear out with riding time (the Now wears out). Justin's early read: they seem to last a long time, and there are too few chances to buy upgrades. Both are parked for a balance pass once more items exist.
+- Bought levels of FLOW, MEGA and RUSH wear out with riding time. Justin's early read: they seem to last a long time, and there are too few chances to buy upgrades. Both are parked for a balance pass once more items exist.
 - FLOW is free and says "ready" like RUSH; MEGA costs 2,500 trick points. Justin wants FLOW usable without cramming in tricks to pay for it: "Flow being free seems good."
+- No power or item makes the rider immune to collisions.
 
 ### Towns
 
 - A town starts at its wall. The shop opens as soon as the wall (and any guard) is behind you; it waits for nothing else, and the clerk never rolls on by.
-- Town music plays from the wall until the shop leaves, the whole time the player is active there. Tapping the shop or a speaker counts as being active.
+- Town music plays from the wall until the shop leaves, the whole time the player is active there.
+- Towns have coin prices and a picking rhythm, and the Herald tells of dearer towns (build 94).
+- Every named town has its own keeper (build 101): the Threader, the Day Clerk, the Relief, the Apprentice, the Counter, Maybe, the Whisperer, the Mender and the Hour-keeper. Plain shops have the Pedlar.
+- A town's name, and what it keeps with your best, are shown as labels: at the wall, in the shop, and on the way to the fork ("Keeps: The First Leap" since build 103; it read "Below:"). A plain shop shows none, which is how you know it is not a town.
+- Early towns hang only a single coin; where there are three, all three should be possible but challenging, spaced out, with no farming.
 
 ### Forks
 
 - Where a second road crosses the one you are on, the side you ride decides: on top takes the upper road, underneath the lower.
 
-### Changed since build 88 (added during the move to Claude Code, 10 Dec 2026)
+### Low gravity
 
-- A ninth course, The Pendulum (a half pipe), came with the town Long Bowl in build 89. Towns and courses are now paired, and a course is reached only through its town (build 94).
-- Courses no longer rotate three at a time on their own clock. Towns have coin prices and a picking rhythm, and a messenger tells of dearer towns (build 94).
-- Bought upgrade levels now count inside courses (build 93) and wear out there too (build 94).
-- Medal marks were lowered: gold is now about 1.35 times a scripted rider playing by the real rules (builds 93, 97, 99). Gold on a course beats it and removes it from your game.
-- Every named town has its own shopkeeper, tied to its story (build 101): the Threader, the Day Clerk, the Relief, the Apprentice, the Counter, Maybe, the Whisperer, the Mender and the Hour-keeper. Plain shops have the Pedlar. Granny Loop is retired. A town's name, and its course with your best, are shown as labels (at the wall, in the shop, and on the way to the fork); a plain shop shows none, which is how you know it is not a town.
-- Winning (Justin, 10 Dec 2026, build 100): gold on every course wins the game. Once a course has gold there is no reason to return to it or its town, so both leave your game for good. Fewer towns and courses as you near the end is intended, not a dead end to fix. Justin will likely add other features and late-game things later.
-- Early towns should hang only a single coin; where there are three, all three should be possible but challenging, spaced out, with no farming.
+- A low gravity zone is 6,800 to 9,600 px long at 45% gravity (build 102). In the field it runs every clock slower.
 
-## How existing game pieces fit
+## Visual rules
 
-- Main track: generated fresh, never repeats. It is the Now.
-- Courses: fixed track, timed. The timer is the kept moment closing, and it returns you to the Now where you left.
-- Personal best and medal marks: your best run is kept too, and medal marks are traces left by earlier riders.
-- Flipping under normal track: a quick dip into the moment being kept as it happens. Only a course's low road reaches the deep, fixed past.
-- Background lines with round riders: other Nows. Forks are where they split.
-- Things brought back from the Kept could be permanent (not built).
-
-## Visual rule under test
-
-Red looks identical on both sides. Everything else has a top form and an under form.
-
-- Coin: gold disc above, pale disc with a gold rim below (built; possible second currency later).
-- Chest: solid above, sealed or aged outline below, rarer, stranger powers (not built).
-- Under objects float off the line, mirrored. Nothing under the line is drawn as terrain.
-
-## Hazard ideas not yet built
-
-- Echo pairs: test on short spikes only, and only some of the time (a top spike followed by a fainter one underneath). Justin does not want everything echoed. Drop the idea if it plays no differently from the current offset spikes.
-- Other one-sided ideas: worn-through line (one side missing, forces a switch), motionless clingers, slow patches below, scorched stretches above that burn off an item.
+- Nothing Earth-like. No horizon, no ground, nothing drawn under the line as terrain. The field covers the whole screen alike, above and below the Line.
+- Red looks identical on both sides of the Line. Other things have a top form and an under form (coin: gold disc above, pale disc with a gold rim below). Under objects float off the line, mirrored.
+- Beads threaded on the Line (build 66) stay: one mark per region and per town, in a pale tint.
 
 ## Imagery by situation
 
-Built items are marked.
-
-- Idle: the line flattens, the marks on it spread out, distant lines drift closer.
-- High speed: afterimages trail behind, the marks on the line blur into dashes.
-- Top of a big jump: the rider flickers between solid and outline.
-- Quick dip underneath: everything becomes outlines, sound goes muffled.
-- Fork: the line frays into strands.
-- Town: beads threaded on the line behind the log wall, residents rolling in convoy.
-- Shop: the clerk rolls alongside with goods hanging on a string between you.
-- Course gate: a ring on the line, light and dark swap inside (built). A frame closes in as the time runs out (built).
+- Top of a big jump: the field bleaches and holds still (built, 103).
+- Heavy, or the bottom of a dip: the field deepens to indigo and pulls in tight (built, 103).
+- A clean landing: colour floods back, louder for a bigger combo (built, 103).
+- Collision: a fleck of red sticks to you, and the field goes flat and pale (built, 75 and 103).
+- Under the Line: the pendulums hang the other way (built, 103).
+- Course gate: a ring on the line, light and dark swap inside (built). A frame closes in as the moment runs out (built).
 - Inside a course: the outline of your best run rides beside you (built).
-- Collision: a fleck of red sticks to you, then shakes loose as you regain speed (built).
-- Boss: open, see The story.
-- Long drop: distant lines converge toward one point.
-- Background: no horizon or ground. One rider hanging under a distant line, one dashed motionless line with red on it.
+- High speed: afterimages trail behind, the marks on the line blur into dashes.
+- Town: beads threaded on the line behind the log wall, residents rolling in convoy.
+- Shop: the keeper rolls alongside with goods hanging on a string between you.
+- Not built: tricks folding the field; the Line letting go behind you; the far lines as one folded Line.
 
 ## Music (build 84, a trial Justin is judging by ear)
 
@@ -136,30 +140,27 @@ Built items are marked.
 - Justin likes the slow, mysterious idle melody and wants variations of it, not replacements.
 - Towns: the idle line as a slow, dark lead over a simple bass, tick only, real gaps, phrases left hanging. A drum fill marks passing the wall.
 - Fast play has its own driving parts in the same key and scale; energy comes from rhythm, not tempo.
-- Changes between kinds of music land on bar lines. Game sounds stay in the music's key and scale.
 - Each piece sits behind its own Tune switch. Not yet confirmed by Justin's ear.
+- Not yet changed for the new concept. The plan (`docs/time-and-gravity.md`) is to clock it by landings and weight in place of a steady pulse.
 
-## Other directions considered
+## The earlier concept (replaced 11 Dec 2026)
 
-- Imagery families: music (parallel lines and round riders as notes on a staff), thread (towns as beads, forks as fraying, courses as knots), reflection, echo, light.
-- Alternative readings of the underside: friendly people who fall the other way and whose sport is the courses; or drafts of track that hasn't happened yet.
-- Earlier story options: "The Line Likes a Show" (the track rewards whoever entertains it) and "The Courier" (carrying something between towns that can never meet).
-- Earlier boss idea: one huge red shape pins several lines together like a staple, background lines bend toward it; beaten only by out-moving it. Set aside 9 Dec 2026.
-- A clock hand on coins (build 77): removed in build 79, Justin did not like it.
+Builds 75 to 102 were written around a different story: the line was time, with the Now on top and the Kept underneath, where every ridden moment was held unchanged; far lines were other Nows; gravity was belonging to a side. Justin replaced it because it treats time as a line and the past as a place, which is the opposite of his idea. What survives from it: constant motion, red as what stopped, coins as figments, the keepers and their towns, and the low road into a course. Earlier options before that ("The Line Likes a Show", "The Courier", a staple-shaped boss, a clock hand on coins) are in the git history of this file.
 
-## Working method (9 Dec 2026)
+## Working method
 
-- Builds may bundle several related changes; one change per build is no longer required.
-- Each build's notes should strongly flag anything that could cause problems if not caught early, so Justin tests it first.
+- Builds may bundle several related changes.
+- Each build's notes strongly flag anything that could cause problems if not caught early, so Justin tests it first.
 - Changes that can only be judged by ear or by feel go behind a Tune switch so they can be compared.
 - Little text, and no instruction text. No runtime AI. Nothing Earth-like in the scenery. Nothing drawn under the line as terrain.
 
 ## Still open
 
+- Justin's own notes on the theory, and whether this telling matches them.
+- Which way the dial turns (more gravity means more time, as built, or less): see `docs/time-and-gravity.md`.
 - What bosses are in this world.
-- The balance pass: wear pace, how often upgrades are offered, prices, once more items exist.
-- Whether the build 84 music sounds right.
-- The under form beyond coins (chests).
-- Echo pairs on short spikes.
-- Towns that differ from each other, and courses tied to towns (see the ideas bank).
+- The region names and paper colours (meadow, dunes, peaks, terraces, hollows) still come from land.
+- A course still counts down in seconds on a bar.
+- The balance pass: wear pace, how often upgrades are offered, prices.
+- Whether the build 84 music sounds right, and the music for the new concept.
 - Possible names floated: Never Still, Roll On, Unstill.

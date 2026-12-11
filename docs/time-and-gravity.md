@@ -1,6 +1,6 @@
 # Time and gravity: the idea behind the art
 
-Status: started 11 Dec 2026 from what Justin said that day. He has older notes that tell this as a story; when he finds them they replace section 1. Sections 3 to 6 are Claude's proposals and none of them has been built or played.
+Status: started 11 Dec 2026 from what Justin said that day. He has older notes that tell this as a story; when he finds them they replace section 1. Later the same day he adopted it: "I want to use the new artistic concept instead of the older visions for the game world." Build 103 is the first build made from it: the field background, and every character's lines. Sections 3 to 6 began as Claude's proposals; what is now built is marked. None of it has been played by Justin yet.
 
 Justin, 11 Dec 2026: "It is very difficult to see time as being imaginary and that may be the goal of this game. Get players to imagine a world where Time is just the flip side of gravity and imagine a world with no past or future. That is what should guide artistic decisions for this game!"
 
@@ -36,7 +36,7 @@ Where the theory has to answer back:
 
 What time is remains an open problem in physics. That was verified from the sources above, not assumed.
 
-## 3. Art rules that would follow (Claude's proposal)
+## 3. Art rules (Claude's wording of Justin's idea; adopted with the concept, 11 Dec 2026)
 
 1. One Line. The Line is space, the one dimension. Everything on screen is the Line, something riding it, or the field around it.
 2. Gravity and time are drawn as one field, never as two effects.
@@ -46,7 +46,9 @@ What time is remains an open problem in physics. That was verified from the sour
 6. Memory is carried, not stored. Ghost outlines, echoes and the Kept are marks carried in the present, never a place further back.
 7. The standing rules in `CLAUDE.md` all still hold.
 
-## 4. Where the current world disagrees (Justin to settle)
+## 4. Where the old world disagreed, and what build 103 did
+
+Justin chose the new concept over the old one, so build 103 took the suggestions below: the Line is space, the Kept is what a town carries and believes is still below, and the Wayfarer says nothing is kept. `docs/world-concept.md` was rewritten to match. Still as they were: the course clock in seconds, the region names and colours, the music, and the far lines (which the field replaces; the old Lines are kept as a Tune choice).
 
 - `world-concept.md` opens with "The line is time". A line is a dimension, which is what the theory says time is not. Suggestion: the Line is space, and time is what weight does on it.
 - The Kept is described as every ridden moment "held there, upside down and unchanged". That is a past that remains. Suggestion: the Kept is memory, carried by a town now. A course is a town's memory that you ride, and gold lets it go. Beaten courses already leave the game for good (build 100), so the win becomes the theory: the game ends when nothing is kept.
@@ -60,12 +62,12 @@ What time is remains an open problem in physics. That was verified from the sour
 
 Each step sits behind a Tune switch with today's look kept beside it.
 
-1. The Field (draw only, no simulation change). Scenery gets a second mode. The tick marks of the Line grow tall and fill the screen; they stand straight where nothing is heavy and bend in toward weight. Rings fall in toward the rider. The motes become small pendulums. All of it runs on felt weight: bleached and still at the top of a jump, deep and quick when heavy. A strength slider runs from quiet to loud.
-2. Tricks fold the field; a collision flattens it. Each trick in a combo adds a fold and more colour, so the world is loudest when the riding is best. A crash drains it to pale and still, and it returns as speed returns, alongside the red fleck. The giant trick shapes in the distance go; the shape just drawn blooms around the rider and fades.
+1. BUILT in 103, not yet played. The Field (draw only, no simulation change). Scenery gets a second mode. The tick marks of the Line grow tall and fill the screen; they stand straight where nothing is heavy and bend in toward weight. Rings fall in toward the rider. The motes become small pendulums. All of it runs on felt weight: bleached and still at the top of a jump, deep and quick when heavy. A strength slider runs from quiet to loud.
+2. PARTLY BUILT in 103: the field grows louder with clean landings, spins and powers, and a collision drains it. Not built: folds, and the shape just drawn blooming. Tricks fold the field; a collision flattens it. Each trick in a combo adds a fold and more colour, so the world is loudest when the riding is best. A crash drains it to pale and still, and it returns as speed returns, alongside the red fleck. The giant trick shapes in the distance go; the shape just drawn blooms around the rider and fades.
 3. Music on the weight clock (by ear, so behind its own switches). A landing is the downbeat. In the air the drums drop out and one note hangs, and trick strokes play notes. Heavy bends the bass down and drives harder. Tempo following speed is a separate, later trial.
 4. Only now on the Line. The Line lets go a little behind the rider and forms at the far edge, never inside reaction distance. If far lines stay, hairpins join them into one folded Line.
 5. Track and regions from weight. Pieces composed as a rhythm of press and float; regions as field states, possibly with real differences in gravity. This changes the ride, so medal marks and every scripted rider must be re-run. Biggest risk, so last.
-6. Story pass on `world-concept.md` and the keepers' lines, once section 4 is settled.
+6. FIRST PASS DONE in 103. Story pass on `world-concept.md` and the keepers' lines.
 
 Flags, to test first:
 
@@ -77,9 +79,9 @@ Flags, to test first:
 
 ## 6. Open questions
 
-- Which way does the dial turn? More gravity means more time (the pendulum: quicker, and nothing without gravity), or less (Einstein's clocks: slower when deeper)? Claude's pick for the game is the pendulum, because heavy already makes the rider faster and it puts weightless and timeless on the same dial.
+- Which way does the dial turn? More gravity means more time (the pendulum: quicker, and nothing without gravity), or less (Einstein's clocks: slower when deeper)? Build 103 uses the pendulum, Claude's pick, because heavy already makes the rider faster and it puts weightless and timeless on the same dial. Justin has not answered this yet; his notes may.
 - How loud should the field be at rest, and at a full combo?
-- Is the Line space? Is the Kept memory?
+- Does the telling in `docs/world-concept.md` match the story in Justin's notes?
 
 ## Sketches
 

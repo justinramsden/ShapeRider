@@ -1,4 +1,4 @@
-# Shape Rider Touch — build 102
+# Shape Rider Touch — build 103
 
 A phone-first, landscape, two-thumb freestyle trick game. One self-contained file: open `index.html` in a browser.
 
@@ -23,6 +23,7 @@ Quick check before publishing a build:
 
 ```
 node tests/build1.js    # build 100: README, the game's BUILD and docs/builds agree on the build number
+node tests/playField.js # build 103: the field background runs on felt weight, grows and drains, never near red, still under reduced motion (needs Playwright)
 node tests/playKeep.js  # build 101: each town name, shop header, keeper and after-shop line from the real page (needs Playwright)
 node tests/test5.js idle
 node tests/test5.js clumsy

@@ -2,6 +2,8 @@
 
 **These are creative ideas, not rules.** Nothing in this file is a decision, a spec or a build instruction. It is a pool of options from a brainstorm on 9 Dec 2026, kept so the best ones can be picked later once they have been tried in gameplay code. Do not build any of it unless Justin asks for a specific item. If an idea here conflicts with a rule Justin has set, the rule wins. None of these ideas has been play-tested.
 
+**11 Dec 2026: the world changed.** Justin replaced the old story (the line as time, the Kept as a stored past) with his idea of time and gravity: one Line, weight as the only clock, nothing kept and nothing next (`docs/world-concept.md`, `docs/time-and-gravity.md`). These ideas were written for the old story. Before using one, re-read it against the new one. In particular "Below, it is still happening", "the Now and the Kept" and "Time is tempo; the world's pulse never stops" no longer hold.
+
 Companion to `docs/world-concept.md`, which holds the world concept. Some of these ideas have since been built (Long Bowl and The Pendulum in build 89; First Bead, The Decree, Stair, Metronome, The Remembering, Thin Place and others as named towns from build 90); see `docs/builds/`.
 
 ## The blend being explored
@@ -247,6 +249,13 @@ Each uses its town's settings with the motif reversed and the Kept sound (darker
 - Ultimate Guitar, Contra Jungle tab (tempo estimate, weak source): https://pt.ultimate-guitar.com/tab/misc-computer-games/contra-jungle-tabs-5717576
 
 Only search summaries of these pages were read, not the full articles.
+
+## Hazard and item ideas not yet built (moved here from the world concept, 11 Dec 2026)
+
+- Echo pairs: test on short spikes only, and only some of the time (a top spike followed by a fainter one underneath). Justin does not want everything echoed. Drop the idea if it plays no differently from the current offset spikes.
+- Other one-sided ideas: worn-through line (one side missing, forces a switch), motionless clingers, slow patches below, scorched stretches above that burn off an item.
+- Chest: solid above, sealed or aged outline below, rarer, stranger powers.
+- Something won in a course could be permanent.
 
 ## Cautions (assumptions, not verified in the code)
 
