@@ -11,10 +11,18 @@ A phone-first, landscape, two-thumb freestyle trick game by Justin. The whole ga
 
 ## Where the design lives
 
-- `docs/world-concept.md`: the world and story draft. It is not final, but where code and story disagree, prefer changing the code to suit the story.
+- `docs/time-and-gravity.md`: Justin's theory that time is the flip side of gravity and only now exists. **He wants it to guide every artistic decision** (11 Dec 2026). It also holds the plan for the art, build by build, and what is still open. Justin has older notes on the theory that he has not yet found; ask for them.
+- `docs/world-concept.md`: the world and story, rewritten for that theory in build 103 (Justin: "use the new artistic concept instead of the older visions"). It is not final, but where code and story disagree, prefer changing the code to suit the story.
 - `docs/ideas-bank.md`: town, course, NPC and music ideas. **These are ideas, not rules.** Build an item only when Justin asks for it.
 - `docs/builds/`: notes for recent builds. Add one file per build (see "Every build" below).
 - The full build-by-build record before this move is in the handoff plan linked in `README.md`.
+
+## Design strategy (Justin, 11 Dec 2026)
+
+- The game presents an alternative understanding of time and gravity, told as a story through a metaphor. It is still a freestyle trick game first, and part RPG.
+- Characters say the ideas the way people who live there would ("lore friendly"). Nobody explains the theory. The Wayfarer states it plainly; townsfolk believe the opposite, each town in its own way.
+- New visuals, text, track ideas and music should each be checked against the art rules in `docs/time-and-gravity.md` section 3: one Line, weight is the only clock, a clock is a weight in motion (never a dial), only now, memory is carried and not stored.
+- The wording of that lore is Claude's first pass. Justin's own words, when he gives them, replace it.
 
 ## Standing rules (Justin's)
 
