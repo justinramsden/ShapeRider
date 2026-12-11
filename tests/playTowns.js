@@ -1,4 +1,4 @@
-// Build 90: one picture of every named town's ground from the real page (shop panel hidden for the picture), the line Granny Loop
+// Build 90: one picture of every named town's ground from the real page (shop panel hidden for the picture), the line its keeper
 // greets with there, which music the town plays, and any page errors. Writes town_<key>.png beside where it is run.
 // node tests/playTowns.js [town ...]
 const {chromium}=require('playwright'),path=require('path');(async()=>{const b=await chromium.launch();

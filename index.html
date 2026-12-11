@@ -63,6 +63,10 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tip .npc canvas{position:static;display:block;flex:none;border:2px solid var(--ink);border-radius:4px;background:#e8ebf0}
 #tip .npc em{display:block;font-style:normal;font-size:10px;letter-spacing:.08em;opacity:.65}
 #tip .npc span{font-weight:400;line-height:1.3}
+#tip .th{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:12px;margin:-2px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--ink);font-size:11px;line-height:1.3;text-align:left}
+#tip .th b{font-size:12px;letter-spacing:.06em}
+#tip .th span{font-weight:400}
+#tip .th i{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:4px}
 #tip small{display:block;margin-top:4px;font-weight:400;opacity:.7;font-size:11px}
 #tip .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;justify-content:center}
 #tip button{font:inherit;font-size:11px;line-height:1.25;min-width:74px;min-height:52px;padding:4px 3px;border:2px solid var(--ink);border-radius:8px;background:transparent;color:var(--ink);touch-action:none;cursor:pointer}
@@ -108,7 +112,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
 #tune .row button{flex:1;background:var(--snow);border:2px solid var(--ink);border-radius:3px;padding:5px 6px;cursor:pointer}
 </style>
 <details id="tune">
-  <summary>Tune <small style="font-weight:400;color:var(--mute)">build 99</small></summary>
+  <summary>Tune <small id="buildTag" style="font-weight:400;color:var(--mute)"></small></summary>
   <div class="in">
     <label class="chk"><input id="c_card" type="checkbox" checked> Trick card</label>
     <label class="chk"><input id="c_dir" type="checkbox"> Director readout</label>
@@ -123,6 +127,10 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
     <label class="chk"><input id="c_mx_bar" type="checkbox" checked> Change on bar lines</label>
     <label class="chk">Next town <select id="c_town"><option value="">as dealt</option></select></label>
     <label class="chk"><input id="c_threes" type="checkbox"> Towns hang three coins</label>
+    <label class="chk"><input id="c_tname" type="checkbox" checked> Town name at wall</label>
+    <label class="chk"><input id="c_thead" type="checkbox" checked> Town header in shop</label>
+    <label class="chk"><input id="c_tline" type="checkbox" checked> Course line after shop</label>
+    <label class="chk"><input id="c_keep" type="checkbox" checked> Town keepers</label>
     <label class="chk"><input id="c_mx_bowl" type="checkbox" checked> Each town's own music</label>
     <label class="chk"><input id="c_mx_pend" type="checkbox" checked> Pendulum bass note</label>
     <label class="chk"><input id="c_rod" type="checkbox" checked> Pendulum rod</label>
@@ -795,9 +803,9 @@ function createSim(seed,P,packs){
       for(const a of[-2.4,-1.57,-0.74]){g.beginPath();g.moveTo(X+Math.cos(a)*15,Y-5+Math.sin(a)*15);g.lineTo(X+Math.cos(a)*23,Y-5+Math.sin(a)*23);g.stroke()}
       g.fillStyle='#f6f7f9';g.beginPath();g.arc(X-9,Y-9,3.5,0,7);g.fill();g.stroke();g.fillStyle=ink;g.beginPath();g.arc(X-10,Y-9,1.5,0,7);g.fill()}};
     ents.push(e);return e}
-  //   guard: an armed guard on one wheel who keeps the road to Granny's stall. It waits until it comes into view, then rolls back along
+  //   guard: an armed guard on one wheel who keeps the road to the town's stall. It waits until it comes into view, then rolls back along
   //     the line toward you, slower than you but not by much. Jump it (tricks over it pay), or ride under the line. Kill one with a
-  //     sword and Granny hears of it. Once you carry a sword, some guards carry shields: then it is a bump, never a kill.
+  //     sword and the keeper hears of it. Once you carry a sword, some guards carry shields: then it is a bump, never a kill.
   // Build 76: a guard no longer rolls at you. It rolls the way you are going, at about two thirds of your speed (the wall does half), so you
   // come up on it slowly, with time to see it and choose: over, under, or straight into it. Like the wall it marks the edge of a town more
   // than it bars the way. It is posted just inside the wall. Once passed it drops behind. D.guardT is stamped while one is still ahead, so
@@ -831,7 +839,7 @@ function createSim(seed,P,packs){
       if(e.shield){g.beginPath();g.arc(X-12,Y-34,10,Math.PI,0);g.lineTo(X-2,Y-30);g.quadraticCurveTo(X-4,Y-22,X-12,Y-18);g.quadraticCurveTo(X-20,Y-22,X-22,Y-30);g.closePath();g.fillStyle=teal;g.fill();g.stroke()}}};
     ents.push(e);return e}
   // THE TOWN WALL (build 68; build 69: wooden logs with a flat top you can land on). A town on the Line never stops, so its wall rolls: a palisade on two wheels, travelling the way you
-  // are going. You catch it from behind and pass it, and past it is the town, where Granny rolls in to sell. It is a boundary more
+  // are going. You catch it from behind and pass it, and past it is the town, where its keeper rolls in to sell. It is a boundary more
   // than a challenge: it always rolls slower than you (half your speed), so you always reach it.
   //   over:   jump it (it is 92 tall; a guard is about 75). Points, more with tricks in the jump. Come down on its flat top and it
   //           holds you: you slide across and drop off the far side, still in your jump.
@@ -839,7 +847,7 @@ function createSim(seed,P,packs){
   //   into it: the panel is knocked flat and you ride through for a rough landing's worth of momentum (15%) and some speed.
   // D.gate is true until the wall is well behind you: the shop waits for it. Once passed it falls behind and is gone.
   const WALLH=92,WALLW=24;
-  function townWall(x,acc){const e={kind:'townwall',acc:acc||'',x,y:0,v:0,wait:true,met:false,open:0,rot:0,
+  function townWall(x,acc,tk){const e={kind:'townwall',acc:acc||'',tk:tk||'',x,y:0,v:0,wait:true,met:false,open:0,rot:0,
     step(dt,e){
       if(e.wait&&e.x-r.x<380)e.wait=false;                                 // it starts rolling as you come up on it
       if(!e.wait&&!D.away){e.v=e.met?Math.min(e.v,0.4*r.speed):cl(0.5*r.speed,100,400);const nx=Math.min(e.x+e.v*dt,gx-60);e.rot+=(nx-e.x)/11;e.x=nx}   // it cannot outrun the ground
@@ -875,7 +883,7 @@ function createSim(seed,P,packs){
     const tk=townPick(),TW=TOWNS[tk],lb=false;D.townK=tk;p.townK=tk;D.townPc=0;D.townLaid=0;                                   // build 89: which town this is
     const wx=t.x0+(t.x1-t.x0)*0.3;                                                                                  // build 76: the wall comes early, and the guard rolls just inside it
     if(town>=1||lb){const n=town>=2&&D.skill>0.6&&rnd()<0.15?2:1,g0=Math.min(wx+520,t.x1-80-(n-1)*220);for(let i=0;i<n;i++)guard(g0+i*220,false,town>=2||lb)}   // the guard goes by how many towns you have passed, never by which town it is
-    townWall(wx,TW?TW.accent:'');
+    townWall(wx,TW?TW.accent:'',TW?tk:'');                                                                          // build 101: the wall knows its town, so the page can name it as it comes into view
     if(TW){if(!D.townSeen[tk]&&TW.tale)told.push({key:'town_'+tk,who:'wayfarer',text:TW.tale});D.townSeen[tk]=(D.townSeen[tk]||0)+1}
     return p};
   // TOWNS WITH A NAME (build 89). A town is the wall, the guard and the resting ground behind them. A named town changes what can be
@@ -890,47 +898,47 @@ function createSim(seed,P,packs){
   //            may be (default 0.0055 per px): sharp enough to hop a rider who is riding hard, not one left alone.
   //   coins    its three coins (build 92: how many of them hang, and how often, is townCoins' rule; one = which hangs alone): {top:n} over the n-th high point of the piece, {bot:n} over the n-th low point, or {f:0..1} along it;
   //            dx sideways from there; h above the line (h<0: under the line).
-  //   mus      how the town tune is played (page: auTick). hi: what Granny Loop says. tale: what the Wayfarer tells, once.
+  //   mus      how the town tune is played (page: auTick). keeper, hi, fear: who keeps its shop, their two greetings and their line after a guard was killed (build 101). tale: what the Wayfarer tells, once.
   //   build    a hand-made ground builder in place of ground/coins (Long Bowl).
   //   price    the coins you must be holding for the town to appear (build 94; see townPick).
   // P.town (Tune: 'Next town') makes every town that one, for testing. All of it is a first pass for Justin to refine or replace.
   const TOWNS={
     firstbead:{name:'FIRST BEAD',price:0,accent:'#3d8a5f',course:'leap',mus:{},
       ground:m=>[[200,0.3],[110,0.3],[190,-0.14],[70,-0.14],[220,0.3],[110,0.3],[190,-0.14],[70,-0.14]],one:1,coins:[{top:0,dx:-150,h:62},{top:0,dx:0,h:96},{top:0,dx:150,h:62}],
-      hi:["Welcome, roller. Don't slow down on our account.",'First bead on the string, dear. Everyone starts here.'],
+      keeper:'THE THREADER',hi:['Another bead for the string. Have a look.','Every moment threads on somewhere. Spend yours here.'],fear:'That guard was a bead of ours. A quarter off. Please go.',
       tale:'Someone here was the first to leave the Line and come back down. Below, that leap is still in the air.'},
     decree:{name:'THE DECREE',price:0,accent:'#7a4aa8',course:'afternoon',mus:{loop:2},
       ground:m=>[[150,-0.22],[170,-0.22],[90,0.36],[330,0.36],[120,0.1]],one:1,coins:[{top:0,dx:-150,h:60},{top:0,dx:0,h:100},{top:0,dx:170,h:60}],
-      hi:["The king loved this day. We've had it ever since.",'Same hill as yesterday, dear. Same as tomorrow.'],
+      keeper:'THE DAY CLERK',hi:['By decree, the shop is open. It always is.','Same day, same stock. The king insisted.'],fear:'The decree says nothing about blades. A quarter off.',
       tale:'A king ordered one good afternoon never to end. Up here it ended anyway. Below, it is still going.'},
     longbowl:{name:'LONG BOWL',price:0,accent:'#4a63b0',course:'pendulum',mus:{tempo:0.8,semi:-5,leadEvery:2,bassVol:0.38,dim:true},build:()=>F.longbowl(),
-      hi:['We are slowing here, dear. Even the tune drags.','A blade stops a thing. Think before you carry one in here.','In heavy, out fast. It is the only hurry Long Bowl has left.'],
+      keeper:'THE RELIEF',hi:['I came to relieve the warrior. Too late. So I sell things.','The oath is below. The bargains are up here.'],fear:"You'd have made a better guard than him. A quarter off.",
       tale:'A warrior swore to hold this bowl until relieved. Nobody ever came. Below, the oath is still swinging.'},
     stair:{name:'STAIR',price:300,accent:'#2e8b96',course:'fall',mus:{semi:2,lift:true},
       ground:m=>[[50,-0.28],[45,-0.28],[56,0],[90,0],[50,-0.28],[45,-0.28],[56,0],[90,0],[50,-0.28],[45,-0.28],[56,0],[90,0],[80,0.32],[520,0.32]],
       one:2,coins:[{top:0,dx:20,h:56},{top:1,dx:20,h:78},{top:2,dx:20,h:100}],
-      hi:['The wizard climbed to see farther ahead. Nobody sees farther than you do.','He says weight is a choice. He has never once managed it.'],
+      keeper:'THE APPRENTICE',hi:["The wizard's things. He won't be needing them.",'He went up and never came down. Everything must go.'],fear:"Please don't tell the wizard. A quarter off.",
       tale:'The wizard reached the top step and found there was no next one. Below, he is still on his way down.'},
     metronome:{name:'METRONOME',price:450,accent:'#7d8a2e',course:'heart',mus:{tempo:1.1,tick:2.4,full:true},
       ground:m=>[[45,-0.22],[45,-0.22],[100,0.34],[110,0.34],[45,-0.22],[45,-0.22],[100,0.34],[110,0.34],[45,-0.22],[45,-0.22],[100,0.34],[110,0.34]],
       one:1,coins:[{top:0,dx:0,h:60},{top:1,dx:0,h:60},{top:2,dx:0,h:60}],
-      hi:['Hop on the tick, dear. Everyone here does.','We keep the count so the Line does not have to.'],
+      keeper:'THE COUNTER',hi:['One, two. Coins out, on the beat.','I count everything. Count with me.'],fear:"That's one guard fewer. A quarter off. One, two.",
       tale:'This town counts every beat so that none go missing. Below, there is one that was kept on purpose.'},
     remembering:{name:'THE REMEMBERING',price:600,accent:'#6f86a0',course:'thoughts',mus:{tempo:0.9,answer:true},
       ground:m=>[[300,0.1],[300,0.07],[300,0.1]],one:1,coins:[{f:0.15,h:64},{f:0.5,h:-1},{f:0.85,h:64}],
-      hi:["There's a coin under the line. We all see it. None of us can fall that way.",'They came back saying it was the same road every time.'],
+      keeper:'MAYBE',hi:['Are you sure? Have a look anyway.','Last time you nearly bought the other one.'],fear:"You'll wish you hadn't. A quarter off.",
       tale:'Someone here stood where the road split, chose, and wished they had not. Below, they are still choosing.'},
     hush:{name:'HUSH',price:900,accent:'#45408f',course:'breath',mus:{leadEvery:4,bassVol:0.2,tick:0.5},
       ground:m=>[[380,0.07],[70,0.42],[60,0.42],[60,-0.3],[50,-0.3],[70,0.07],[200,0.07]],one:1,coins:[{bot:0,dx:-170,h:70},{bot:0,dx:0,h:124},{bot:0,dx:170,h:70}],
-      hi:['Softly, dear. The whole town is holding it.','Jump high and say nothing.'],
+      keeper:'THE WHISPERER',hi:['quietly now. have a look.',"shh. the stock won't keep."],fear:'...a quarter off. no more noise.',
       tale:'Something was about to happen here, and everyone breathed in. Below, nobody has breathed out yet.'},
     thinplace:{name:'THIN PLACE',price:1200,accent:'#a8589e',course:'miss',mus:{tempo:0.9,drop:4,bassEvery:2},
       crest:0.007,ground:m=>[[260,0.08],[40,-0.3],[40,-0.3],[60,0.38],[50,0.38],[40,-0.3],[40,-0.3],[60,0.38],[60,0.38],[200,0.08]],one:1,coins:[{top:0,dx:0,h:62},{top:1,dx:0,h:62},{top:1,dx:170,h:96}],
-      hi:['The line is worn thin here. Keep low, dear.','It went by a tick away. We still flinch.'],
+      keeper:'THE MENDER',hi:['Mind the gap. I patch what I can.','The line wears thin here. So does the stock.'],fear:"I can't mend a guard. A quarter off.",
       tale:'A red thing came within a tick of this town, and missed. Below, it is still missing us, over and over.'},
     lull:{name:'LULL',price:1500,accent:'#3a9bc4',course:'hour',mus:{tempo:0.7,leadEvery:2},
       ground:m=>[[560,0.2],[560,-0.02]],one:1,coins:[{f:0.12,h:62},{f:0.5,h:62},{f:0.88,h:62}],
-      hi:['This is the quiet hour, dear. It comes round.','Nothing is chasing you here. Coast.'],
+      keeper:'THE HOUR-KEEPER',hi:['Nothing goes wrong here. Take your time.',"An hour is kept here. The goods aren't."],fear:'Well. Something went wrong after all. A quarter off.',
       tale:'An hour once passed here in which nothing went wrong. The town kept it. It is below, if you want it.'}};
   const TOWN_ORDER=['firstbead','decree','longbowl','stair','metronome','remembering','hush','thinplace','lull'];
   // WHICH TOWN COMES (build 94, Justin's rule). A town has a PRICE: the coins you must be HOLDING for it to appear, every time, not only
@@ -1419,7 +1427,7 @@ function createSim(seed,P,packs){
   // shop:{name,price,say} is locked, and never dealt, until it has been bought; so anything an add-on brings can be sold by saying
   // its price. sell() offers something that is not a card. Unlocks last for the game being played.
   const UPSAY=['','more tricks, sooner again','more height, sooner again','longer, sooner again'];
-  // FEAR. Kill one of Granny's guards and she hears of it: a quarter off everything at her next stall, and she trembles while you shop.
+  // FEAR. Kill a town's guard and its keeper hears of it: a quarter off everything at the next stall, and the keeper trembles while you shop.
   const disc=p=>r.fear?Math.round(p*0.75/5)*5:p;
   function sell(o){SHOP.push(o)}
   function shop(){const out=[];for(const i of[1,2,3])if(r.lv[i]<MAXLV)out.push({key:'up'+i,name:PNAME[i],line:'level '+(r.lv[i]+1),say:UPSAY[i],price:disc(upCost(i))});
@@ -1831,7 +1839,17 @@ function tip(key,text,btn,kind,who){if(tipped[key]||!tutorial)return;tipped[key]
 // THE WORDS. The game explains almost nothing: two thumbs, and the card at the bottom of the screen shows the shapes. What text there
 // is belongs to the world, spoken by the people who ride the Line. NPC: who they are. STORY: what the Wayfarer says, one line every
 // few minutes, in order. Change the words here; nothing else needs to know.
-const NPC={granny:{name:'GRANNY LOOP'},wayfarer:{name:'THE WAYFARER'},herald:{name:'THE HERALD'}};
+// THE KEEPERS (build 101; Granny Loop retired). Each named town has its own shopkeeper: keeper, hi (two greetings) and fear (said after
+// you killed a guard: the quarter off) in its entry in the sim's TOWNS. A plain shop has THE PEDLAR. Tune 'Town keepers' off: everyone
+// is the Pedlar. Every keeper is the same body on one wheel; each differs by one thing on the head and one thing carried, and the
+// carried thing wears the town's colour (never red). The replies to a tap on the stall are shared by all of them (shopTap).
+const PEDLAR={name:'THE PEDLAR',hi:['Roll with me a while. Coins for comforts?',"The road's quiet. Have a look."],fear:'I heard about the guard. A quarter off. Everything.'};
+const NPC={wayfarer:{name:'THE WAYFARER'},herald:{name:'THE HERALD'},pedlar:{name:PEDLAR.name}};
+for(const k in sim.towns)NPC['k_'+k]={name:sim.towns[k].keeper,tk:k};
+let keepersOn=true,shopTown='';
+const isKeeper=w=>w==='pedlar'||/^k_/.test(w||'');
+const keeperFor=tk=>keepersOn&&tk&&sim.towns[tk]&&sim.towns[tk].keeper?'k_'+tk:'pedlar';
+const keeperLines=who=>who==='pedlar'?PEDLAR:sim.towns[NPC[who].tk];
 const OPENING='A round one, and rolling already. Left thumb leans you heavy. Right thumb leaps. The Line will teach you the rest.';
 const STORY=['They say the Line was drawn in one stroke, and whoever drew it never lifted the pen.',
   'There is a rider out here who copies anyone it meets. Never show it the same trick twice.',
@@ -1840,28 +1858,47 @@ const STORY=['They say the Line was drawn in one stroke, and whoever drew it nev
   'I took the high road once. Came back with stories and no hat.',
   'Somewhere ahead the Line ties itself in a Knot. Things live in knots.',
   'Keep rolling. Whatever stops out here becomes part of the scenery.',
-  'Granny Loop has sold from that wheel since before the first fork. Do not haggle.',
+  'Every town keeps its own shop, and its own keeper. The Pedlar keeps the road between. Do not haggle.',
   'Some say the Line has an end. I have only ever found more of it.'];
-const SHOPHI=['Roll with me a while, dear. Coins for comforts?','Still rolling? Good. I have a few things in the pack.','Quick now. My wheel is not what it was.','Fresh wares, and the road is quiet. Have a look.'];
-// builds 89/90: in a town with a name she greets with one of the town's own lines (hi, in the sim's TOWNS)
 const townNow=()=>{const pc=sim.pieces[sim.r.pi];return(pc&&pc.townK)||sim.D.townK||''};
-const SHOPFEAR=['Oh! It is you. A quarter off, dear, anything. Just keep that blade low.','I heard about my guard. Everything is a quarter off. Everything.','No trouble here, rider. Cheaper for you today. Much cheaper.'];
-const SHOPBUY=['A fine choice, dear.','That one has served me well.','Mind how you go with it.'];
+const SHOPBUY=['Good choice.','Mind how you go with it.'];
 let storyI=0,storyT=0,storyGap=150,shopLine='',shopFear=false;
 function openNotes(){tip('o1',OPENING,null,'open','wayfarer')}
 // each of them is circles and lines on one wheel. Drawn the same in the world and in the corner of the story box.
 function drawNPC(g,who,x,y,k,ph){
-  const ink='#12202c',snow='#f6f7f9',gold='#f2c230',red='#d7263d',ci=(cx,cy,rr,f)=>{g.beginPath();g.arc(x+cx*k,y+cy*k,rr*k,0,7);if(f){g.fillStyle=f;g.fill()}g.stroke()},li=(a,b,c,d)=>{g.beginPath();g.moveTo(x+a*k,y+b*k);g.lineTo(x+c*k,y+d*k);g.stroke()};
+  const ink='#12202c',snow='#f6f7f9',gold='#f2c230',tk=(NPC[who]||{}).tk||'',acc=tk?sim.towns[tk].accent:gold,t=-ph/14;   // t: seconds (the wheel turns at 14 a second)
+  if(tk==='hush')k*=0.82;                                                                       // the Whisperer is drawn smaller
+  const ci=(cx,cy,rr,f)=>{g.beginPath();g.arc(x+cx*k,y+cy*k,rr*k,0,7);if(f){g.fillStyle=f;g.fill()}g.stroke()},li=(a,b,c,d)=>{g.beginPath();g.moveTo(x+a*k,y+b*k);g.lineTo(x+c*k,y+d*k);g.stroke()};
+  const stick=(a,b,c,d,w)=>{g.lineWidth=(w+2.4)*k;g.strokeStyle=ink;li(a,b,c,d);g.lineWidth=w*k;g.strokeStyle=acc;li(a,b,c,d);g.strokeStyle=ink;g.lineWidth=2*k};   // a carried thing in the town's colour, outlined
   g.strokeStyle=ink;g.lineWidth=2*k;g.lineCap='round';
+  if(who==='pedlar')ci(-14,-29,9,'#b08a5a');                                                   // the pack, on the back
   ci(0,-7,7,snow);li(-7*Math.cos(ph),-7-7*Math.sin(ph),7*Math.cos(ph),-7+7*Math.sin(ph));        // the wheel
-  ci(0,-25,11,who==='herald'?'#2f6db5':snow);                                  // red is for enemies: the herald wears blue
-  ci(2,-42,7,snow);                                       // body and head
-  if(who==='granny'){ci(-5,-48,3.2,snow);g.lineWidth=1.4*k;ci(0,-42,2.2);ci(5.5,-42,2.2);li(-9,-30,9,-22);g.lineWidth=2*k;        // a bun, spectacles, a shawl
-    li(8,-30,26,-54);for(const[t,d]of[[0.45,9],[0.72,12],[1,8]]){const px=8+18*t,py=-30-24*t;g.lineWidth=1.2*k;li(px,py,px,py+d);ci(px,py+d+3,3,gold);g.lineWidth=2*k}}   // her pole of wares
+  if(tk==='lull'){ci(0,-22,9,snow);ci(0,-39,9,snow)}                                              // the Hour-keeper: head and body pinched into two circles, like an hourglass
+  else{ci(0,-25,11,who==='herald'?'#2f6db5':snow);ci(tk==='remembering'?-2:2,-42,7,snow)}       // body and head (red is for enemies: the herald wears blue)
+  if(who==='pedlar'){li(8,-30,26,-54);for(const[q,d]of[[0.45,9],[0.72,12],[1,8]]){const px=8+18*q,py=-30-24*q;g.lineWidth=1.2*k;li(px,py,px,py+d);ci(px,py+d+3,3,gold);g.lineWidth=2*k}   // Granny's old pole of wares
+    g.beginPath();g.arc(x+2*k,y-48*k,5.5*k,Math.PI,0);g.fillStyle=snow;g.fill();g.stroke();li(-4,-48,13,-48)}   // and a low cap with a peak
+  else if(tk==='firstbead'){li(2,-49,-1,-55);ci(-2,-57,2,snow);                                  // the Threader: a thread tied in the hair
+    g.lineWidth=1.4*k;li(-8,-34,10,-16);g.lineWidth=2*k;for(let i=0;i<5;i++)ci(-8+4.5*i,-34+4.5*i,2.7,acc)}   // a string of beads over one shoulder
+  else if(tk==='decree'){li(-7,-48,11,-48);g.beginPath();g.rect(x-3*k,y-64*k,10*k,16*k);g.fillStyle=snow;g.fill();g.stroke();   // the Day Clerk: a tall flat hat
+    stick(13,-36,17,-18,5);ci(13,-36,2.6,snow);ci(17,-18,2.6,snow)}                               // a rolled scroll
+  else if(tk==='longbowl'){g.beginPath();g.arc(x+2*k,y-43*k,8*k,Math.PI,0);g.fillStyle=snow;g.fill();g.stroke();li(-7,-43,11,-43);li(7,-43,7,-37);   // the Relief: a helmet with a nose guard
+    stick(-8,-21,-21,-5,3.5);ci(-8,-21,2.6,snow)}                                                // an empty scabbard
+  else if(tk==='stair'){g.beginPath();g.moveTo(x-11*k,y-45*k);g.lineTo(x+15*k,y-45*k);g.lineTo(x+3*k,y-80*k);g.closePath();g.fillStyle=snow;g.fill();g.stroke();li(-14,-45,18,-45);   // the Apprentice: a pointed hat far too big
+    g.lineWidth=1.6*k;li(11,-23,21,-40);g.lineWidth=2*k;ci(22,-42,3.8,acc)}                      // the wizard's wand
+  else if(tk==='metronome'){const a=0.55*Math.sin(t*Math.PI*2),sx=Math.sin(a),cy=Math.cos(a);li(2,-49,2+17*sx,-49-17*cy);ci(2+11*sx,-49-11*cy,2.4,snow);   // the Counter: a rod on the head that ticks side to side
+    stick(11,-36,14,-14,4);g.lineWidth=1.4*k;for(const q of[0.3,0.5,0.7])li(11+3*q-3,-36+22*q,11+3*q+3,-36+22*q);g.lineWidth=2*k}   // a notched tally stick
+  else if(tk==='remembering'){g.fillStyle=ink;g.beginPath();g.arc(x-6*k,y-43*k,1.3*k,0,7);g.fill();li(-9,-41,-11,-40);   // Maybe: the head turned to look back
+    g.lineWidth=1.6*k;li(10,-26,16,-36);li(16,-36,12,-44);li(16,-36,22,-42);g.lineWidth=2*k;ci(12,-46,3,acc);ci(22,-44,3,acc)}   // a twig with two choices on it
+  else if(tk==='hush'){g.beginPath();g.moveTo(x-5*k,y-40*k);g.lineTo(x+9*k,y-40*k);g.lineTo(x+8*k,y-36*k);g.lineTo(x-4*k,y-36*k);g.closePath();g.fillStyle=snow;g.fill();g.stroke();li(-4,-38,-11,-31);li(-4,-37,-9,-28);   // the Whisperer: a scarf over the mouth, two ends hanging
+    g.lineWidth=3.5*k;li(12,-20,12,-32);g.lineWidth=2*k;ci(12,-35,2.6,acc)}                     // a small candle
+  else if(tk==='thinplace'){g.lineWidth=1.4*k;ci(6,-42,2.6);g.lineWidth=2*k;                    // the Mender: an eyeglass
+    g.lineWidth=1.5*k;li(10,-24,21,-46);ci(21,-46,1.4);g.strokeStyle=acc;g.lineWidth=2*k;ci(15,-31,6);g.strokeStyle=ink}   // a needle and a loop of thread
+  else if(tk==='lull'){g.lineWidth=2.6*k;li(-8,-48,8,-48);li(-8,-13,8,-13);g.lineWidth=2*k;       // the Hour-keeper: the hourglass's top and base
+    ci(14,-24,5.5,acc);g.lineWidth=1.4*k;li(14,-24,14,-28);li(14,-24,17,-24);g.lineWidth=2*k}     // a round clock face
   else if(who==='herald'){li(9,-42,22,-48);ci(24,-49,3.5,gold);li(-4,-50,8,-50)}                // a horn and a flat cap
-  else{li(-8,-47,12,-47);ci(2,-52,3,snow);li(14,-4,14,-56);li(-9,-36,-20,-31)}                  // a hat, a staff, a scarf blown back
+  else if(who==='wayfarer'){li(-8,-47,12,-47);ci(2,-52,3,snow);li(14,-4,14,-56);li(-9,-36,-20,-31)}   // a hat, a staff, a scarf blown back
 }
-function sayPanel(who,text){tipEl.textContent='';const top=document.createElement('div');top.className='npc';const tx=document.createElement('div'),nm=document.createElement('em'),sp=document.createElement('span');nm.textContent=NPC[who].name+(who==='granny'&&shopFear?' \u00b7 FEAR':'');sp.textContent=text;tx.appendChild(nm);tx.appendChild(sp);top.appendChild(tx);tipEl.appendChild(top)}
+function sayPanel(who,text){tipEl.textContent='';const top=document.createElement('div');top.className='npc';const tx=document.createElement('div'),nm=document.createElement('em'),sp=document.createElement('span');nm.textContent=NPC[who].name+(isKeeper(who)&&shopFear?' \u00b7 FEAR':'');sp.textContent=text;tx.appendChild(nm);tx.appendChild(sp);top.appendChild(tx);tipEl.appendChild(top)}
 function noteTick(){
   const r=sim.r,D=sim.D;for(const t of sim.told.splice(0))tip('s_'+t.key,t.text,null,'story',NPC[t.who]?t.who:'wayfarer');
   D.panel=!!noteUp&&!tipEl.hidden;                                    // build 98: the sim is told when a panel is open, so that no wall or guard can touch the rider behind it
@@ -1874,7 +1911,7 @@ function noteTick(){
   // guard, if there is one) must be behind you first. Before this, a fast rider could ride on past the wall for a long time.
   const pc=sim.pieces[r.pi],st=D.stop;if(pc.ph!=='pause'||(st&&st.bar&&!pc.ready)||((D.gate||r.time-(D.guardT||-9)<0.5)&&notes[0].kind==='shop'))return;          // on the calm ground past the barrier
   noteUp=notes.shift();if(noteUp.who==='herald'&&!isRumour(noteUp)&&(sim.D.enc||!sim.D.warned)){noteUp=null;return}          // a warning that arrives after the fact is not worth saying
-  if(noteUp.kind==='shop'){if(!shopCan()||!shopRoll()){noteUp=null;shopQueued=false;return}noteUp.who='granny';shopFear=!!r.fear;{const th=(sim.towns[townNow()]||{}).hi,L=shopFear?SHOPFEAR:th||SHOPHI;shopLine=L[(Math.random()*L.length)|0]}shopDraw();shopTouch=performance.now()}
+  if(noteUp.kind==='shop'){if(!shopCan()||!shopRoll()){noteUp=null;shopQueued=false;return}shopTown=townNow();noteUp.who=keeperFor(shopTown);shopFear=!!r.fear;{const K=keeperLines(noteUp.who);shopLine=shopFear?K.fear:K.hi[(Math.random()*K.hi.length)|0]}shopDraw();shopTouch=performance.now()}
   else{sayPanel(noteUp.who||'wayfarer',noteUp.text);const sm=document.createElement('small');sm.textContent='tap';tipEl.appendChild(sm)}
   tipEl.hidden=false;tipBtn=noteUp.btn;if(tipBtn)tipBtn.classList.add('nudge');sfx('note')}
 // THE BUTTON TEST. Four placements of the three power buttons, 45 seconds of real riding each. A button lights up (FLOW or MEGA as
@@ -1912,8 +1949,8 @@ addEventListener('load',()=>{document.getElementById('b_place').onclick=ptStart;
 // once every 100 seconds. It closes only when 'ride on' is tapped.
 const SHOPSAY=['','more tricks, sooner again','more height, sooner again','lasts longer'];let shopQueued=false,shopT=-1e9,shopTouch=0,shopSig='';
 const shopCan=()=>sim.shop().some(o=>!o.lock&&sim.r.coins>=o.price);
-// THE STALL'S STOCK (build 71). Granny does not carry everything every time: four offers at most, drawn by chance when the stall
-// opens and fixed until you ride on. Nothing moves when something is bought. Tapping anything makes Granny hold it up.
+// THE STALL'S STOCK (build 71). A keeper does not carry everything every time: four offers at most, drawn by chance when the stall
+// opens and fixed until you ride on. Nothing moves when something is bought. Tapping anything makes the keeper hold it up.
 //   shield 80%   torch 60% (until you carry one)   one power upgrade 50% (FLOW, MEGA, RUSH in turn)   sword 40%   one unlock 35%
 // Only things you could buy take a place: nothing you already hold in full, nothing still locked behind a score. There are always
 // at least two offers when two exist. The torch is certain by the second stall if it has not been offered yet; the simulation is
@@ -1929,7 +1966,7 @@ function shopRoll(){const r=sim.r,D=sim.D,all=sim.shop(),ok=k=>all.some(o=>o.key
   for(const k of[up,'torch','sword',unk,'shield']){if(pick.length>=2)break;if(k&&ok(k)&&pick.indexOf(k)<0)pick.push(k)}   // never a bare stall; the shield is the last thing used to fill one, so it stays 'usually'
   while(pick.length>4)pick.splice(pick.indexOf(unk)>=0?pick.indexOf(unk):pick.length-1,1);
   // Build 83: once the game has stopped on resting ground for her, she never rolls on by. If nothing drawn is affordable, the cheapest
-  // thing you can afford goes on the stall in place of the dearest. (Before, she left, the hold ended, and the shop had to start over with
+  // thing you can afford goes on the stall in place of the dearest. (Before, the keeper left, the hold ended, and the shop had to start over with
   // another calm stretch and another town wall: the long wait after the first wall.)
   const pr=k=>{const o=all.find(q=>q.key===k&&!q.lock);return o?o.price:1e9};
   if(!pick.some(k=>r.coins>=pr(k))){const can=all.filter(o=>!o.lock&&r.coins>=o.price).sort((a,b)=>a.price-b.price)[0];if(!can)return false;
@@ -1937,7 +1974,7 @@ function shopRoll(){const r=sim.r,D=sim.D,all=sim.shop(),ok=k=>all.some(o=>o.key
   const order=['up1','up2','up3','torch','shield','sword'];shopStock=pick.sort((a,b)=>(order.indexOf(a)+1||9)-(order.indexOf(b)+1||9));
   D.shops=(D.shops||0)+1;if(pick.indexOf('torch')>=0)D.torchSeen=true;shopN++;return true}
 function shopDraw(){const r=sim.r,all=sim.shop(),mk=(key,html,no)=>{const b=document.createElement('button');b.dataset.buy=key;if(no)b.className='no';b.innerHTML=html;return b};
-  sayPanel('granny',shopLine);const r1=document.createElement('div'),r2=document.createElement('div');r1.className=r2.className='row';
+  sayPanel(noteUp.who,shopLine);if(showTHead&&shopTown&&sim.towns[shopTown])tipEl.insertBefore(townHead(shopTown),tipEl.firstChild);const r1=document.createElement('div'),r2=document.createElement('div');r1.className=r2.className='row';
   const lk=o=>fmtN(o.lock)+'/min';
   for(const k of shopStock){const o=all.find(q=>q.key===k),no=!o||o.lock||r.coins<o.price;
     if(/^up[123]$/.test(k))r1.appendChild(mk(k,'<b>'+sim.PNAME[+k[2]]+'</b>'+(o?o.line+'<br>'+o.price+' coins':'top level'),no));
@@ -1945,12 +1982,12 @@ function shopDraw(){const r=sim.r,all=sim.shop(),mk=(key,html,no)=>{const b=docu
     else{const nm=(sim.catalogue().find(q=>q.key===k)||{name:k.toUpperCase()}).name;r1.appendChild(mk(k,'<b>'+nm+'</b>'+(o?(o.lock?lk(o):o.price+' coins'):'sold'),no))}}
   const g=document.createElement('button');g.className='go';g.dataset.go=1;g.innerHTML='<b>ride on</b>';r2.appendChild(g);tipEl.appendChild(r1);tipEl.appendChild(r2);shopSig=r.coins+'|'+all.map(o=>o.key).join()+'|'+r.lv.join()+'|'+shopLine}
 function shopTap(b){const r=sim.r,key=b.dataset.buy,o=sim.shop().find(q=>q.key===key);npcIcon={key,t:performance.now()};
-  if(!o)shopLine=/^up/.test(key)?'That one is as good as I can make it, dear.':key==='shield'?'Two is all you can carry, dear.':key==='sword'?'One sword at a time. You only have the one wheel.':key==='torch'?'It is still burning, dear. One is plenty.':'All gone, that one.';
-  else if(o.lock)shopLine='Ride a best of '+fmtN(o.lock)+' a minute, dear, and I will have it for you.';
-  else if(r.coins<o.price)shopLine='That is '+o.price+' coins, dear. You have '+r.coins+'.';
+  if(!o)shopLine=/^up/.test(key)?"That's as good as it gets.":key==='shield'?'Two is all you can carry.':key==='sword'?'One sword at a time. You only have the one wheel.':key==='torch'?"It's still burning. One is plenty.":'Sold out.';   // build 101: neutral, shared by every keeper
+  else if(o.lock)shopLine='Ride a best of '+fmtN(o.lock)+" a minute and I'll have it for you.";
+  else if(r.coins<o.price)shopLine="That's "+fmtN(o.price)+". You're carrying "+fmtN(r.coins)+'.';
   else{buyFlag=key;shopLine=SHOPBUY[(Math.random()*SHOPBUY.length)|0]}
   shopDraw()}
-// what each thing for sale looks like, held up over Granny's head when its button is tapped: circles and lines, like everything else
+// what each thing for sale looks like, held up over the keeper's head when its button is tapped: circles and lines, like everything else
 function drawIcon(g,key,x,y){const ink='#12202c',gold='#f2c230',teal='#1b8a9e',ci=(cx,cy,rr,f)=>{g.beginPath();g.arc(x+cx,y+cy,rr,0,7);if(f){g.fillStyle=f;g.fill()}g.stroke()},li=(a,b,c,d)=>{g.beginPath();g.moveTo(x+a,y+b);g.lineTo(x+c,y+d);g.stroke()};
   g.strokeStyle=ink;g.lineWidth=2;g.lineCap='round';ci(0,0,24,'#f6f7f9');
   if(key==='yo'){ci(-6,-8,7,'#f6f7f9');li(-2,-2,8,10);ci(9,12,4,gold)}
@@ -1965,7 +2002,7 @@ function drawIcon(g,key,x,y){const ink='#12202c',gold='#f2c230',teal='#1b8a9e',c
 function shopTick(){const r=sim.r,now=performance.now();
   if(started&&r.time>25&&!shopQueued&&!(noteUp&&noteUp.kind==='shop')&&now-shopT>100000&&shopCan()){shopQueued=true;notes.push({key:'shop',kind:'shop',text:'',btn:null})}
   if(noteUp&&noteUp.kind==='shop'){if(shopSig!==r.coins+'|'+sim.shop().map(o=>o.key).join()+'|'+r.lv.join()+'|'+shopLine)shopDraw()}}
-function shopClose(){shopT=performance.now();shopQueued=false;if(shopFear){sim.fearDone();shopFear=false}noteAck()}
+function shopClose(){shopT=performance.now();shopQueued=false;if(shopFear){sim.fearDone();shopFear=false}const tk=shopTown;shopTown='';noteAck();afterShop(tk)}
 function noteAck(){if(!noteUp)return;if(noteUp.who==='herald'&&!isRumour(noteUp)&&sim.D.warned===1)sim.D.warned=2;noteUp=null;noteT=performance.now();tipEl.hidden=true;tipEl.style.bottom='';if(tipBtn){tipBtn.classList.remove('nudge');tipBtn=null}
   if(!(notes[0]&&notes[0].kind==='open')){noteHold=false;sim.hold(false)}}
 tipEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sim.D.lastInput=sim.r.time;   // build 86: a tap on the shop or a speaker counts as a touch, so shopping or reading never drops the game into the pause
@@ -2026,6 +2063,7 @@ document.getElementById('c_scene').addEventListener('change',e=>{showScene=e.tar
 {const el=document.getElementById('c_town');for(const k in sim.towns){const o=document.createElement('option');o.value=k;o.textContent=sim.towns[k].name.charAt(0)+sim.towns[k].name.slice(1).toLowerCase();el.appendChild(o)}
   el.addEventListener('change',e=>{P.town=e.target.value});document.getElementById('c_threes').addEventListener('change',e=>{P.threes=e.target.checked})}   // builds 89/90, a test aid: the next town, and every one after, is the one chosen
 document.getElementById('c_rod').addEventListener('change',e=>{showRod=e.target.checked});
+for(const[id,f]of[['c_tname',v=>showTName=v],['c_thead',v=>showTHead=v],['c_tline',v=>showTLine=v],['c_keep',v=>keepersOn=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
 addEventListener('load',()=>{document.getElementById('c_snd').addEventListener('change',e=>{MOD.on=e.target.checked});document.getElementById('c_mus').addEventListener('change',e=>{MOD.musicOn=e.target.checked});
   for(const[k,id]of MX)document.getElementById(id).addEventListener('change',e=>{MOD[k]=e.target.checked});
   for(const k of['music','sfx','tempo','bright','soft','echo']){const sl=document.getElementById('s_m_'+k),o=document.getElementById('o_m_'+k);sl.value=MOD[k];o.textContent=MOD[k];sl.addEventListener('input',()=>{MOD[k]=+sl.value;o.textContent=sl.value})}});
@@ -2301,17 +2339,19 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // SETTINGS. Tune and music sliders are never saved: every page load starts at the defaults. The only setting kept on the device is
 // sound edits from the Sounds editor, and a new build clears those too, so every build starts clean. Progress (belt, lifetime
 // points, best per minute, course bests) is not a setting and is kept until "Reset progress" in Tune (build 95) erases it. "Reset to defaults" in Tune puts every setting back mid-game.
-const BUILD=88;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+// BUILD is the one place the page keeps its build number (build 100): the Tune label and bug reports read it. tests/build1.js fails
+// if README.md disagrees or docs/builds has no note for it.
+const BUILD=101;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
-  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');
+  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(!showTName)out.push('town name off');if(!showTHead)out.push('town header off');if(!showTLine)out.push('course line off');if(!keepersOn)out.push('keepers off');
   if((document.body.dataset.lay||'A')!=='A')out.push('buttons '+document.body.dataset.lay);const n=soundsEdited();if(n)out.push(n+' sounds edited');return out}
 function resetDefaults(){
   for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail']){P[k]=DEF[k];document.getElementById('s_'+k).value=DEF[k];document.getElementById('o_'+k).textContent=DEF[k]}
   Object.assign(MOD,MOD0);for(const k of['music','sfx','tempo','bright','soft','echo']){document.getElementById('s_m_'+k).value=MOD[k];document.getElementById('o_m_'+k).textContent=MOD[k]}
   for(const k in SOUNDS0)Object.assign(SOUNDS[k],JSON.parse(JSON.stringify(SOUNDS0[k])));try{localStorage.removeItem('shapeRider.sounds')}catch(_){}
-  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true]].concat(MX.map(([k,id])=>[id,MOD0[k]]))){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
+  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_tname',true],['c_thead',true],['c_tline',true],['c_keep',true]].concat(MX.map(([k,id])=>[id,MOD0[k]]))){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
   setLay('A');const b=document.getElementById('b_defaults');b.textContent='Defaults restored';setTimeout(()=>b.textContent='Reset to defaults',1400)}
 document.getElementById('b_defaults').onclick=resetDefaults;
 function panelOpen(kind){if(PT)return;auStart();
@@ -2500,6 +2540,7 @@ function courseHud(MX,W,H){const r=sim.r,D=sim.D,c=D.course,run=!!(c&&c.t0>0&&c.
   if(D.courseN<courseSeen)courseSeen=D.courseN;
   if(D.courseRes&&D.courseN!==courseSeen){courseSeen=D.courseN;const q=D.courseRes;setTimeout(()=>courseRoll(q.k),0);const co=sim.courses[q.k],sc=q.score,was=courseBest(q.id),best=sc>was;
     if(best){SAVE.courses[q.id]={best:sc,ghost:ghostRec&&ghostRec.id===q.id?ghostRec.pts.slice(0,1400):[]};saveT=0}
+    else if(!SAVE.courses[q.id]){SAVE.courses[q.id]={best:0,ghost:[]};saveT=0}                                    // build 101: ridden, even for nothing, is no longer 'unridden'
     let m=-1;co.medals.forEach((v,i)=>{if(sc>=v)m=i});courseShow={t:performance.now(),sc,was,best,m,co};sfx(best||m>=0?'belt':'land');buzz(best?80:30)}
   const dots=(x,y,sc,rad,co)=>{MEDALS.forEach((q,i)=>{ctx.beginPath();ctx.arc(x+(i-1)*rad*3,y,rad,0,7);ctx.fillStyle=sc>=co.medals[i]?q[1]:'rgba(0,0,0,0)';ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke()})};
   const title=(co,y,al)=>{ctx.globalAlpha=al;ctx.textAlign='center';ctx.fillStyle=C.ink;ctx.font='700 21px '+FONT;ctx.fillText(co.name,MX,y);ctx.font='13px '+FONT;ctx.fillText(co.sub,MX,y+21);ctx.globalAlpha=1};
@@ -2525,6 +2566,37 @@ function courseHud(MX,W,H){const r=sim.r,D=sim.D,c=D.course,run=!!(c&&c.t0>0&&c.
     ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.font='700 12px '+FONT;ctx.fillText(q.co.name,MX,y0+14);ctx.font='700 28px '+FONT;ctx.fillText(fmtN(q.sc),MX,y0+42);dots(MX,y0+68,q.sc,6,q.co);
     ctx.font=(q.best?'700 ':'')+'12px '+FONT;ctx.fillStyle=q.best?C.ink:C.mute;ctx.fillText(q.best?(q.was?'new best (was '+fmtN(q.was)+')':'first best'):'best '+fmtN(q.was),MX,y0+85);ctx.globalAlpha=1}}
   ctx.textAlign='left'}
+// THE TOWN ON SCREEN (build 101). Three labels and nothing more, all for named towns only (a plain shop shows none, which is how you
+// know it is not a town). 1: the town's name, large, in its colour, in the lower middle (where a course shows its clock; free in a
+// town) from when its wall comes into view until the shop opens. 2: a strip across the top of the shop panel (townHead, from shopDraw).
+// 3: after 'ride on', 'Below: <course> · <status>' in the lower middle, until the course's own title on the climb to the fork takes over
+// (courseHud, build 80), so the two never show together. Status: 'unridden', or the best medal as a disc, 'best N · gold N'.
+// Tune: 'Town name at wall', 'Town header in shop', 'Course line after shop'.
+let townTag=null,townLine=null,showTName=true,showTHead=true,showTLine=true;const tagSeen=new WeakSet();
+const tcase=n=>n.split(' ').map(w=>w[0]+w.slice(1).toLowerCase()).join(' ');
+const townCourse=tk=>sim.courses.find(c=>c.town===tk)||null;
+function courseStatus(co){const rec=SAVE.courses[co.id];if(!rec)return{m:-1,txt:'unridden'};const b=rec.best||0;let m=-1;co.medals.forEach((v,i)=>{if(b>=v)m=i});return{m,txt:'best '+fmtN(b)+' \u00b7 gold '+fmtN(co.medals[2])}}
+function townHead(tk){const TW=sim.towns[tk],co=townCourse(tk),d=document.createElement('div');d.className='th';
+  const a=document.createElement('b');a.textContent=TW.name;a.style.color=TW.accent;d.appendChild(a);
+  if(co){const sp=document.createElement('span'),st=courseStatus(co);sp.textContent='Below: '+tcase(co.name)+' \u00b7 ';
+    if(st.m>=0){const i=document.createElement('i');i.style.background=MEDALS[st.m][1];sp.appendChild(i)}sp.appendChild(document.createTextNode(st.txt));d.appendChild(sp)}
+  return d}
+function afterShop(tk){if(!tk||!sim.towns[tk])return;const k=sim.courses.findIndex(c=>c.town===tk);if(k<0||sim.D.courseTown!==k)return;townLine={k,t:performance.now(),out:0}}
+function townHud(MX,W,H){const D=sim.D,r=sim.r,now=performance.now(),shopUp=!!(noteUp&&noteUp.kind==='shop'&&!tipEl.hidden),panel=!tipEl.hidden,Y=H-100;   // any open panel covers the lower middle: both labels wait behind it
+  for(const e of sim.ents)if(e.kind==='townwall'&&e.tk&&!e.done&&!tagSeen.has(e)&&e.x-40<camX+viewW){tagSeen.add(e);townTag={e,tk:e.tk,t:now,out:0}}
+  ctx.save();ctx.textBaseline='middle';ctx.lineJoin='round';
+  if(townTag){const q=townTag;if(!q.out&&(shopUp||q.e.done||(q.e.met&&r.x-q.e.x>2500)||now-q.t>20000))q.out=now;
+    const a=q.out?1-(now-q.out)/500:Math.min(1,(now-q.t)/350);
+    if(q.out&&a<=0)townTag=null;else if(showTName&&!D.course&&!panel){const TW=sim.towns[q.tk];ctx.globalAlpha=a;ctx.textAlign='center';ctx.font='700 30px '+FONT;
+      ctx.lineWidth=6;ctx.strokeStyle=C.paper;ctx.strokeText(TW.name,MX,Y);ctx.fillStyle=TW.accent;ctx.fillText(TW.name,MX,Y)}}
+  if(townLine){const q=townLine,ah=D.courseAhead,co=sim.courses[q.k];
+    if(!q.out&&(D.course||(ah&&r.x>ah.x0-700)||(D.courseTown!==q.k&&!ah)||now-q.t>120000))q.out=now;
+    const a=q.out?1-(now-q.out)/400:Math.min(1,(now-q.t)/400);
+    if(q.out&&a<=0)townLine=null;else if(showTLine&&!panel&&!D.enc){const st=courseStatus(co),p1='Below: '+tcase(co.name)+'  \u00b7  ',p2=st.txt,dr=st.m>=0?15:0;
+      ctx.globalAlpha=a;ctx.textAlign='left';ctx.font='700 14px '+FONT;const w1=ctx.measureText(p1).width,w2=ctx.measureText(p2).width,x0=MX-(w1+dr+w2)/2;
+      ctx.lineWidth=4;ctx.strokeStyle=C.paper;ctx.strokeText(p1,x0,Y);ctx.strokeText(p2,x0+w1+dr,Y);ctx.fillStyle=C.ink;ctx.fillText(p1,x0,Y);ctx.fillText(p2,x0+w1+dr,Y);
+      if(dr){ctx.beginPath();ctx.arc(x0+w1+5,Y,5.5,0,7);ctx.fillStyle=MEDALS[st.m][1];ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke()}}}
+  ctx.restore()}
 // A coin flying home grows a little on the way. (Build 77 drew a clock hand on it; build 79 took the hands off. What gold IS in this world is
 // said by the Wayfarer instead: see STORY.)
 function coinGot(p,c,sx,sy){
@@ -2726,7 +2798,7 @@ function draw(dt){
   // ---- screen space ----
   {const who=noteUp&&noteUp.who&&!tipEl.hidden?noteUp.who:null;if(who&&(!npcW||npcW.who!==who))npcW={who,off:900};
     if(npcW){const tgo=who?165:1500;npcW.off+=(tgo-npcW.off)*(1-Math.exp(-dt*(who?3:1.6)));if(!who&&npcW.off>1200)npcW=null;
-      else{const ax=r.x+npcW.off;let ay=null;try{ay=sim.groundY(ax)}catch(e){}if(ay!=null&&isFinite(ay)){ctx.save();const fr=shopFear&&npcW.who==='granny';drawNPC(ctx,npcW.who,ax+(fr?2.2*Math.sin(r.time*53):0),ay-2+1.5*Math.sin(r.time*9),1.15,-r.time*14);if(fr){ctx.fillStyle='#d7263d';ctx.font='700 12px '+FONT;ctx.textAlign='center';ctx.fillText('FEAR',ax,ay-82)}if(npcIcon&&who==='granny'){const k=(performance.now()-npcIcon.t)/2600;if(k>=1)npcIcon=null;else{ctx.globalAlpha=Math.min(1,5*(1-k));drawIcon(ctx,npcIcon.key,ax+34,ay-104-6*Math.sin(k*9));ctx.globalAlpha=1}}ctx.restore()}}}}
+      else{const ax=r.x+npcW.off;let ay=null;try{ay=sim.groundY(ax)}catch(e){}if(ay!=null&&isFinite(ay)){ctx.save();const fr=shopFear&&isKeeper(npcW.who);drawNPC(ctx,npcW.who,ax+(fr?2.2*Math.sin(r.time*53):0),ay-2+1.5*Math.sin(r.time*9),1.15,-r.time*14);if(fr){ctx.fillStyle=C.ink;ctx.font='700 12px '+FONT;ctx.textAlign='center';ctx.fillText('FEAR',ax,ay-82)}if(npcIcon&&isKeeper(who)){const k=(performance.now()-npcIcon.t)/2600;if(k>=1)npcIcon=null;else{ctx.globalAlpha=Math.min(1,5*(1-k));drawIcon(ctx,npcIcon.key,ax+34,ay-104-6*Math.sin(k*9));ctx.globalAlpha=1}}ctx.restore()}}}}
   for(const e of sim.ents)if(e.draw&&e.x>camX-300&&e.x<camX+viewW+300){ctx.save();e.draw(ctx,e,r.time,C);ctx.restore()}
   for(let i=startIdx;i<ps.length&&ps[i].x0<camX+viewW+60;i++){const yb=ps[i].yobox;if(!yb||yb.got)continue;                    // the yo-yo crate: a yo-yo on a curl of string
     const pu=0.5+0.5*Math.sin(r.time*5),by2=yb.y+Math.sin(r.time*4+yb.x)*5;ctx.strokeStyle=C.air;ctx.lineWidth=4;ctx.globalAlpha=0.35+0.3*pu;ctx.beginPath();ctx.arc(yb.x,by2,34+8*pu,0,7);ctx.stroke();ctx.globalAlpha=1;
@@ -2796,7 +2868,7 @@ function draw(dt){
   for(let i=rings.length-1;i>=0;i--){const g=rings[i];g.t+=dt;const k=g.t/0.45;if(k>=1){rings.splice(i,1);continue}ctx.strokeStyle=C.coin;ctx.globalAlpha=1-k;ctx.lineWidth=5*(1-k)+1;ctx.beginPath();ctx.arc(g.x,g.y,12+70*k,0,7);ctx.stroke();ctx.beginPath();ctx.arc(g.x,g.y,6+38*k,0,7);ctx.stroke();ctx.globalAlpha=1}
   if(beltFlash){const k=(performance.now()-beltFlash.t)/2600;if(k>=1)beltFlash=null;else{ctx.globalAlpha=Math.min(1,4*(1-k));const nm=BELTS[beltFlash.i][0]+' BELT';ctx.font='700 20px '+FONT;ctx.textAlign='center';const tw2=ctx.measureText(nm).width;beltChip(W/2-tw2/2-46,H*0.4-9,36,18,beltFlash.i);ctx.fillStyle=C.ink;ctx.fillText(nm,W/2+8,H*0.4+1);ctx.textAlign='left';ctx.globalAlpha=1}}
   const cb=r.combo,cage=cb?r.time-cb.t:9,MX=W*0.5;
-  courseHud(MX,W,H);
+  courseHud(MX,W,H);townHud(MX,W,H);
   if(cb&&cage<1.3){                                                              // what you just landed, flashed for a second: icons, not sentences
     const wOf=it=>it.k==='shape'?32:it.n===1?30:50;let wd=16+60+(cb.ult?48:0);for(const it of cb.items)wd+=wOf(it);
     const pop=1+0.45*Math.max(0,1-cage/0.14),y0=72,hh=34,cy=y0+hh/2;let x=MX-wd/2+8;
