@@ -41,6 +41,7 @@ A phone-first, landscape, two-thumb freestyle trick game by Justin. The whole ga
 - A build may bundle several related changes. Do as much as is reasonable per build.
 - Strongly flag anything that could cause problems if not caught early, so Justin tests it first.
 - Say clearly what Justin has not yet play-tested. Never present Claude's own guesses (prices, marks, balance numbers) as tested.
+- Run the checks from a scratch folder, not the repo root: the `play*.js` tests write pictures into the folder they run in, and those have been committed by mistake once.
 - Before calling a build done, run the README quick-check list. A pass is `falls 0` for every rider, `all cards pass` from the bench, and `errors []` from playX. Rail balance uses true chance, so run twice before trusting a change.
 
 ## Every build

@@ -7,6 +7,7 @@ const {createSim,DEF,lcg,bots}=new Function('require','process',t5+';return{crea
 const MIN=10;
 for(const botName of['skilled','random','clumsy']){const tot=[],open=[],town=[],course=[],at=[[],[],[],[]];let towns=0,courses=0;
   for(const seed of[7,42,1234,99,2024]){const sim=createSim(seed,Object.assign({},DEF)),r=sim.r,D=sim.D,st={rnd:lcg(seed*977+botName.length),hold:0,useL1:seed%2===0};
+    D.courseNone=true;                                                              // build 104: as on the page since build 94, a course comes only through its town
     let stop=null,last=0,c0=r.coins,prev=r.coins,o=0,tw=0,cs=0,wasC=false;
     for(let i=0;i<120*60*MIN;i++){const inp={heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0};bots[botName](sim,st,inp);if(botName!=='random')bots.lowRoad(sim,inp);inp.up=0;sim.step(inp,1/120);
       const pa=sim.pace(),pc=sim.pieces[r.pi],d=r.coins-prev;prev=r.coins;if(d>0){if(D.course)cs+=d;else if(pc.townK)tw+=d;else o+=d}

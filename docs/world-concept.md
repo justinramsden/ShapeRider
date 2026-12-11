@@ -102,6 +102,7 @@ These came out of Justin playing each build, and they are the firmest part of th
 - A town starts at its wall. The shop opens as soon as the wall (and any guard) is behind you; it waits for nothing else, and the clerk never rolls on by.
 - Town music plays from the wall until the shop leaves, the whole time the player is active there.
 - Towns have coin prices and a picking rhythm, and the Herald tells of dearer towns (build 94).
+- A town whose course you have never ridden comes first, cheapest first, so a new rider meets First Bead, the Decree and Long Bowl before anything dearer. A town's course is offered soon after the town (about 15 seconds), and courses not yet taken wait in line, oldest first (build 104; not yet played).
 - Every named town has its own keeper (build 101): the Threader, the Day Clerk, the Relief, the Apprentice, the Counter, Maybe, the Whisperer, the Mender and the Hour-keeper. Plain shops have the Pedlar.
 - A town's name, and what it keeps with your best, are shown as labels: at the wall, in the shop, and on the way to the fork ("Keeps: The First Leap" since build 103; it read "Below:"). A plain shop shows none, which is how you know it is not a town.
 - Early towns hang only a single coin; where there are three, all three should be possible but challenging, spaced out, with no farming.

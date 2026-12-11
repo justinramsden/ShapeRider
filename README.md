@@ -1,4 +1,4 @@
-# Shape Rider Touch — build 103
+# Shape Rider Touch — build 104
 
 A phone-first, landscape, two-thumb freestyle trick game. One self-contained file: open `index.html` in a browser.
 
@@ -40,7 +40,8 @@ node tests/fork2.js
 node tests/wear1.js
 node tests/marks.js     # medal marks: gold = 1.35 x a scripted rider playing by the real rules (build 99)
 node tests/coins1.js    # build 93: coins earned per minute, and what the shop charges
-node tests/pick1.js     # build 94: which town comes, for set coins held and courses beaten
+node tests/pick1.js     # builds 94 and 104: which town comes (new towns first, cheapest first), and the line of owed courses
+node tests/soon1.js     # build 104: how soon after a town its course fork comes, and how soon it is offered again
 node tests/nail1.js     # build 96: where a rider comes down after jumping a nail
 node tests/after1.js    # build 97: no hazard for 7 seconds after a course ends
 node tests/boss5.js     # build 98: what the Line deals during each boss fight
@@ -48,6 +49,14 @@ node tests/town1.js     # builds 89/90: every named town with scripted riders, a
 node tests/swing1.js    # build 89: the Pendulum, swing by swing
 node tests/playTown.js  # build 89: pictures of both from the real page (needs Playwright)
 node tests/playTowns.js # build 90: one picture of every town's ground from the real page (needs Playwright)
+```
+
+Run the `play*.js` scripts from a scratch folder, not from the repository: most of them write pictures into the folder they are run in.
+
+Not part of the quick check (it takes as long as the games it plays):
+
+```
+node tests/playOrder.js 9 3 low   # build 104: when each town and each course fork comes, three 9-minute games on a fresh save from the real page; add `top` for a rider who never takes the low road, `old` for the three build 104 switches off
 ```
 
 A pass is `falls 0` for every rider, `all cards pass` from the bench, and `errors []` from playX. Some results vary run to run because rail balance uses true chance, so run twice before trusting a change.
