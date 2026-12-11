@@ -18,7 +18,7 @@ out.music=await p.evaluate(()=>AU.sec+' / town '+townNow());
 await p.evaluate(()=>{window.tMode='rest'});await p.locator('#tip button.go').tap();
 await until(()=>{const pc=sim.pieces[sim.r.pi];return!!(pc.bowl&&sim.r.x>pc.bowl.xb-260&&sim.r.x<pc.bowl.xb-200)},20000);await shot('t_bowl');
 out.bowlPieces=await p.evaluate(()=>sim.pieces.filter(q=>q.bowl).length);
-await p.waitForTimeout(1500);out.owed=await p.evaluate(()=>sim.D.courseTown);out.found=await p.evaluate(()=>JSON.stringify(SAVE.towns));
+await p.waitForTimeout(1500);out.owed=await p.evaluate(()=>sim.D.courseQ.join());out.found=await p.evaluate(()=>JSON.stringify(SAVE.towns));
 await p.evaluate(()=>{window.tMode='course';notes.length=0;if(noteUp)noteAck();tutorial=false;const D=sim.D;D.lastInput=sim.r.time});
 await until(()=>{const D=sim.D,r=sim.r,pa=sim.pace();if(D.course)return true;if(!D.rest&&r.on&&!D.forkP&&!D.enc&&pa.phase!=='pause'&&!sim.pieces[r.pi].townK){const k=sim.courses.findIndex(c=>c.id==='pendulum');D.course={state:'gate',k,id:'pendulum',T:45,rs:sim.courses[k].seed,n:0,x0:null,xEnd:null,t0:0,s0:0,score:0,landing:false};return true}return false},30000);
 out.begun=await until(()=>!!(sim.D.course&&sim.D.course.t0),30000);await p.waitForTimeout(400);await shot('p_gate');
