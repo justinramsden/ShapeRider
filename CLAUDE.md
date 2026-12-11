@@ -11,6 +11,7 @@ A phone-first, landscape, two-thumb freestyle trick game by Justin. The whole ga
 
 ## Where the design lives
 
+- `docs/time-and-gravity.md`: Justin's theory that time is the flip side of gravity and only now exists. **He wants it to guide every artistic decision** (11 Dec 2026). It also holds the plan for the new backgrounds, and a list of where the current world disagrees with the theory, which Justin has not yet settled.
 - `docs/world-concept.md`: the world and story draft. It is not final, but where code and story disagree, prefer changing the code to suit the story.
 - `docs/ideas-bank.md`: town, course, NPC and music ideas. **These are ideas, not rules.** Build an item only when Justin asks for it.
 - `docs/builds/`: notes for recent builds. Add one file per build (see "Every build" below).

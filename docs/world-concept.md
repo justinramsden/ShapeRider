@@ -2,6 +2,8 @@
 
 Status: exploratory draft from 8 Dec 2026, updated 9 Dec 2026 (build 88). Justin likes the direction but nothing is set in stone; the story will develop as the game is built. Where code and story disagree, prefer changing the code to suit the story.
 
+11 Dec 2026: Justin wants his theory of time and gravity to guide the art (`docs/time-and-gravity.md`). Parts of this file disagree with it: "the line is time", the Kept as a past that remains, and the far lines as "other Nows". Section 4 of that file lists them. They stand as written until Justin settles them.
+
 Companion files: `docs/ideas-bank.md` (an ideas bank for towns, courses, NPC lines and music; ideas, not rules), `docs/builds/` and the handoff plan linked in `README.md` (the build-by-build record).
 
 ## The concept
