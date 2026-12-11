@@ -121,6 +121,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
     <label class="chk"><input id="c_mus" type="checkbox" checked> Music</label>
     <label class="chk"><input id="c_scene" type="checkbox" checked> Scenery</label>
     <label class="chk">Background <select id="c_bg"><option value="field">Field</option><option value="lines">Lines (build 63)</option></select></label>
+    <label class="chk"><input id="c_fgentle" type="checkbox" checked> Gentle field</label>
     <label class="chk"><input id="c_fgrow" type="checkbox" checked> Field grows with tricks</label>
     <label class="chk"><input id="c_fclock" type="checkbox" checked> Weight runs the clocks</label>
     <label class="chk"><input id="c_mx_idle" type="checkbox" checked> Idle line octave up</label>
@@ -2103,7 +2104,7 @@ addEventListener('load',()=>{const sl=document.getElementById('s_field'),o=docum
 {const el=document.getElementById('c_town');for(const k in sim.towns){const o=document.createElement('option');o.value=k;o.textContent=sim.towns[k].name.charAt(0)+sim.towns[k].name.slice(1).toLowerCase();el.appendChild(o)}
   el.addEventListener('change',e=>{P.town=e.target.value});document.getElementById('c_threes').addEventListener('change',e=>{P.threes=e.target.checked})}   // builds 89/90, a test aid: the next town, and every one after, is the one chosen
 document.getElementById('c_rod').addEventListener('change',e=>{showRod=e.target.checked});
-for(const[id,f]of[['c_tname',v=>showTName=v],['c_thead',v=>showTHead=v],['c_tline',v=>showTLine=v],['c_keep',v=>keepersOn=v],['c_lowg',v=>{P.lowgShort=!v}],['c_torder',v=>{P.townDear=!v}],['c_cline',v=>{P.courseOne=!v}],['c_qfork',v=>{P.forkSlow=!v}],['c_fgrow',v=>fieldGrow=v],['c_fclock',v=>fieldClock=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
+for(const[id,f]of[['c_tname',v=>showTName=v],['c_thead',v=>showTHead=v],['c_tline',v=>showTLine=v],['c_keep',v=>keepersOn=v],['c_lowg',v=>{P.lowgShort=!v}],['c_torder',v=>{P.townDear=!v}],['c_cline',v=>{P.courseOne=!v}],['c_qfork',v=>{P.forkSlow=!v}],['c_fgentle',v=>fieldGentle=v],['c_fgrow',v=>fieldGrow=v],['c_fclock',v=>fieldClock=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
 addEventListener('load',()=>{document.getElementById('c_snd').addEventListener('change',e=>{MOD.on=e.target.checked});document.getElementById('c_mus').addEventListener('change',e=>{MOD.musicOn=e.target.checked});
   for(const[k,id]of MX)document.getElementById(id).addEventListener('change',e=>{MOD[k]=e.target.checked});
   for(const k of['music','sfx','tempo','bright','soft','echo']){const sl=document.getElementById('s_m_'+k),o=document.getElementById('o_m_'+k);sl.value=MOD[k];o.textContent=MOD[k];sl.addEventListener('input',()=>{MOD[k]=+sl.value;o.textContent=sl.value})}});
@@ -2381,17 +2382,17 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // points, best per minute, course bests) is not a setting and is kept until "Reset progress" in Tune (build 95) erases it. "Reset to defaults" in Tune puts every setting back mid-game.
 // BUILD is the one place the page keeps its build number (build 100): the Tune label and bug reports read it. tests/build1.js fails
 // if README.md disagrees or docs/builds has no note for it.
-const BUILD=104;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=105;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
-  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(!showTName)out.push('town name off');if(!showTHead)out.push('town header off');if(!showTLine)out.push('course line off');if(!keepersOn)out.push('keepers off');if(P.lowgShort)out.push('short low gravity');if(P.townDear)out.push('towns dearest first');if(P.courseOne)out.push('one owed course');if(P.forkSlow)out.push('slow course fork');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldGrow)out.push('field does not grow');if(!fieldClock)out.push('steady clocks');
+  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(!showTName)out.push('town name off');if(!showTHead)out.push('town header off');if(!showTLine)out.push('course line off');if(!keepersOn)out.push('keepers off');if(P.lowgShort)out.push('short low gravity');if(P.townDear)out.push('towns dearest first');if(P.courseOne)out.push('one owed course');if(P.forkSlow)out.push('slow course fork');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldGrow)out.push('field does not grow');if(!fieldGentle)out.push('field not gentle');if(!fieldClock)out.push('steady clocks');
   if((document.body.dataset.lay||'A')!=='A')out.push('buttons '+document.body.dataset.lay);const n=soundsEdited();if(n)out.push(n+' sounds edited');return out}
 function resetDefaults(){
   for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail']){P[k]=DEF[k];document.getElementById('s_'+k).value=DEF[k];document.getElementById('o_'+k).textContent=DEF[k]}
   Object.assign(MOD,MOD0);for(const k of['music','sfx','tempo','bright','soft','echo']){document.getElementById('s_m_'+k).value=MOD[k];document.getElementById('o_m_'+k).textContent=MOD[k]}
   for(const k in SOUNDS0)Object.assign(SOUNDS[k],JSON.parse(JSON.stringify(SOUNDS0[k])));try{localStorage.removeItem('shapeRider.sounds')}catch(_){}
-  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_tname',true],['c_thead',true],['c_tline',true],['c_keep',true],['c_lowg',true],['c_torder',true],['c_cline',true],['c_qfork',true],['c_fgrow',true],['c_fclock',true]].concat(MX.map(([k,id])=>[id,MOD0[k]]))){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
+  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_tname',true],['c_thead',true],['c_tline',true],['c_keep',true],['c_lowg',true],['c_torder',true],['c_cline',true],['c_qfork',true],['c_fgentle',true],['c_fgrow',true],['c_fclock',true]].concat(MX.map(([k,id])=>[id,MOD0[k]]))){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
   {const sb=document.getElementById('c_bg');if(sb.value!=='field'){sb.value='field';sb.dispatchEvent(new Event('change'))}const sl=document.getElementById('s_field');fieldRest=0.15;sl.value=0.15;document.getElementById('o_field').textContent=0.15}
   setLay('A');const b=document.getElementById('b_defaults');b.textContent='Defaults restored';setTimeout(()=>b.textContent='Reset to defaults',1400)}
 document.getElementById('b_defaults').onclick=resetDefaults;
@@ -2443,7 +2444,11 @@ let bgRGB=null;function bgNow(dt){const p=sim.pieces[sim.r.pi],L=(p&&sim.locales
 // The loud layer is painted at a third of the screen's size and stretched, which keeps a phone's work small. Drawn only: the simulation
 // never sees any of it. Tune: 'Background' (Field, or the Lines of build 63), 'Field at rest', 'Field grows with tricks', 'Weight runs
 // the clocks' (off: the clocks run steadily, to compare).
-let bgMode='field',fieldRest=0.15,fieldGrow=true,fieldClock=true,FLD=null;const FHUE={};
+// Build 105 (Justin: the field 'really hurts my eyes/head', worst on every press of heavy). GENTLE FIELD: nothing that covers the screen
+// follows a single press or jump any more. The whole field (its colour, how far the grid is drawn in, the rings, the clocks, the loud
+// layer) follows a slow weight, the average over the last couple of seconds; going weightless pales it a little, slowly, where it used
+// to bleach it in a third of a second. Only a small soft well around the rider answers at once. Tune 'Gentle field' off is build 103.
+let bgMode='field',fieldRest=0.15,fieldGrow=true,fieldClock=true,fieldGentle=true,FLD=null;const FHUE={};
 function hueOf(hex){if(FHUE[hex]!=null)return FHUE[hex];const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255),mx=Math.max(c[0],c[1],c[2]),d=mx-Math.min(c[0],c[1],c[2]);
   return FHUE[hex]=d<0.004?200:60*(mx===c[0]?((c[1]-c[2])/d+6)%6:mx===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4)}
 // The weight the rider feels: 0 in free fall, 1 rolling on the flat, more pressed into a dip, less over a crest. Read from the Line's own curve.
@@ -2452,15 +2457,15 @@ function feltWeight(){const r=sim.r,gz=sim.gAt(r.x)/P.g,hv=r.state===3;if(!r.on)
   if(t){const s=sim.tS(t,r.x),k=(sim.tS(t,r.x+12)-sim.tS(t,r.x-12))/24/Math.pow(1+s*s,1.5);w=1-r.side*k*r.v*r.v/sim.gAt(r.x)}
   return Math.max(0.3,Math.min(3,w*gz*(hv?P.heavy:1)))}
 function drawField(dt,sc,cw,ch){const r=sim.r,u=Math.min(dt,0.05),K=ch/780,ez=k=>1-Math.exp(-u*k);
-  if(!FLD||r.time<FLD.was)FLD={W:1,air:0,ph:0,t:0,bloom:0,L:fieldRest,drain:0,sd:1,hc:null,tick:null,cam:null,cv:null,g:null,combo:r.comboN,was:0};
+  if(!FLD||r.time<FLD.was)FLD={W:1,Ws:1,airS:0,air:0,ph:0,t:0,bloom:0,L:fieldRest,drain:0,sd:1,hc:null,tick:null,cam:null,cv:null,g:null,combo:r.comboN,was:0};
   const F=FLD;F.was=r.time;
-  const tw=calm?1:feltWeight();F.W+=(tw-F.W)*ez(tw<F.W?5:9);F.air+=((calm?0:Math.max(0,Math.min(1,1-tw)))-F.air)*ez(3.2);F.sd+=(r.side-F.sd)*ez(6);
+  const tw=calm?1:feltWeight();F.W+=(tw-F.W)*ez(tw<F.W?5:9);F.air+=((calm?0:Math.max(0,Math.min(1,1-tw)))-F.air)*ez(3.2);F.sd+=(r.side-F.sd)*ez(fieldGentle?1.5:6);F.Ws+=(Math.min(tw,2)-F.Ws)*ez(0.7);F.airS+=((r.on||calm?0:1)-F.airS)*ez(0.6);
   const hurt=!!fleck&&!fleck.off;F.drain+=((hurt?1:0)-F.drain)*ez(hurt?7:0.9);if(hurt)F.bloom=0;                            // a collision drains it
   if(r.comboN!==F.combo){F.combo=r.comboN;const c=r.combo;if(c&&!hurt)F.bloom=Math.min(1,F.bloom+(c.grade===0?0.2+0.1*Math.min(4,(c.items||[]).length):c.grade===1?0.06:0))}   // a clean landing feeds it
   F.bloom=Math.max(0,F.bloom-u*0.065);
-  const lift=fieldGrow&&!calm?Math.max(F.bloom,r.ult||r.rush>0?0.85:0,r.on?0:Math.min(0.8,Math.abs(r.rot)/TAU*0.3+(r.rolls||0)*0.2)):0;
-  F.L+=(fieldRest+(1-fieldRest)*lift-F.L)*ez(2.5);
-  const W=F.W,h=Math.min(1,W/2.4),live=1-F.drain,Lq=F.L*live,rate=calm?0:fieldClock?W:1;F.ph+=u*rate*0.55;F.t+=u*Math.sqrt(rate);   // the clocks run on weight
+  const lift=fieldGrow&&!calm?Math.max(F.bloom,r.ult||r.rush>0?(fieldGentle?0.6:0.85):0,r.on||fieldGentle?0:Math.min(0.8,Math.abs(r.rot)/TAU*0.3+(r.rolls||0)*0.2)):0;
+  F.L+=(fieldRest+(1-fieldRest)*lift-F.L)*ez(fieldGentle?0.8:2.5);
+  const Wf=F.W,W=fieldGentle?F.Ws:F.W,airV=fieldGentle?F.airS:F.air,h=Math.min(1,W/2.4),live=1-F.drain,Lq=F.L*live,rate=calm?0:fieldClock?W:1;F.ph+=u*rate*0.55;F.t+=u*Math.sqrt(rate);   // the clocks run on weight
   const pc=sim.pieces[r.pi]||{},TWN=pc.townK&&sim.towns[pc.townK],hT=Math.max(110,Math.min(225,hueOf(TWN?TWN.accent:(sim.locales[pc.loc]||sim.locales.meadow).line)));
   if(F.hc===null)F.hc=hT;F.hc+=(hT-F.hc)*ez(0.7);const lo=F.hc-55,span=105;                                                    // the region's own stretch of colour, never near red
   const rx=(r.x-camX)*sc,ry=(r.y-camY)*sc,css=a=>'rgba('+Math.round(27+32*h)+','+Math.round(138-75*h)+',158,'+a+')';           // teal when light, indigo when heavy: the rider's own two colours
@@ -2475,13 +2480,14 @@ function drawField(dt,sc,cw,ch){const r=sim.r,u=Math.min(dt,0.05),K=ch/780,ez=k=
       g.globalAlpha=al;g.strokeStyle='hsl('+(lo+span*0.4+k*5).toFixed(0)+',60%,70%)';g.beginPath();g.arc(rx,ry,rad,0,7);g.stroke()}
     g.globalCompositeOperation='source-over';g.globalAlpha=1;
     ctx.globalAlpha=Math.min(1,0.8*Lq*Math.min(1,0.2+W));ctx.drawImage(F.cv,0,0,cw,ch);ctx.globalAlpha=1}
-  if(F.air>0.004){ctx.fillStyle='rgba(250,252,253,'+(0.75*F.air).toFixed(3)+')';ctx.fillRect(0,0,cw,ch)}                        // weightless: the colour drains out of everything
+  if(airV>0.004){ctx.fillStyle='rgba(250,252,253,'+((fieldGentle?0.2:0.75)*airV).toFixed(3)+')';ctx.fillRect(0,0,cw,ch)}                        // weightless: the colour drains out of everything
   {const gr=ctx.createRadialGradient(rx,ry,0,rx,ry,ch*(1.25-0.3*h));gr.addColorStop(0,css(((0.05+0.3*h*h)*live).toFixed(3)));gr.addColorStop(0.5,css(((0.02+0.1*h*h)*live).toFixed(3)));gr.addColorStop(1,css(0));ctx.fillStyle=gr;ctx.fillRect(0,0,cw,ch)}   // the well
+  if(fieldGentle&&!calm){const k=Math.max(0,Math.min(1,(Wf-0.9)/1.2)),rad=ch*0.24,g2=ctx.createRadialGradient(rx,ry,0,rx,ry,rad);if(k>0.01){g2.addColorStop(0,'rgba(59,63,158,'+(0.3*k*live).toFixed(3)+')');g2.addColorStop(1,'rgba(59,63,158,0)');ctx.fillStyle=g2;ctx.fillRect(rx-rad,ry-rad,rad*2,rad*2)}}   // the only thing that answers a press at once: a small soft well under the rider
   ctx.lineCap='round';ctx.lineJoin='round';const vis=(0.25+0.75*Math.min(1,W))*(1-0.5*F.drain);
   for(let n=n0;n<=n1;n++){const big=n%4===0;ctx.lineWidth=(big?6.4:3.2)*K;ctx.strokeStyle=css(((big?0.2:0.13)*vis).toFixed(3));ctx.beginPath();for(let j=0;j<=NY;j++)ctx.lineTo(bx(n,yj(j)),yj(j));ctx.stroke()}
   const gap=ch*0.2/(0.55+0.45*W);ctx.lineWidth=3.2*K;                                                                           // rings falling in: the more weight, the faster
   for(let k=0;k<9;k++){const rad=(k+1-(F.ph%1))*gap,al=0.24*Math.min(1,W)*(1-rad/(gap*9))*Math.min(1,rad/(gap*0.6))*(1-0.5*F.drain);if(al<0.004)continue;
-    ctx.strokeStyle=css(al.toFixed(3));ctx.beginPath();ctx.ellipse(rx,ry,rad*(1+0.25*F.air),rad,0,0,7);ctx.stroke()}
+    ctx.strokeStyle=css(al.toFixed(3));ctx.beginPath();ctx.ellipse(rx,ry,rad*(1+0.25*airV),rad,0,0,7);ctx.stroke()}
   if(!calm){if(!F.tick){F.tick=[];for(let i=0;i<22;i++)F.tick.push({x:Math.random()*cw,y:Math.random()*ch,p:Math.random()*7,d:0.5+0.5*Math.random()});F.cam=[camX,camY]}   // small clocks: each only a weight, swinging
     const mx=(camX-F.cam[0])*sc,my=(camY-F.cam[1])*sc,hang=(1-F.sd)*Math.PI/2;F.cam=[camX,camY];ctx.strokeStyle=ctx.fillStyle=css((0.5*(1-0.5*F.drain)).toFixed(3));ctx.lineWidth=2.6*K;
     for(const q of F.tick){q.x-=mx*0.6*q.d;q.y-=my*0.6*q.d;if(q.x<-30)q.x+=cw+60;else if(q.x>cw+30)q.x-=cw+60;if(q.y<-30)q.y+=ch+60;else if(q.y>ch+30)q.y-=ch+60;

@@ -72,6 +72,7 @@ Each step sits behind a Tune switch with today's look kept beside it.
 Flags, to test first:
 
 - Flashing. Loud patterns must ease, never strobe, and the reduced-motion setting must give a still field.
+- Comfort (Justin, after playing build 103: it "really hurt my eyes/head", worst on every press of heavy). Rule from build 105: nothing that covers the screen may follow a single press or jump. Big things move slowly, on weight averaged over seconds; only small things near the rider answer at once. Justin's later idea fits this: the world responds to your state (calm when you are calm, opening up in a long run of tricks), not to each input.
 - Red. Loud colour drifts toward pink, which sits too close to red. Hues stay between teal and violet. Check with spikes and a nail on screen.
 - Reading the ride. Coins, the Line and hazards must stay the clearest things at every strength.
 - Phone speed. Not measured. The sketches ran only in desktop Chromium.
