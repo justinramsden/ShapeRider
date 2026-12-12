@@ -73,6 +73,7 @@ Flags, to test first:
 
 - Flashing. Loud patterns must ease, never strobe, and the reduced-motion setting must give a still field.
 - Comfort (Justin, after playing build 103: it "really hurt my eyes/head", worst on every press of heavy). Rule from build 105: nothing that covers the screen may follow a single press or jump. Big things move slowly, on weight averaged over seconds; only small things near the rider answer at once. Justin's later idea fits this: the world responds to your state (calm when you are calm, opening up in a long run of tricks), not to each input.
+- The world responds to your state (Justin, 11 Dec 2026: "When you are calm the world is calm, when you are going fast and pulling off non stop tricks the world gets more exciting and opens up new possibilities"). Built so far: the field grows with good riding (103, 105); later towns open by the rate you are riding at, not coins (106); speakers wait for calm (106). Next: the Director follows effort (plan in `docs/builds/build-106.md`).
 - Red. Loud colour drifts toward pink, which sits too close to red. Hues stay between teal and violet. Check with spikes and a nail on screen.
 - Reading the ride. Coins, the Line and hazards must stay the clearest things at every strength.
 - Phone speed. Not measured. The sketches ran only in desktop Chromium.

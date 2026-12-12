@@ -21,6 +21,7 @@ A phone-first, landscape, two-thumb freestyle trick game by Justin. The whole ga
 
 - The game presents an alternative understanding of time and gravity, told as a story through a metaphor. It is still a freestyle trick game first, and part RPG.
 - Characters say the ideas the way people who live there would ("lore friendly"). Nobody explains the theory. The Wayfarer states it plainly; townsfolk believe the opposite, each town in its own way.
+- The world responds to the rider's state (Justin, 11 and 12 Dec 2026): calm when the rider is calm, more exciting and more open the harder they ride. Later towns open by trick points a minute, not coins. The Director should follow current effort quickly, ease off after long tension, and offer a little more after a long lull.
 - New visuals, text, track ideas and music should each be checked against the art rules in `docs/time-and-gravity.md` section 3: one Line, weight is the only clock, a clock is a weight in motion (never a dial), only now, memory is carried and not stored.
 - The wording of that lore is Claude's first pass. Justin's own words, when he gives them, replace it.
 
@@ -30,7 +31,7 @@ A phone-first, landscape, two-thumb freestyle trick game by Justin. The whole ga
 - Red is for enemies and hazards only. Friendly characters are never red. Red is the part that hurts you.
 - No scenery that looks Earth-like. Keep backgrounds abstract.
 - Nothing drawn under the track as terrain (it makes the line look like a hilltop). Small marks threaded onto the line itself are good.
-- Little text, and no instruction text. No runtime AI.
+- Little text, and no instruction text. No runtime AI. Speakers (Herald, Wayfarer) should be rare and come at less active moments.
 - No power or item makes the rider immune to collisions, RUSH included. Collisions should feel like a real setback.
 - Each new build starts from default settings. Justin will say when he wants a default changed permanently.
 - Changes that can only be judged by ear or feel go behind a Tune switch so they can be compared.
