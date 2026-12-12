@@ -85,7 +85,9 @@ Expect far fewer panels. An active rider may go a whole game with none after the
 
 - `tests/pick1.js` extended: the six gates, a stop using the rate up, the banner, the rumour, coins not opening towns, and the old coin rules with the switch off. All passed.
 - `tests/playTalk.js`, new, from the real page: the opening once per save; a boss's first warning as a panel, a repeat as a banner; a rumour and a musing held back from a busy rider and given to a coasting one; the switch off. All passed.
-- The whole README quick list: see the commit message.
+- `tests/playOrder.js 9 2 low` (real page, two 9-minute games, a rider who holds heavy and hops now and then): both games met First Bead, The Decree, Long Bowl, then Stair, opened by score at the fourth stop. Forks 8 to 31 seconds after the town (median 10). No errors.
+- The whole README quick list, run from a scratch folder: every rider `falls 0` on every seed, twice; bench `all cards pass`; playX, playG, playTown, playTowns `errors []`; playKeep, playField, playTalk, pick1, soon1, fork2, wear1 `all passed`; town1 36 ok, 0 bad; medal marks identical to build 105.
+- Side effect seen in `tests/coins1.js`: scripted riders now meet different towns, and coin income moved with that (random 89 to 99 a minute, clumsy 57 to 67, skilled unchanged).
 
 ## Not yet played
 
