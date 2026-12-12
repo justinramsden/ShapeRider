@@ -130,6 +130,10 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
     <label class="chk"><input id="c_mx_drive" type="checkbox" checked> Driving music</label>
     <label class="chk"><input id="c_mx_bar" type="checkbox" checked> Change on bar lines</label>
     <label class="chk">Next town <select id="c_town"><option value="">as dealt</option></select></label>
+    <label class="chk"><input id="c_deff" type="checkbox" checked> Director follows effort</label>
+    <label class="chk"><input id="c_dtense" type="checkbox" checked> Eases off after long tension</label>
+    <label class="chk"><input id="c_dlull" type="checkbox" checked> Offers more after a lull</label>
+    <label class="chk">The count <select id="c_rate"><option value="0">NOW 4,200</option><option value="1">4,200/"min"</option><option value="2">4,200/min (build 106)</option></select></label>
     <label class="chk"><input id="c_tscore" type="checkbox" checked> Towns open by score</label>
     <label class="chk"><input id="c_tgate" type="checkbox" checked> Show next town's gate</label>
     <label class="chk"><input id="c_quiet" type="checkbox" checked> Speakers wait for calm</label>
@@ -325,7 +329,7 @@ function createSim(seed,P,packs){
   //   I       intensity: one number, 0 to 1, for how much is going on for the player right now. Music and anything else may read it.
   // Before each new stretch of ground it turns those into a target difficulty d and a mean slope M, then picks one feature.
   const D={skill:0.25,attn:0.3,stress:0,phase:'relax',pk:'',rk:'gather',ph0:0,phEnd:0,tp:0,tpPrev:0,I:0,vLong:300,deck:[],rdeck:[],lastPk:'',lastRk:'',take:null,heldT:0,finWait:0,rich:0,bonusT:-99,rph:'',rpk:'',pk0:0,peaks:0,hist:[],histT:0,d:0,M:0.07,Mn:0.07,vt:400,over:1,v:260,vAvg:260,under:0,
-    lastInput:-9,failT:-99,streak:0,n:0,clear:false,cal:1,calPi:0,since:{air:5,hole:5,split:3,loot:8,curve:5,fork:10,yo:14,rare:6},loc:'meadow',locEnd:55,ldeck:[],yoGap:22,forkP:null,idle:true,rest:true,idleN:0,active:0,graceT:0,sinceCard:{},power:0,force:'',enc:null,route:'',routeLeft:0,lootGap:40,lootLead:false,textHold:false,warned:0,bossN:0,nextBoss:'knot',bossSeen:{},landing:false,last:'',last2:'',log:[],count:{},land:'plain',landEnd:30,landK:1,landA:1,landW:1,landDeck:[],phrase:null,phraseGap:8,lastPhrase:'',hint:null,calmX:-1e9,holdT:-99,panel:false,towns:0,townK:'',townSeen:{},townLog:[],townAt:{},townTop:'',townI:0,rumoured:{},actT:-9,rs0:0,rT:0,rb:new Array(60).fill(0),legRate:0,legN:0,rateTop:0,openTop:0,courseQ:[],courseRidden:{},courseGold:{},gate:false,course:null,courseT:-1e9,courseDue:false,courseRes:null,courseN:0};
+    lastInput:-9,failT:-99,streak:0,n:0,clear:false,cal:1,calPi:0,since:{air:5,hole:5,split:3,loot:8,curve:5,fork:10,yo:14,rare:6},loc:'meadow',locEnd:55,ldeck:[],yoGap:22,forkP:null,idle:true,rest:true,idleN:0,active:0,graceT:0,sinceCard:{},power:0,force:'',enc:null,route:'',routeLeft:0,lootGap:40,lootLead:false,textHold:false,warned:0,bossN:0,nextBoss:'knot',bossSeen:{},landing:false,last:'',last2:'',log:[],count:{},land:'plain',landEnd:30,landK:1,landA:1,landW:1,landDeck:[],phrase:null,phraseGap:8,lastPhrase:'',hint:null,calmX:-1e9,holdT:-99,panel:false,towns:0,townK:'',townSeen:{},townLog:[],townAt:{},townTop:'',townI:0,rumoured:{},eP:0,eAir:0,eHv:0,eff:0,eng:0.3,up:0,tense:0.3,breath:0,breathT:-99,breathN:0,lull:0,invite:0,inviteT:-99,inviteN:0,inviteLeft:0,nudgeEnd:-9,nowTold:0,actT:-9,rs0:0,rT:0,rb:new Array(60).fill(0),legRate:0,legN:0,rateTop:0,openTop:0,courseQ:[],courseRidden:{},courseGold:{},gate:false,course:null,courseT:-1e9,courseDue:false,courseRes:null,courseN:0};
   function outcome(ok,d,w){note(ok?'cleared':'hit',d,D.last);
     D.n++;w=w||1;
     if(ok){D.streak++;D.skill=cl(D.skill+w*0.03*(D.streak>=4?2:1)*cl(d/Math.max(0.15,D.skill),0.3,1.3),0.05,1);D.stress=Math.min(1,D.stress+0.03+0.14*d)}
@@ -982,6 +986,11 @@ function createSim(seed,P,packs){
   //   - Coins are for shops only. The gates are Claude's first guesses, set from scripted riders (best rate between stops: a clumsy
   //     rider 200 to 1,500, a random one 1,100 to 7,000, a skilled one 1,700 to 13,000). NOT PLAYED.
   // P.townCoins (Tune: 'Towns open by score' off) brings back the coin prices of build 94. townCost/townHave are that choice in one place.
+  const TENSE_MAX=0.75,LULL_MAX=20;                                 // build 107: average intensity over the last half minute that calls for a long breath; seconds of doing little before an offer
+  // The count in the corner is the NOW (build 107; Justin: "I like 'NOW 4200', that's the idea that you can really have an elevated
+  // emotional state even without time. Even though you current state is dependant on what recently happened to you it doesn't mean
+  // time exists"). P.rateWord: 0 the Now, 1 a "minute" in quotation marks, 2 a minute as in build 106. PLACEHOLDER WORDS, Claude's.
+  const NOW_LINE='That count in your corner is your Now. It is high because of what you just did. None of that is behind you. It is in you, or it is nowhere.';
   const TOWN_NEED={stair:1000,metronome:2000,remembering:3000,hush:4500,thinplace:6000,lull:8000};
   const TOWN_RHYTHM='ToTooTooo',townPrice=k=>P.townCoins?TOWNS[k].price||0:TOWN_NEED[k]||0,townHave=()=>P.townCoins?r.coins:D.legRate;
   function townOpen(){const h=townHave();return TOWN_ORDER.filter(k=>h>=townPrice(k)&&!D.courseGold[TOWNS[k].course])}
@@ -1006,7 +1015,7 @@ function createSim(seed,P,packs){
     const have=P.townCoins?r.coins:Math.max(D.legRate,D.rateTop);                                 // by score: the best rate held in this game, so a town you have opened before is not rumoured as news
     for(const k of TOWN_ORDER)if(have<townPrice(k)&&!D.courseGold[TOWNS[k].course]&&(!nx||townPrice(k)<townPrice(nx)))nx=k;
     if(!nx||D.rumoured[nx]||(have<townPrice(nx)/2&&(townOpen().length||r.time<60)))return;D.rumoured[nx]=1;const nm=TOWNS[nx].name.split(' ').map(w=>w[0]+w.slice(1).toLowerCase()).join(' ');
-    told.push({key:'rumour_'+nx,who:'herald',text:'Rider! I have heard of a town called '+nm+'. They say it is only there for those '+(P.townCoins?'carrying '+townPrice(nx)+' coins or more.':'riding at '+townPrice(nx).toLocaleString('en-US')+' a minute or better.')})}
+    told.push({key:'rumour_'+nx,who:'herald',text:'Rider! I have heard of a town called '+nm+'. They say it is only there for those '+(P.townCoins?'carrying '+townPrice(nx)+' coins or more.':(P.rateWord?'riding at '+townPrice(nx).toLocaleString('en-US')+(P.rateWord===1?' a "minute" or better.':' a minute or better.'):'with a Now of '+townPrice(nx).toLocaleString('en-US')+' or better.'))})}
   // TOWN COINS (build 92; Justin: build 90's towns had far too many). A town is a place to pick up a few coins, not to farm them.
   //   The first three towns you pass hang ONE coin at a time (the town's signature coin, `one` in its entry), on every second piece.
   //   Later towns hang their three, spread wide so that each takes its own move, on every third piece.
@@ -1214,10 +1223,29 @@ function createSim(seed,P,packs){
     if(D.courseQ.length)D.courseQ=D.courseQ.filter(k=>!D.courseGold[COURSES[k].id]);                       // a course won at gold leaves the line
     D.courseDue=!D.course&&(!D.courseNone||D.courseQ.length>0)&&!D.rest&&!D.take&&!D.enc&&!zones.length&&D.active>25&&r.time-D.courseT>COURSE_GAP;
     if(D.course&&D.course.state!=='out'){courseNext();return}
-    const att=D.attn,cyc=P.cycle||1,tp=penT(),tk=takeLive();
+    const cyc=P.cycle||1,tp=penT(),tk=takeLive();
+    // Build 107: THE DIRECTOR FOLLOWS EFFORT (P.effortOff, Tune 'Director follows effort' off, is build 106).
+    //   - A rider doing little (effort under 0.45) is given a calmer world: everything that used to ask "is the screen touched?" now
+    //     asks for ENGAGEMENT, which is attention lowered by up to half as effort falls to nothing. Slower, plainer ground, fewer
+    //     set pieces, no boss, and relax stretches that last up to half as long again.
+    //   - A rider doing a lot (effort over 0.45) is given more: hazards up to 30% harder and 40% more frequent, richer gathering, bigger
+    //     set pieces, builds that start further up their ramp, peaks up to 40% longer, and relax stretches that run up to 60% faster.
+    //   - 0.45 is a little above where the scripted skilled rider sits half the time (0.40), so that rider gets a slightly calmer game
+    //     about as often as a livelier one, and scores about 4% less over a long ride than in build 106. Claude's guess; NOT PLAYED.
+    // A LONG TENSE SPELL (P.tenseOff): once the last half minute has averaged an intensity over TENSE_MAX, the next safe moment
+    // (never mid-peak, never in a takeover or a boss fight) becomes a long plain relax of 14 to 18 seconds, and there is not
+    // another for a minute. Effort cannot shorten it.
+    // A LONG LULL (P.lullOff): once a touching rider has done little for LULL_MAX seconds, the Director makes an offer: ten seconds of
+    // ground dealt as if they were engaged, richer gathering for fourteen, and a kicker or a whoop pushed to the front of the deal.
+    // An offer, never a threat, and no more than one every 45 seconds.
+    if(D.invite===1&&!D.rest&&!tk&&!D.enc&&D.phase!=='peak'&&!D.landing&&!D.clear){D.invite=0;D.lull=0;D.inviteT=r.time;D.inviteN++;D.bonusT=Math.max(D.bonusT,r.time+14);D.nudgeEnd=tp+10;D.inviteLeft=2}
+    const eOn=!P.effortOff,low=eOn&&tp>=D.nudgeEnd?cl(1-D.eff/0.45,0,1):0,up=eOn?cl((D.eff-0.45)/0.55,0,1):0,att=D.attn*(1-0.5*low);D.eng=att;D.up=up;
     const warm=cl((D.active-6)/14,0,1);                             // a run warms up: nothing dangerous for the first six seconds of play, full strength by twenty
-    const dOf=m=>warm*cl(D.skill*m*(0.3+0.7*att)*P.challenge,0,1);
+    const dOf=m=>warm*cl(D.skill*m*(0.3+0.7*att)*P.challenge*(1+0.3*up),0,1);
     let fin=false;
+    if(D.breath===1&&!D.rest&&!tk&&!D.enc&&(D.phase==='relax'||D.phase==='build'||D.phase==='fade')){setPhase('relax',rr(14,18)*cyc,'gather');D.breath=2;D.breathT=r.time;D.breathN++}
+    else if(D.breath===2&&D.phase!=='relax')D.breath=0;
+    if(eOn&&D.phase==='relax'&&D.breath!==2&&!D.rest&&!tk)D.phEnd-=(tp-D.tpPrev)*(0.6*up-0.35*low);       // the relax clock runs faster for a busy rider, slower for a quiet one
     if(D.rest){D.phase='relax';D.rk='gather';D.ph0=tp;D.phEnd=tp+(D.textHold?2:5)}          // the automatic pause: the cycle waits, and starts again from a short relax
     else if(tk)D.phEnd+=tp-D.tpPrev;                                         // a takeover has the stage: the clock is stopped
     else if(D.phase==='relax'){if(tp>=D.phEnd&&(D.stress<0.4||tp>D.phEnd+8))setPhase('build',rr(10,15)*cyc)}
@@ -1225,12 +1253,12 @@ function createSim(seed,P,packs){
       // deal the next peak. A power held ready pulls forward a peak where it pays.
       const want=r.yoJ>0?['air']:D.heldT>12?['air','speed']:null;
       const k=att>=0.4?dealKind('deck','peak',D.lastPk,q=>q!=='threat'||(att>=0.5&&dOf(1.12)>=0.14),want):'';
-      if(k)setPhase('peak',rr(2.5,4),k);else setPhase('relax',rr(6,9)*cyc,D.rk)}}
+      if(k)setPhase('peak',rr(2.5,4)*(1+0.4*up),k);else setPhase('relax',rr(6,9)*cyc,D.rk)}}
     else if(D.phase==='peak'){if(tp>=D.phEnd)fin=true}
     else if(tp>=D.phEnd)setPhase('relax',(rr(7,11)+(r.time-D.failT<20?4:0))*cyc,dealKind('rdeck','relax',D.lastRk,()=>true)||'gather');
     D.tpPrev=tp;
-    const ph=D.phase,pkT=ph==='peak'&&D.pk==='threat',ramp=ph==='build'?cl(0.45+0.8*(tp-D.ph0)/Math.max(1,D.phEnd-D.ph0),0.45,1):1;
-    D.rich=cl(D.skill*att+(r.time<D.bonusT?0.35:0),0,1);                      // what skill buys: richer gathering and bigger set pieces, not harsher hazards
+    const ph=D.phase,pkT=ph==='peak'&&D.pk==='threat',ramp=ph==='build'?cl(0.45+0.8*(tp-D.ph0)/Math.max(1,D.phEnd-D.ph0)+0.25*up,0.45,1):1;
+    D.rich=cl(D.skill*att+(r.time<D.bonusT?0.35:0)+0.25*up,0,1);                      // what skill buys: richer gathering and bigger set pieces, not harsher hazards
     D.d=D.rest||(tk&&tk.plain)||ph==='relax'||ph==='fade'||att<0.35||r.time<D.graceT?0:dOf(pkT?1.12:ph==='peak'?0.8:ramp);
     // the land: deal the next kind when this one has run its time (never in a pause), then ease toward what it asks
     if(!D.rest&&tp>=D.landEnd){let nk='plain';
@@ -1241,7 +1269,7 @@ function createSim(seed,P,packs){
     D.vt=D.rest?270:r.pace*(300+300*(0.5*att+0.5*att*D.skill))*(D.route==='high'?0.92:D.route==='low'?1.12:1)*Math.min(1.45,D.landK*(ph==='peak'&&D.pk==='speed'?1.18:1));                      // the speed that suits this player right now
     D.M+=(drag(D.vt)/gPen()-D.M)*0.5;                               // the mean slope that holds that speed
     const raw=arrive();D.v=raw*D.cal;D.over=D.v/D.vt;D.Mn=D.M*cl(1.9-0.9*D.over,-0.3,1.3);   // arriving too fast: flatten what comes next, even tilt it uphill
-    const fast=D.over>1.15,S=D.since,hz=(pkT?3.2:ph==='peak'?0.35:ph==='build'?0.8+1.5*ramp:0)*P.challenge;
+    const fast=D.over>1.15,S=D.since,hz=(pkT?3.2:ph==='peak'?0.35:ph==='build'?0.8+1.5*ramp:0)*P.challenge*(1+0.4*up);
     const calm=tk&&tk.plain?1:0,cOK=S.curve>=8&&!D.landing&&S.air>=1&&(ph!=='peak'||fin)&&!calm;
     // how much power the player is holding right now. Being overpowered is welcome: cards may answer it with more to smash and gather.
     D.power=(r.rush>0?1:0)+(r.ult?1:0)+(r.yoJ>0?0.5:0)+zones.reduce((q,z)=>q+(gx>=z.x0&&gx<z.x1?z.power||0:0),0);
@@ -1268,6 +1296,7 @@ function createSim(seed,P,packs){
     if(!D.phrase&&!D.rest&&!tk&&!D.force&&!fin&&D.phraseGap<=0)for(const k in PHRASES){const PH=PHRASES[k],c0=cards[PH.steps[0][0]];if(!c0||!(c0.weight(c)>0))continue;   // phrases enter the deal as '@name'
       let x=PH.weight(c);if(ph==='relax')x*=(PH.relax&&PH.relax[D.rk])||0;else if(ph==='fade')x=0;else if(ph==='peak')x*=(PH.peak&&PH.peak[D.pk])||0;
       if(k===D.lastPhrase)x*=0.3;if(x>0)w['@'+k]=x}
+    if(D.inviteLeft>0){D.inviteLeft--;if(w.kicker)w.kicker*=10;if(w.whoop)w.whoop*=4}                       // build 107: the offer after a long lull
     const hold=zones.some(z=>z.x1>gx&&z.x1<gx+900);                           // the end of a zone is coming: keep the ground plain
     const lootDue=!D.rest&&!D.enc&&!D.clear&&att>0.5&&S.loot>=D.lootGap&&(ph==='relax'||D.lootLead);     // a loot box is owed: it comes in gathering time, never to the half asleep
     let dealt='';if(tk&&tk.deal){const k=tk.deal(c,w);if(typeof k==='string'&&cards[k])dealt=k}
@@ -1748,7 +1777,8 @@ function createSim(seed,P,packs){
     if(inp.jump||inp.ult||inp.rush||inp.emits.length||!r.on)D.actT=r.time;                                           // build 106: the last time the rider DID something (a leap, a shape, a power, or being in the air); holding heavy is not doing
     // TRICK POINTS A MINUTE (build 106; the page kept this alone until now): everything scored in the last sixty seconds of play. Time
     // spent resting or held at a town does not count. It is the score that counts, and since build 106 it is what opens the dearer towns.
-    {const g=r.score-D.rs0;D.rs0=r.score;if(g>0){D.rb[0]+=g;r.rate+=g}if(g>0)legTick();if(r.rate>D.rateTop)D.rateTop=r.rate;if(!D.idle&&(D.rT+=dt)>=1){D.rT-=1;r.rate-=D.rb.pop();D.rb.unshift(0);D.legN++}}
+    {const g=r.score-D.rs0;D.rs0=r.score;D.eP=D.eP*Math.exp(-dt/3)+(g>0?g:0);if(g>0){D.rb[0]+=g;r.rate+=g}
+      if(!P.rateWord&&!D.nowTold&&r.rate>=1200&&!D.course){D.nowTold=1;told.push({key:'now',who:'wayfarer',text:NOW_LINE})}if(g>0)legTick();if(r.rate>D.rateTop)D.rateTop=r.rate;if(!D.idle&&(D.rT+=dt)>=1){D.rT-=1;r.rate-=D.rb.pop();D.rb.unshift(0);D.legN++}}
     // THE AUTOMATIC PAUSE. Five seconds without a touch, and from the very start until the first one, the game is resting: the course
     // turns to slow, safe hills with nothing to collect in reach, and the rider cannot be hurt. A touch ends it at once.
     // Build 85: while a shop or a speaker holds the game (reading, choosing), the pause waits ten seconds instead of five; and when the
@@ -1756,6 +1786,31 @@ function createSim(seed,P,packs){
     const AWAYT=D.textHold?10:5,idle=r.time-D.lastInput,tg=idle<2?1:Math.max(0,1-(idle-2)/3);if(D.idle&&idle<AWAYT)D.graceT=r.time+4;if(!D.rest)D.active+=dt;D.idle=idle>=AWAYT||D.textHold;D.away=idle>=AWAYT;D.rest=idle>=3||D.textHold;      // a note waiting to be read holds the game in the same resting state
           // the ground starts turning calm at three seconds, so that it has arrived by five
     D.attn+=(tg-D.attn)*dt/(tg>D.attn?1:1.2);D.stress*=Math.exp(-dt/9);D.vAvg+=(r.speed-D.vAvg)*dt/1.5;D.under+=((r.on&&r.side<0?1:0)-D.under)*dt/6;
+    // EFFORT (build 107). Justin: "the game gets more and more interesting and difficult the more active the player currently is. It must
+    // react quickly to the players current state of effort." And: "more jump tricks is more 'higher level'". Attention only knows
+    // whether the screen is touched. Effort is what the rider is DOING, 0 to 1, from the last few seconds:
+    //   - trick points scored (the same points as the Now in the corner, over about three seconds instead of a minute), on a curve
+    //     where 100 points a second (6,000 a minute, the Thin Place's gate) is full effort, 22 a second (the scripted skilled
+    //     rider's usual) is 0.35 and 8 a second is 0.17. This leads.
+    //   - being in the air much of the time counts for a little (at most 0.3), and, for a rider who is leaning heavy, riding faster
+    //     than their own usual speed counts for a little more (at most 0.4), so leaping and pumping without scoring are not read as
+    //     doing nothing. Speed that the slope alone gave counts for nothing.
+    // Pressing buttons counts for nothing by itself: a scripted rider that hammers the leap button scores no effort for it.
+    // It rises within a second or two of a landed trick and takes six to eight seconds to fall away once the rider stops: quick to
+    // answer effort, slower to decide the rider has stopped, since tricks come in bursts. The pen is one to four seconds ahead of
+    // the rider, so the ground can answer a change of effort no sooner than that.
+    // TENSION is the ride's intensity averaged over about the last half minute. Over TENSE_MAX, and at least a minute since the last
+    // one, the Director takes a long plain breath (next()). Measured on scripted riders, that is about one breath every six to
+    // eight minutes. LULL adds up while a rider who is touching the screen is doing little. Past LULL_MAX the Director offers
+    // something (next()). Scripted riders set both limits; NOT PLAYED.
+    {D.eAir+=((r.on?0:1)-D.eAir)*dt/4;D.eHv+=((inp.heavy?1:0)-D.eHv)*dt/3;
+      const pps=D.eP/3,eT=D.idle||D.rest?0:Math.max(Math.pow(cl(pps/100,0,1),0.7),0.3*cl(D.eAir/0.4,0,1),0.4*cl((r.speed/Math.max(200,D.vLong)-1.05)/0.3,0,1)*cl(D.eHv/0.25,0,1));
+      D.eff+=(eT-D.eff)*dt/(eT>D.eff?1:2.5);
+      const busy=!D.rest&&!D.course;
+      if(busy)D.tense+=(D.I-D.tense)*dt/30;
+      if(!P.tenseOff&&!D.breath&&D.tense>=TENSE_MAX&&r.time-D.breathT>60)D.breath=1;
+      if(busy&&!D.enc&&!D.take&&D.attn>0.5){if(D.eff<0.2)D.lull+=dt;else if(D.eff>0.35)D.lull=Math.max(0,D.lull-2*dt)}
+      if(!P.lullOff&&!D.invite&&D.lull>=LULL_MAX&&r.time-D.inviteT>45)D.invite=1}
     // INTENSITY. What the piece under the rider was made for (its card, and the phase it was dealt in), plus what is measured: speed above
     // this player's own usual speed, long air, the strain of hazards and failures, and any power running.
     // It rises quickly and fades slowly. Nothing in the game is driven off this yet except the readout: it is the signal music will follow.
@@ -2055,7 +2110,7 @@ function shopRoll(){const r=sim.r,D=sim.D,all=sim.shop(),ok=k=>all.some(o=>o.key
   D.shops=(D.shops||0)+1;if(pick.indexOf('torch')>=0)D.torchSeen=true;shopN++;return true}
 function shopDraw(){const r=sim.r,all=sim.shop(),mk=(key,html,no)=>{const b=document.createElement('button');b.dataset.buy=key;if(no)b.className='no';b.innerHTML=html;return b};
   sayPanel(noteUp.who,shopLine);if(showTHead&&shopTown&&sim.towns[shopTown])tipEl.insertBefore(townHead(shopTown),tipEl.firstChild);const r1=document.createElement('div'),r2=document.createElement('div');r1.className=r2.className='row';
-  const lk=o=>fmtN(o.lock)+'/min';
+  const lk=o=>P.rateWord===2?fmtN(o.lock)+'/min':P.rateWord===1?fmtN(o.lock)+'/"min"':'Now '+fmtN(o.lock);
   for(const k of shopStock){const o=all.find(q=>q.key===k),no=!o||o.lock||r.coins<o.price;
     if(/^up[123]$/.test(k))r1.appendChild(mk(k,'<b>'+sim.PNAME[+k[2]]+'</b>'+(o?o.line+'<br>'+o.price+' coins':'top level'),no));
     else if(k==='torch'||k==='shield'||k==='sword')r1.appendChild(mk(k,'<b>'+k.toUpperCase()+'</b>'+(o?(o.lock?lk(o):o.price+' coins'):k==='shield'?'two held':k==='torch'?'lit':'in hand'),no));
@@ -2063,7 +2118,7 @@ function shopDraw(){const r=sim.r,all=sim.shop(),mk=(key,html,no)=>{const b=docu
   const g=document.createElement('button');g.className='go';g.dataset.go=1;g.innerHTML='<b>ride on</b>';r2.appendChild(g);tipEl.appendChild(r1);tipEl.appendChild(r2);shopSig=r.coins+'|'+all.map(o=>o.key).join()+'|'+r.lv.join()+'|'+shopLine}
 function shopTap(b){const r=sim.r,key=b.dataset.buy,o=sim.shop().find(q=>q.key===key);npcIcon={key,t:performance.now()};
   if(!o)shopLine=/^up/.test(key)?"That's as good as it gets.":key==='shield'?'Two is all you can carry.':key==='sword'?'One sword at a time. You only have the one wheel.':key==='torch'?"It's still burning. One is plenty.":'Sold out.';   // build 101: neutral, shared by every keeper
-  else if(o.lock)shopLine='Ride a best of '+fmtN(o.lock)+" a minute and I'll have it for you.";
+  else if(o.lock)shopLine=P.rateWord?'Ride a best of '+fmtN(o.lock)+(P.rateWord===1?' a "minute"':' a minute')+" and I'll have it for you.":'Reach a Now of '+fmtN(o.lock)+" and I'll have it for you.";
   else if(r.coins<o.price)shopLine="That's "+fmtN(o.price)+". You're carrying "+fmtN(r.coins)+'.';
   else{buyFlag=key;shopLine=SHOPBUY[(Math.random()*SHOPBUY.length)|0]}
   shopDraw()}
@@ -2140,11 +2195,12 @@ document.getElementById('c_card').addEventListener('change',e=>showCard=e.target
 document.getElementById('c_dir').addEventListener('change',e=>showDir=e.target.checked);
 document.getElementById('c_scene').addEventListener('change',e=>{showScene=e.target.checked;scene=null;parts=null;FLD=null});
 document.getElementById('c_bg').addEventListener('change',e=>{bgMode=e.target.value;scene=null;parts=null;FLD=null});   // build 103: the Field, or the Lines of build 63
+document.getElementById('c_rate').addEventListener('change',e=>{P.rateWord=+e.target.value});   // build 107: what the count in the corner is called
 addEventListener('load',()=>{const sl=document.getElementById('s_field'),o=document.getElementById('o_field');sl.value=fieldRest;o.textContent=fieldRest;sl.addEventListener('input',()=>{fieldRest=+sl.value;o.textContent=sl.value})});
 {const el=document.getElementById('c_town');for(const k in sim.towns){const o=document.createElement('option');o.value=k;o.textContent=sim.towns[k].name.charAt(0)+sim.towns[k].name.slice(1).toLowerCase();el.appendChild(o)}
   el.addEventListener('change',e=>{P.town=e.target.value});document.getElementById('c_threes').addEventListener('change',e=>{P.threes=e.target.checked})}   // builds 89/90, a test aid: the next town, and every one after, is the one chosen
 document.getElementById('c_rod').addEventListener('change',e=>{showRod=e.target.checked});
-for(const[id,f]of[['c_tname',v=>showTName=v],['c_thead',v=>showTHead=v],['c_tline',v=>showTLine=v],['c_keep',v=>keepersOn=v],['c_lowg',v=>{P.lowgShort=!v}],['c_tscore',v=>{P.townCoins=!v}],['c_tgate',v=>showGate=v],['c_quiet',v=>quietTalk=v],['c_torder',v=>{P.townDear=!v}],['c_cline',v=>{P.courseOne=!v}],['c_qfork',v=>{P.forkSlow=!v}],['c_fgentle',v=>fieldGentle=v],['c_fgrow',v=>fieldGrow=v],['c_fclock',v=>fieldClock=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
+for(const[id,f]of[['c_tname',v=>showTName=v],['c_thead',v=>showTHead=v],['c_tline',v=>showTLine=v],['c_keep',v=>keepersOn=v],['c_lowg',v=>{P.lowgShort=!v}],['c_deff',v=>{P.effortOff=!v}],['c_dtense',v=>{P.tenseOff=!v}],['c_dlull',v=>{P.lullOff=!v}],['c_tscore',v=>{P.townCoins=!v}],['c_tgate',v=>showGate=v],['c_quiet',v=>quietTalk=v],['c_torder',v=>{P.townDear=!v}],['c_cline',v=>{P.courseOne=!v}],['c_qfork',v=>{P.forkSlow=!v}],['c_fgentle',v=>fieldGentle=v],['c_fgrow',v=>fieldGrow=v],['c_fclock',v=>fieldClock=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
 addEventListener('load',()=>{document.getElementById('c_snd').addEventListener('change',e=>{MOD.on=e.target.checked});document.getElementById('c_mus').addEventListener('change',e=>{MOD.musicOn=e.target.checked});
   for(const[k,id]of MX)document.getElementById(id).addEventListener('change',e=>{MOD[k]=e.target.checked});
   for(const k of['music','sfx','tempo','bright','soft','echo']){const sl=document.getElementById('s_m_'+k),o=document.getElementById('o_m_'+k);sl.value=MOD[k];o.textContent=MOD[k];sl.addEventListener('input',()=>{MOD[k]=+sl.value;o.textContent=sl.value})}});
@@ -2423,18 +2479,18 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // points, best per minute, course bests) is not a setting and is kept until "Reset progress" in Tune (build 95) erases it. "Reset to defaults" in Tune puts every setting back mid-game.
 // BUILD is the one place the page keeps its build number (build 100): the Tune label and bug reports read it. tests/build1.js fails
 // if README.md disagrees or docs/builds has no note for it.
-const BUILD=106;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=107;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
-  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(!showTName)out.push('town name off');if(!showTHead)out.push('town header off');if(!showTLine)out.push('course line off');if(!keepersOn)out.push('keepers off');if(P.lowgShort)out.push('short low gravity');if(P.townCoins)out.push('towns by coins');if(!showGate)out.push('gate hidden');if(!quietTalk)out.push('speakers any time');if(P.townDear)out.push('towns dearest first');if(P.courseOne)out.push('one owed course');if(P.forkSlow)out.push('slow course fork');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldGrow)out.push('field does not grow');if(!fieldGentle)out.push('field not gentle');if(!fieldClock)out.push('steady clocks');
+  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(!showTName)out.push('town name off');if(!showTHead)out.push('town header off');if(!showTLine)out.push('course line off');if(!keepersOn)out.push('keepers off');if(P.lowgShort)out.push('short low gravity');if(P.effortOff)out.push('director ignores effort');if(P.tenseOff)out.push('no long breath');if(P.lullOff)out.push('no offer after a lull');if(P.rateWord)out.push(P.rateWord===1?'count in quoted minutes':'count per minute');if(P.townCoins)out.push('towns by coins');if(!showGate)out.push('gate hidden');if(!quietTalk)out.push('speakers any time');if(P.townDear)out.push('towns dearest first');if(P.courseOne)out.push('one owed course');if(P.forkSlow)out.push('slow course fork');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldGrow)out.push('field does not grow');if(!fieldGentle)out.push('field not gentle');if(!fieldClock)out.push('steady clocks');
   if((document.body.dataset.lay||'A')!=='A')out.push('buttons '+document.body.dataset.lay);const n=soundsEdited();if(n)out.push(n+' sounds edited');return out}
 function resetDefaults(){
   for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail']){P[k]=DEF[k];document.getElementById('s_'+k).value=DEF[k];document.getElementById('o_'+k).textContent=DEF[k]}
   Object.assign(MOD,MOD0);for(const k of['music','sfx','tempo','bright','soft','echo']){document.getElementById('s_m_'+k).value=MOD[k];document.getElementById('o_m_'+k).textContent=MOD[k]}
   for(const k in SOUNDS0)Object.assign(SOUNDS[k],JSON.parse(JSON.stringify(SOUNDS0[k])));try{localStorage.removeItem('shapeRider.sounds')}catch(_){}
-  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_tname',true],['c_thead',true],['c_tline',true],['c_keep',true],['c_lowg',true],['c_tscore',true],['c_tgate',true],['c_quiet',true],['c_torder',true],['c_cline',true],['c_qfork',true],['c_fgentle',true],['c_fgrow',true],['c_fclock',true]].concat(MX.map(([k,id])=>[id,MOD0[k]]))){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
-  {const sb=document.getElementById('c_bg');if(sb.value!=='field'){sb.value='field';sb.dispatchEvent(new Event('change'))}const sl=document.getElementById('s_field');fieldRest=0.15;sl.value=0.15;document.getElementById('o_field').textContent=0.15}
+  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_tname',true],['c_thead',true],['c_tline',true],['c_keep',true],['c_lowg',true],['c_deff',true],['c_dtense',true],['c_dlull',true],['c_tscore',true],['c_tgate',true],['c_quiet',true],['c_torder',true],['c_cline',true],['c_qfork',true],['c_fgentle',true],['c_fgrow',true],['c_fclock',true]].concat(MX.map(([k,id])=>[id,MOD0[k]]))){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
+  {const sr=document.getElementById('c_rate');sr.value='0';P.rateWord=0;const sb=document.getElementById('c_bg');if(sb.value!=='field'){sb.value='field';sb.dispatchEvent(new Event('change'))}const sl=document.getElementById('s_field');fieldRest=0.15;sl.value=0.15;document.getElementById('o_field').textContent=0.15}
   setLay('A');const b=document.getElementById('b_defaults');b.textContent='Defaults restored';setTimeout(()=>b.textContent='Reset to defaults',1400)}
 document.getElementById('b_defaults').onclick=resetDefaults;
 function panelOpen(kind){if(PT)return;auStart();
@@ -3009,7 +3065,7 @@ function draw(dt){
   ctx.fillStyle=C.ink;ctx.font='700 '+(13+5*coinBump).toFixed(1)+'px '+FONT;ctx.fillText(String(r.coins),hx+17,hy+1);ctx.font='700 13px '+FONT;hx+=17+ctx.measureText(String(r.coins)).width+12;
   ctx.fillStyle=C.air;ctx.beginPath();ctx.moveTo(hx+6,hy-7);ctx.lineTo(hx+13,hy);ctx.lineTo(hx+6,hy+7);ctx.lineTo(hx-1,hy);ctx.fill();
   ctx.fillStyle=C.ink;ctx.fillText(String(r.tp),hx+18,hy+1);hx+=18+ctx.measureText(String(r.tp)).width+12;
-  {const bi=beltOf(SAVE.life);beltChip(hx,hy-7,24,13,bi);hx+=31;ctx.fillStyle=C.ink;ctx.font='700 13px '+FONT;const rt=fmtN(rate)+'/min';ctx.fillText(rt,hx,hy+1);hx+=ctx.measureText(rt).width+8;
+  {const bi=beltOf(SAVE.life);beltChip(hx,hy-7,24,13,bi);hx+=31;ctx.fillStyle=C.ink;ctx.font='700 13px '+FONT;const rt=P.rateWord===2?fmtN(rate)+'/min':P.rateWord===1?fmtN(rate)+'/"min"':'NOW '+fmtN(rate);ctx.fillText(rt,hx,hy+1);hx+=ctx.measureText(rt).width+8;
     if(!P.townCoins&&showGate){const nx=sim.townNext();if(nx){const gt='\u25b8 '+fmtN(nx.need);ctx.fillStyle=sim.towns[nx.k].accent;ctx.fillText(gt,hx,hy+1);hx+=ctx.measureText(gt).width+8;ctx.fillStyle=C.ink}}   // build 106: the next town's gate, in that town's colour
     ctx.fillStyle=C.mute;ctx.font='11px '+FONT;const bt='best '+fmtN(SAVE.best);ctx.fillText(bt,hx,hy+1);hx+=ctx.measureText(bt).width+12;
     }
@@ -3056,6 +3112,7 @@ function draw(dt){
     const pa=sim.pace(),nm=q=>q.phase+(q.kind&&q.phase!=='relax'?' ('+q.kind+')':'');
     ctx.fillText('skill '+d.skill.toFixed(2)+'  attention '+d.attn.toFixed(2)+'  stress '+d.stress.toFixed(2)+'  intensity '+d.I.toFixed(2),W*0.4,54);
     ctx.fillText('difficulty '+d.d.toFixed(2)+'  wants speed '+Math.round(d.vt)+'  expects '+Math.round(d.v),W*0.4,66);
+    ctx.fillText('effort '+d.eff.toFixed(2)+'  engagement '+d.eng.toFixed(2)+'  lift '+d.up.toFixed(2)+'  tension '+d.tense.toFixed(2)+(d.breath===2?' (breath)':'')+'  lull '+d.lull.toFixed(0)+'s  breaths '+d.breathN+'  offers '+d.inviteN,W*0.4,136);
     ctx.fillText('now: '+(pa.take||nm(pa))+(pa.next?'   next: '+nm(pa.next)+' in '+pa.next.eta.toFixed(1)+'s':''),W*0.4,78);
     ctx.fillText('drew: '+d.log.join(', '),W*0.4,90);
     // the last minute: height is intensity, colour is the phase the rider was in

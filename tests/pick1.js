@@ -88,10 +88,10 @@ console.log('-- towns open by how you ride (build 106)');
   // the real thing: points scored on the Line raise the rate, a banner says a town has opened, and a stop uses the rate up
   const sim=createSim(9,Object.assign({},DEF)),r=sim.r,D=sim.D;const step=s=>{for(let i=0;i<s*120;i++){D.lastInput=r.time;sim.step({heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0},1/120)}};
   step(2);ok(D.legRate<200,'an idle rider holds almost no rate ('+D.legRate+')');r.score+=300;step(3);
-  ok(!sim.told.some(t=>t.key==='rumour_stair'),'no rumour of Stair below half its gate');r.score+=300;step(3);const t=sim.told.find(t=>t.key==='rumour_stair');ok(t&&/1,000 a minute/.test(t.text),'a rumour of Stair, naming 1,000 a minute, at half its gate');console.log('rumour:'.padEnd(44),t?t.text:'(none)');
+  ok(!sim.told.some(t=>t.key==='rumour_stair'),'no rumour of Stair below half its gate');r.score+=300;step(3);const t=sim.told.find(t=>t.key==='rumour_stair');ok(t&&/Now of 1,000/.test(t.text),'a rumour of Stair, naming a Now of 1,000 (build 107), at half its gate');console.log('rumour:'.padEnd(44),t?t.text:'(none)');
   r.score+=500;step(0.1);ok(D.legRate>=1100&&D.legRate<1300,'1,100 points in a few seconds is a rate of 1,100 ('+D.legRate+')');ok(r.msg==='STAIR OPENS','the banner: '+r.msg);ok(sim.townOpen().includes('stair'),'Stair is open');
   ok(sim.townNext().k==='metronome'&&sim.townNext().need===2000,'the next gate is Metronome, 2,000');
-  step(70);ok(r.rate<200,'a minute on, the rate itself has fallen away ('+Math.round(r.rate)+')');ok(D.legRate>=1100,'but the best held since the last stop still counts ('+D.legRate+')');
+  step(70);ok(r.rate<500,'a minute on, the rate itself has fallen away to what rolling alone scores (build 107: a rider rolling with a thumb down is offered kickers, so this is no longer under 200) ('+Math.round(r.rate)+')');ok(D.legRate>=1100,'but the best held since the last stop still counts ('+D.legRate+')');
   const k=sim.townPick();ok(D.legRate===0,'a stop uses the rate up');ok(!sim.townOpen().includes('stair'),'so the same burst cannot open the next stop too');
   r.msg='';r.score+=1100;step(0.1);ok(sim.townOpen().includes('stair'),'ridden hard again, Stair is open again');ok(r.msg!=='STAIR OPENS','with no second banner');
   console.log('a burst of 1,100:'.padEnd(44),'stop gave '+k+'; rate after the stop '+0+', after another burst '+D.legRate)}

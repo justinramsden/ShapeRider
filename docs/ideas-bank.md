@@ -128,6 +128,53 @@ Same status as everything else here: ideas, not rules.
 
 Important: these two games are style references only. Write original music. Do not copy or closely imitate any melody, bass line or riff from either game.
 
+### What Justin said about the music on 12 Dec 2026
+
+- "Miss Murder by AFI, is a sort of style i could write and play and record on guitar... i was totally into guitar playing and home recording for 14 years 20 years ago."
+- "study this song, I will write the essence of it as an original work to use as the base of the games music... Miss Murder is a master piece, this album, heavily influence my music writing and taste in guitar style and technique. For now you write the music but we should still study the 'essence' of this song and try to be inspired by it."
+- The standard for all of it, his phrase: "all killer, no filler, like a perfect music album."
+- Whether NES Metroid and NES Contra still stand as references beside this one is not yet said.
+
+### Study: the essence of "Miss Murder" (AFI, 2006, from Decemberunderground)
+
+How this was done: Claude cannot hear audio. This is from written sources found by web search on 12 Dec 2026 (search summaries, not the full pages) and from memory where marked. Justin's ear outranks all of it.
+
+What the sources say:
+
+- **Tempo and metre**: about 144 beats a minute, in 4/4 (several tempo databases agree).
+- **Feel**: a shuffle. One review calls it the band's "first straight-up vintage glam style shuffle". Swung, bouncing, a strut. Not a straight punk drive.
+- **Key**: minor, around G sharp minor. Sources disagree (one says A flat major), so treat the key as unsettled.
+- **The hook is a bass line, and it came first.** The song began with the guitarist playing a bass hook. The record opens on that bass line alone and then the band comes in on it.
+- **The chorus is the first thing sung.** The opening line is also the chorus. The song says its main idea at once and keeps coming back to it.
+- **A crowd answers.** Backing chants sung by a group (the band's fan club).
+- **Contrast.** It starts quiet and erupts. Screams are "used in moderation": the harshest colour is rare, so it lands.
+- **Dark words, bright bounce.** A bleak subject over music people sing along to.
+
+From memory, not checked: short gaps of silence before the band hits the chorus; guitar leads in octaves over the chords; muted, sparse verses that leave room for the bass; a middle section that strips down before the loudest moment.
+
+What "essence" means here: the ideas of form and feel, which belong to nobody. Not the notes. No melody, riff, bass line, chord sequence or lyric from the song is copied or closely imitated. That was already the rule for the Metroid and Contra references.
+
+How each idea could serve this game (ideas, not built, none heard by Justin):
+
+| Idea from the song | In the game |
+|---|---|
+| The hook is in the bass, alone, first | The rest and idle music is one bass hook by itself. Justin already likes the slow idle melody and wants variations of it, not replacements: it could become that hook |
+| The band comes in on the hook | The Director's stages add players to the same line: relax is bass alone, build adds drums and muted guitar, peak is everyone |
+| Shuffle | A swung pulse rolls, and the hero is a wheel. The pulse runs on the weight clock, so it could swing harder when heavy |
+| The chorus is the first thing heard | One motif for the whole game, stated at once. Towns and courses are variations of it |
+| A crowd answers the singer | The world answers the rider. A landed trick is the call; the band's answer is the response |
+| Quiet, then eruption; silence before the hit | Already the plan for the weight clock: in the air the band drops out and one note hangs, and the landing is the downbeat with everyone in |
+| The harshest sound is rare | One harsh sound in the whole game, kept for a collision or a boss |
+| Dark words, bright bounce | A minor key that is fun to ride to |
+| No filler | Short pieces. Nothing that only fills time |
+
+Practical notes:
+
+- The game makes its music from tables of notes with generated 8-bit voices. A guitar-like voice (a driven tone with a muted, short attack, and octave leads) can probably be built the same way. That is Claude's expectation, not something tried.
+- When Justin writes his own piece, its notes can go straight into the note table. A recording of his playing could also be put inside the game, but the game is one self-contained file and audio would make it much larger. Worth deciding before he records.
+
+Sources: [Tunebat](https://tunebat.com/Info/Miss-Murder-AFI/0Ti2dlF2xLjXblvdU5fCxM) and [Hooktheory](https://www.hooktheory.com/theorytab/view/afi/miss-murder) (tempo, metre, key); [Louder: the story behind Miss Murder](https://www.loudersound.com/bands-artists/afi-the-story-behind-miss-murder) (the bass hook came first); [Songfacts](https://www.songfacts.com/facts/afi/miss-murder) (the opening line is the chorus); [Slant: Decemberunderground review](https://www.slantmagazine.com/music/afi-decemberunderground/) (glam shuffle, backing chants); [Sputnikmusic review](https://www.sputnikmusic.com/review/7212/AFI-Decemberunderground) (quiet bass opening, eruption, screams in moderation).
+
 ### How the music system works (checked in build 38 only; later builds may differ)
 
 - One eight-bar tune stored as a note table (root, chord and lead per bar), in a minor five-note scale.
