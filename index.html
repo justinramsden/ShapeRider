@@ -124,6 +124,7 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
     <label class="chk"><input id="c_fgentle" type="checkbox" checked> Gentle field</label>
     <label class="chk"><input id="c_fgrow" type="checkbox" checked> Field grows with tricks</label>
     <label class="chk"><input id="c_fclock" type="checkbox" checked> Weight runs the clocks</label>
+    <label class="chk">Field marks <select id="c_fmarks"><option value="beads">Beads on the lines</option><option value="pend">Pendulums (build 103)</option><option value="none">None</option></select></label>
     <label class="chk"><input id="c_mx_idle" type="checkbox" checked> Idle line octave up</label>
     <label class="chk"><input id="c_mx_town" type="checkbox" checked> Town music</label>
     <label class="chk"><input id="c_mx_fill" type="checkbox" checked> Wall drum fill</label>
@@ -131,6 +132,8 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
     <label class="chk"><input id="c_mx_bar" type="checkbox" checked> Change on bar lines</label>
     <label class="chk">Next town <select id="c_town"><option value="">as dealt</option></select></label>
     <label class="chk"><input id="c_deff" type="checkbox" checked> Director follows effort</label>
+    <label class="chk"><input id="c_pace" type="checkbox" checked> Livelier calm (build 108)</label>
+    <label class="chk"><input id="c_plain" type="checkbox" checked> Shorter plain runs</label>
     <label class="chk"><input id="c_dtense" type="checkbox" checked> Eases off after long tension</label>
     <label class="chk"><input id="c_dlull" type="checkbox" checked> Offers more after a lull</label>
     <label class="chk">The count <select id="c_rate"><option value="0">NOW 4,200</option><option value="1">4,200/"min"</option><option value="2">4,200/min (build 106)</option></select></label>
@@ -145,6 +148,9 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
     <label class="chk"><input id="c_thead" type="checkbox" checked> Town header in shop</label>
     <label class="chk"><input id="c_tline" type="checkbox" checked> Course line after shop</label>
     <label class="chk"><input id="c_keep" type="checkbox" checked> Town keepers</label>
+    <label class="chk"><input id="c_pedlar" type="checkbox" checked> Pedlar rides alone</label>
+    <label class="chk"><input id="c_shield" type="checkbox" checked> Shield always in stock</label>
+    <label class="chk"><input id="c_sfloat" type="checkbox" checked> Sword floats overhead</label>
     <label class="chk"><input id="c_lowg" type="checkbox" checked> Long low gravity</label>
     <label class="chk"><input id="c_mx_bowl" type="checkbox" checked> Each town's own music</label>
     <label class="chk"><input id="c_mx_pend" type="checkbox" checked> Pendulum bass note</label>
@@ -716,7 +722,7 @@ function createSim(seed,P,packs){
       // the mini game: boosts down the two faces of the line. The first is on the far face, so there is always a switch to make.
       const picks=[];let sd=-1,rep=0;for(let k=0;k<N;k++){picks.push({s:sA+280+k*(sB-sA-440)/(N-1),side:sd});if(rep<1&&rnd()<0.25)rep++;else{sd=-sd;rep=0}}
       return{picks}});
-    D.v=coastCurve(D.v,c.curve,0);takeover({name:'drop',pieces:6,intensity:0.5});
+    D.v=coastCurve(D.v,c.curve,0);takeover({name:'drop',pieces:P.longPlain?6:4,intensity:0.5});
     return F.kicker({big:1,c:cl(0.005*Math.pow(650/Math.max(300,D.v),2),0.0011,0.005)})};
   F.loop=()=>{const Rm=(Math.pow(0.9*D.v,2)-250*250)/(4*gPen()*GRIP);if(Rm<95)return F.flow();runIn();const Rr=Math.min(Rm,rr(110,170));return curvePiece('loop',seg=>{seg(Rr*TAU,-TAU);seg(Rr+rr(60,120),0)})};
   // down, back the other way for a moment, and round again. Rare.
@@ -890,6 +896,33 @@ function createSim(seed,P,packs){
       g.fillStyle=e.acc||wood;g.beginPath();g.rect(-W-4,-ph,2*W+8,9);g.fill();g.stroke();                         // a flat beam across the top: a place to land (build 89: painted in the town's own colour, if it has one)
       g.strokeStyle=dark;g.lineWidth=1.6;g.beginPath();g.moveTo(-W+4,-ph+4.5);g.lineTo(-4,-ph+4.5);g.moveTo(6,-ph+4.5);g.lineTo(W-2,-ph+4.5);g.stroke()}};
     D.gate=true;ents.push(e);return e}
+  // THE PEDLAR'S FIRE (build 108). Justin: "I'd like to differentiate the Peddler, I'd like him to feel like a lone merchant rather than
+  // a town with a wall and guards, maybe he has a rolling camp fire before him." A stop with no town (every open town's course at gold,
+  // or none open) has no wall and no guard. A small fire on one wheel rolls ahead in their place. It is not an obstacle and it is not
+  // red: nothing about it can hurt. When you come up on it, it keeps pace just ahead of you, in front of where the Pedlar rolls, for as
+  // long as the stop lasts; when you ride on, it leaves ahead with him. D.gate works as for a wall: the shop waits until you have
+  // reached the fire. The page plays no town tune at a stop without a wall, so the Pedlar keeps the open Line's music.
+  // P.pedlarWall (Tune 'Pedlar rides alone' off) is build 107: a wall, and guards. The fire's look is Claude's first drawing; NOT PLAYED.
+  function campfire(x){const e={kind:'campfire',x,y:0,v:0,wait:true,met:false,rot:0,t0:0,
+    step(dt,e){
+      if(e.wait&&e.x-r.x<380)e.wait=false;
+      e.free=D.textHold?0:(e.free||0)+dt;                                                       // how long the stop has been over (the hold can drop for an instant while the stall is open: that is not leaving)
+      if(!e.wait){let tv;                                                                       // (it rolls on even when the player has put the phone down: creatures wait for an absent player, a fire need not)
+        if(!e.met){tv=cl(0.5*r.speed,100,400);if(e.x-r.x<210){e.met=true;e.t0=r.time;D.gate=false}}
+        else if(e.free<0.6||r.time-e.t0<1.5)tv=Math.max(0,r.speed+(r.x+262-e.x)*3);            // rolling with you, just ahead
+        else tv=r.speed+450;                                                                   // the stop is over: off ahead
+        const nx=Math.min(e.x+tv*dt,gx-60);e.v=(nx-e.x)/Math.max(dt,1e-6);e.rot+=(nx-e.x)/9;e.x=nx}
+      let y=null;try{y=groundY(e.x)}catch(_){}if(y==null||!isFinite(y)||e.x<r.x-1400||e.x>r.x+1700||(e.met&&e.free>8)){e.done=true;D.gate=false;return}e.y=y},
+    draw(g,e,time){const ink='#12202c',snow='#f6f7f9',gold='#f2c230',pale='#ffe9a0',wood='#cfa671',dark='#8a6234',X=e.x,Y=e.y,lean=-Math.min(6,e.v/60);g.lineCap='round';g.lineJoin='round';
+      const gl=g.createRadialGradient(X,Y-34,2,X,Y-34,70);gl.addColorStop(0,'rgba(242,194,48,0.22)');gl.addColorStop(1,'rgba(242,194,48,0)');g.fillStyle=gl;g.fillRect(X-70,Y-104,140,140);   // its light
+      g.strokeStyle=ink;g.lineWidth=2.4;g.beginPath();g.arc(X,Y-9,9,0,7);g.fillStyle=snow;g.fill();g.stroke();
+      g.beginPath();g.moveTo(X-9*Math.cos(e.rot),Y-9-9*Math.sin(e.rot));g.lineTo(X+9*Math.cos(e.rot),Y-9+9*Math.sin(e.rot));g.stroke();                                      // the wheel
+      g.beginPath();g.arc(X,Y-21,15,0,Math.PI);g.closePath();g.fillStyle=dark;g.fill();g.stroke();                                                                   // a shallow pan on it
+      for(const[a,b,c,d]of[[-13,-23,9,-31],[13,-23,-9,-31]]){g.strokeStyle=ink;g.lineWidth=7;g.beginPath();g.moveTo(X+a,Y+b);g.lineTo(X+c,Y+d);g.stroke();g.strokeStyle=wood;g.lineWidth=4;g.stroke()}   // two crossed logs
+      const fl=(o,w,h,f,st)=>{const bx=X+o,by=Y-27,tx=bx+lean*h/30;g.beginPath();g.moveTo(bx-w,by);g.quadraticCurveTo(bx-w*1.2,by-h*0.55,tx,by-h);g.quadraticCurveTo(bx+w*1.2,by-h*0.55,bx+w,by);g.closePath();g.fillStyle=f;g.fill();if(st){g.strokeStyle=ink;g.lineWidth=2;g.stroke()}};
+      fl(-6,6,24+5*Math.sin(time*11+1),gold,1);fl(6,6,22+5*Math.sin(time*13+3),gold,1);fl(0,8,34+6*Math.sin(time*9),gold,1);fl(0,4.5,20+4*Math.sin(time*15+2),pale,0);    // the flames: gold and pale, never red; they stream back as it rolls
+      for(let j=0;j<4;j++){const q=(time*0.8+j*0.27)%1;g.globalAlpha=1-q;g.fillStyle=gold;g.beginPath();g.arc(X+lean*3.2*q+5*Math.sin(j*5+time*3),Y-58-34*q,2.2*(1-q)+0.6,0,7);g.fill()}g.globalAlpha=1}};   // sparks
+    D.gate=true;ents.push(e);return e}
   // the ground at the edge of a town: gentle hills, no coins, and the town wall rolling ahead. The first town has only its wall. The
   // second posts an unarmed guard just inside it, and every town after that an armed one (now and then two for a rider who is riding well).
   F.guardpost=()=>{const m=D.Mn,segs=[[rr(240,320),m+0.06],[rr(260,340),m-0.05],[rr(240,320),m+0.04],[rr(260,340),m]];
@@ -899,6 +932,7 @@ function createSim(seed,P,packs){
     const town=D.towns++;p.town=town+1;
     const tk=townPick(),TW=TOWNS[tk],lb=false;D.townK=tk;p.townK=tk;D.townPc=0;D.townLaid=0;                                   // build 89: which town this is
     const wx=t.x0+(t.x1-t.x0)*0.3;                                                                                  // build 76: the wall comes early, and the guard rolls just inside it
+    if(!TW&&!P.pedlarWall){campfire(wx);return p}                                                                   // build 108: the Pedlar rides alone, behind his fire
     if(town>=1||lb){const n=town>=2&&D.skill>0.6&&rnd()<0.15?2:1,g0=Math.min(wx+520,t.x1-80-(n-1)*220);for(let i=0;i<n;i++)guard(g0+i*220,false,town>=2||lb)}   // the guard goes by how many towns you have passed, never by which town it is
     townWall(wx,TW?TW.accent:'',TW?tk:'');                                                                          // build 101: the wall knows its town, so the page can name it as it comes into view
     if(TW){if(!D.townSeen[tk]&&TW.tale)told.push({key:'town_'+tk,who:'wayfarer',text:TW.tale});D.townSeen[tk]=(D.townSeen[tk]||0)+1}
@@ -986,6 +1020,11 @@ function createSim(seed,P,packs){
   //   - Coins are for shops only. The gates are Claude's first guesses, set from scripted riders (best rate between stops: a clumsy
   //     rider 200 to 1,500, a random one 1,100 to 7,000, a skilled one 1,700 to 13,000). NOT PLAYED.
   // P.townCoins (Tune: 'Towns open by score' off) brings back the coin prices of build 94. townCost/townHave are that choice in one place.
+  // SHORTER PLAIN RUNS (build 108). Justin: "There are some overly long and flat areas." Measured on scripted riders: about one plain
+  // stretch of over eight seconds every two minutes, up to twenty seconds long, in builds 106 and 107 alike, and two thirds of that time
+  // was ground held open by a takeover: the plain pieces laid after a loot box (five, then four more seconds once it is opened) and
+  // after a drop (six). Those are now three pieces and three seconds, and four pieces. P.longPlain (Tune 'Shorter plain runs' off) is
+  // the old lengths. Claude's numbers; NOT PLAYED.
   const TENSE_MAX=0.75,LULL_MAX=20;                                 // build 107: average intensity over the last half minute that calls for a long breath; seconds of doing little before an offer
   // The count in the corner is the NOW (build 107; Justin: "I like 'NOW 4200', that's the idea that you can really have an elevated
   // emotional state even without time. Even though you current state is dependant on what recently happened to you it doesn't mean
@@ -1239,13 +1278,22 @@ function createSim(seed,P,packs){
     // ground dealt as if they were engaged, richer gathering for fourteen, and a kicker or a whoop pushed to the front of the deal.
     // An offer, never a threat, and no more than one every 45 seconds.
     if(D.invite===1&&!D.rest&&!tk&&!D.enc&&D.phase!=='peak'&&!D.landing&&!D.clear){D.invite=0;D.lull=0;D.inviteT=r.time;D.inviteN++;D.bonusT=Math.max(D.bonusT,r.time+14);D.nudgeEnd=tp+10;D.inviteLeft=2}
-    const eOn=!P.effortOff,low=eOn&&tp>=D.nudgeEnd?cl(1-D.eff/0.45,0,1):0,up=eOn?cl((D.eff-0.45)/0.55,0,1):0,att=D.attn*(1-0.5*low);D.eng=att;D.up=up;
+    // Build 108 (Justin, after playing 107: "It seems to follow at the right speed. Overall the pace seems to have slowed. There are some
+    // overly long and flat areas."). Four things made that, and each is changed (P.eff107, Tune 'Livelier calm' off, is build 107):
+    //   - the speed asked for followed engagement, so a rider between tricks was slowed. It follows attention again, as in build 106:
+    //     doing little now makes the Line plainer and safer, never slower;
+    //   - the pivot was 0.45, above where even the scripted skilled rider sits half the time. It is 0.3;
+    //   - doing nothing lowered engagement by half and stretched a relax by half. Now by 35%, and by 15%;
+    //   - the long breath was 14 to 18 seconds of flat gathering. It is 9 to 12 (of whichever kind of relax the cards offer; today
+    //     gathering is the only kind).
+    const e7=!!P.eff107,PV=e7?0.45:0.3;
+    const eOn=!P.effortOff,low=eOn&&tp>=D.nudgeEnd?cl(1-D.eff/PV,0,1):0,up=eOn?cl((D.eff-PV)/(e7?0.55:0.6),0,1):0,att=D.attn*(1-(e7?0.5:0.35)*low);D.eng=att;D.up=up;
     const warm=cl((D.active-6)/14,0,1);                             // a run warms up: nothing dangerous for the first six seconds of play, full strength by twenty
     const dOf=m=>warm*cl(D.skill*m*(0.3+0.7*att)*P.challenge*(1+0.3*up),0,1);
     let fin=false;
-    if(D.breath===1&&!D.rest&&!tk&&!D.enc&&(D.phase==='relax'||D.phase==='build'||D.phase==='fade')){setPhase('relax',rr(14,18)*cyc,'gather');D.breath=2;D.breathT=r.time;D.breathN++}
+    if(D.breath===1&&!D.rest&&!tk&&!D.enc&&(D.phase==='relax'||D.phase==='build'||D.phase==='fade')){if(e7)setPhase('relax',rr(14,18)*cyc,'gather');else setPhase('relax',rr(9,12)*cyc,dealKind('rdeck','relax',D.lastRk,()=>true)||'gather');D.breath=2;D.breathT=r.time;D.breathN++}
     else if(D.breath===2&&D.phase!=='relax')D.breath=0;
-    if(eOn&&D.phase==='relax'&&D.breath!==2&&!D.rest&&!tk)D.phEnd-=(tp-D.tpPrev)*(0.6*up-0.35*low);       // the relax clock runs faster for a busy rider, slower for a quiet one
+    if(eOn&&D.phase==='relax'&&D.breath!==2&&!D.rest&&!tk)D.phEnd-=(tp-D.tpPrev)*(0.6*up-(e7?0.35:0.15)*low);       // the relax clock runs faster for a busy rider, slower for a quiet one
     if(D.rest){D.phase='relax';D.rk='gather';D.ph0=tp;D.phEnd=tp+(D.textHold?2:5)}          // the automatic pause: the cycle waits, and starts again from a short relax
     else if(tk)D.phEnd+=tp-D.tpPrev;                                         // a takeover has the stage: the clock is stopped
     else if(D.phase==='relax'){if(tp>=D.phEnd&&(D.stress<0.4||tp>D.phEnd+8))setPhase('build',rr(10,15)*cyc)}
@@ -1266,7 +1314,7 @@ function createSim(seed,P,packs){
         let bi=D.landDeck.length-1,bw=-1;for(let i=0;i<D.landDeck.length;i++){const w2=(LW[D.landDeck[i]]||1)*(0.6+rnd()*0.8);if(w2>bw){bw=w2;bi=i}}nk=D.landDeck.splice(bi,1)[0]||'plain'}   // the region tips the deal
       const LT=LANDS[nk]||LANDS.plain;D.land=nk;D.landEnd=tp+rr(LT.t[0],LT.t[1])*(P.cycle||1)}
     {const LT=D.rest?LANDS.plain:LANDS[D.land]||LANDS.plain;D.landK+=(LT.v-D.landK)*0.35;D.landA+=(LT.amp-D.landA)*0.35;D.landW+=(LT.wave-D.landW)*0.35}
-    D.vt=D.rest?270:r.pace*(300+300*(0.5*att+0.5*att*D.skill))*(D.route==='high'?0.92:D.route==='low'?1.12:1)*Math.min(1.45,D.landK*(ph==='peak'&&D.pk==='speed'?1.18:1));                      // the speed that suits this player right now
+    {const av=e7?att:D.attn;D.vt=D.rest?270:r.pace*(300+300*(0.5*av+0.5*av*D.skill))*(D.route==='high'?0.92:D.route==='low'?1.12:1)*Math.min(1.45,D.landK*(ph==='peak'&&D.pk==='speed'?1.18:1))}                      // the speed that suits this player right now
     D.M+=(drag(D.vt)/gPen()-D.M)*0.5;                               // the mean slope that holds that speed
     const raw=arrive();D.v=raw*D.cal;D.over=D.v/D.vt;D.Mn=D.M*cl(1.9-0.9*D.over,-0.3,1.3);   // arriving too fast: flatten what comes next, even tilt it uphill
     const fast=D.over>1.15,S=D.since,hz=(pkT?3.2:ph==='peak'?0.35:ph==='build'?0.8+1.5*ramp:0)*P.challenge*(1+0.4*up);
@@ -1331,18 +1379,18 @@ function createSim(seed,P,packs){
     if(step){phName=D.phrase.name;D.hint=step[1]||null}
     const first=pieces.length,cd=cards[kind],cur=!!cd.multi,p=finK&&cd.fin?cd.fin():cd.build();D.hint=null;if(step){if(++D.phrase.i>=PHRASES[phName].steps.length){D.phrase=null;D.phraseGap=4}}else if(D.phraseGap>0)D.phraseGap--;for(const k in cards)D.sinceCard[k]=k===kind?0:D.sinceCard[k]+1;for(let i=first;i<pieces.length;i++)pieces[i].vRaw=!cur||i===first?raw:0;
     // every piece remembers the moment it was made for: the readout, music and trophies read this as the rider reaches it
-    for(let i=first;i<pieces.length;i++){const q3=pieces[i];q3.land=D.rest?'':D.land;q3.phrase=phName;q3.ph=D.rest?'pause':tk?'take':ph;q3.pk=D.rest?'':tk?tk.name:ph==='peak'?D.pk:ph==='relax'?D.rk:'';q3.int=D.rest?0:cd.intensity+(ph==='peak'?0.25:ph==='build'?0.1*ramp:0)+(finK?0.2:0);q3.fin=!!finK;q3.ready=ready}
+    for(let i=first;i<pieces.length;i++){const q3=pieces[i];q3.open=lootDue?'loot':D.clear?'clear':calm?'calm':hold?'zone':'';q3.land=D.rest?'':D.land;q3.phrase=phName;q3.ph=D.rest?'pause':tk?'take':ph;q3.pk=D.rest?'':tk?tk.name:ph==='peak'?D.pk:ph==='relax'?D.rk:'';q3.int=D.rest?0:cd.intensity+(ph==='peak'?0.25:ph==='build'?0.1*ramp:0)+(finK?0.2:0);q3.fin=!!finK;q3.ready=ready}
     if(finK){penT();setPhase('fade',rr(2,3))}
     if(tk&&tk.pieces>0)tk.pieces--;
     S.rare=cd.rare?0:S.rare+1;
     S.curve=cur?0:S.curve+1;
     // CHESTS sit where the land tells a story: at the end of a calm run-up (a charged jump high), on a summit, or in the hollows hung
     // under the line, with four coins underneath leading you to it.
-    if(lootDue&&kind==='summit'&&p.summit){const q2=rnd(),rar=q2<0.08?2:q2<0.4?1:0,h=[120,150,185][rar],sm=p.summit;p.coins=p.coins.filter(c=>c.x<sm.x-200);p.loot={x:sm.x+20,y:sm.y-h,h,got:false,rar,at:'summit'};S.loot=0;D.lootLead=false;takeover({name:'loot',pieces:4,intensity:0.2});D.lootGap=40+(rnd()*26|0)}
+    if(lootDue&&kind==='summit'&&p.summit){const q2=rnd(),rar=q2<0.08?2:q2<0.4?1:0,h=[120,150,185][rar],sm=p.summit;p.coins=p.coins.filter(c=>c.x<sm.x-200);p.loot={x:sm.x+20,y:sm.y-h,h,got:false,rar,at:'summit'};S.loot=0;D.lootLead=false;takeover({name:'loot',pieces:P.longPlain?4:3,intensity:0.2});D.lootGap=40+(rnd()*26|0)}
     else if(lootDue&&kind==='flow'){if(!D.lootLead)D.lootLead=true;                       // first a calm run-up, then the box
       else if((LOCS[D.loc]||LDEF).chest==='under'){const t=p.tracks[0],x=t.x1-120,q2=rnd(),rar=q2<0.25?1:0;p.coins.length=0;for(let k=4;k>=1;k--)p.coins.push({x:x-k*58,y:tY(t,x-k*58)+26,got:false,u:true});
-        p.loot={x,y:tY(t,x)+48,h:-48,got:false,rar,under:true,at:'under'};S.loot=0;D.lootLead=false;takeover({name:'loot',pieces:5,intensity:0.2});D.lootGap=40+(rnd()*26|0)}
-      else{const t=p.tracks[0],x=t.x1-110,q2=rnd(),rar=q2<0.06?2:q2<0.3?1:0,h=[130,165,200][rar];p.loot={x,y:tY(t,x)-h,h,got:false,rar,at:'top'};p.coins.length=0;S.loot=0;D.lootLead=false;takeover({name:'loot',pieces:5,intensity:0.2});D.lootGap=40+(rnd()*26|0)}}   // a charged jump high; the better ones need the charge, the full hold and a good run at it
+        p.loot={x,y:tY(t,x)+48,h:-48,got:false,rar,under:true,at:'under'};S.loot=0;D.lootLead=false;takeover({name:'loot',pieces:P.longPlain?5:3,intensity:0.2});D.lootGap=40+(rnd()*26|0)}
+      else{const t=p.tracks[0],x=t.x1-110,q2=rnd(),rar=q2<0.06?2:q2<0.3?1:0,h=[130,165,200][rar];p.loot={x,y:tY(t,x)-h,h,got:false,rar,at:'top'};p.coins.length=0;S.loot=0;D.lootLead=false;takeover({name:'loot',pieces:P.longPlain?5:3,intensity:0.2});D.lootGap=40+(rnd()*26|0)}}   // a charged jump high; the better ones need the charge, the full hold and a good run at it
     else S.loot+=D.route==='high'?2:1;
     // the yo-yo crate: a treat now and then, at an easy hop's height
     if(kind==='flow'&&!D.rest&&!p.loot&&!lootDue&&S.yo>=D.yoGap&&att>0.4&&r.yoJ<=0&&r.own.yo){const t=p.tracks[0],x=t.x1-140;p.yobox={x,y:tY(t,x)-78,got:false};S.yo=0;D.yoGap=38+(rnd()*24|0)}else S.yo++;
@@ -1501,7 +1549,7 @@ function createSim(seed,P,packs){
     else if(rar===1){kind=q<0.4?'rush':q<0.7?'coins':'tp';amt=kind==='coins'?90:900}
     else{kind=q<0.55?'coins':'tp';amt=kind==='coins'?35+((rnd()*4)|0)*5:300+((rnd()*6)|0)*50}
     r.loot={t:0,T:2.6,rar,kind,amt,what:'',done:false};r.loots++;
-    takeover({name:'loot',until:r.time+4,pieces:D.take&&D.take.name==='loot'?D.take.pieces:0,intensity:0.2,exit:'relax'});
+    takeover({name:'loot',until:r.time+(P.longPlain?4:3),pieces:D.take&&D.take.name==='loot'?D.take.pieces:0,intensity:0.2,exit:'relax'});
   }
 
   function startRush(){r.rush=r.rushT=3+lvOf(3);r.rushes++;if(r.on)r.v=Math.max(r.v,Math.min(r.v+250,900*r.pace));else r.vx=Math.max(r.vx,Math.min(r.vx+200,900*r.pace))}
@@ -2086,16 +2134,16 @@ const SHOPSAY=['','more tricks, sooner again','more height, sooner again','lasts
 const shopCan=()=>sim.shop().some(o=>!o.lock&&sim.r.coins>=o.price);
 // THE STALL'S STOCK (build 71). A keeper does not carry everything every time: four offers at most, drawn by chance when the stall
 // opens and fixed until you ride on. Nothing moves when something is bought. Tapping anything makes the keeper hold it up.
-//   shield 80%   torch 60% (until you carry one)   one power upgrade 50% (FLOW, MEGA, RUSH in turn)   sword 40%   one unlock 35%
+//   shield always (build 108; it was 80%)   torch 60% (until you carry one)   one power upgrade 50% (FLOW, MEGA, RUSH in turn)   sword 40%   one unlock 35%
 // Only things you could buy take a place: nothing you already hold in full, nothing still locked behind a score. There are always
 // at least two offers when two exist. The torch is certain by the second stall if it has not been offered yet; the simulation is
 // told once it has been (D.torchSeen), so what the torch answers can wait for it. A test may fix the stock with shopForce=[keys].
-let shopStock=[],shopN=0,npcIcon=null,shopForce=null;
+let shopStock=[],shopN=0,npcIcon=null,shopForce=null,shieldAlways=true;   // build 108 (Justin: "I'd like to have the shield available more often at shops"): a stall always carries the shield while you could hold another. Tune 'Shield always in stock' off is the 80% of build 71.
 function shopRoll(){const r=sim.r,D=sim.D,all=sim.shop(),ok=k=>all.some(o=>o.key===k&&!o.lock);
   if(shopForce){shopStock=shopForce.slice();shopN++;return true}
   const ups=[];for(let q=0;q<3;q++){const i=1+(shopN+q)%3;if(ok('up'+i))ups.push('up'+i)}const up=ups[0]||'',up2=ups[1]||'';   // build 75: levels wear, so an upgrade is on most stalls and sometimes two
   const un=all.filter(o=>o.kind==='unlock'&&!o.lock).map(o=>o.key),unk=un.length?un[shopN%un.length]:'';
-  const cand=[['shield',0.8],['torch',0.6],[up,0.85],[up2,0.45],['sword',0.4],[unk,0.35]].filter(c=>c[0]&&ok(c[0]));
+  const cand=[['shield',shieldAlways?1:0.8],['torch',0.6],[up,0.85],[up2,0.45],['sword',0.4],[unk,0.35]].filter(c=>c[0]&&ok(c[0]));
   const pick=cand.filter(c=>Math.random()<c[1]).map(c=>c[0]);
   if(ok('torch')&&!D.torchSeen&&(D.shops||0)>=1&&pick.indexOf('torch')<0)pick.push('torch');            // the second stall always has it
   for(const k of[up,'torch','sword',unk,'shield']){if(pick.length>=2)break;if(k&&ok(k)&&pick.indexOf(k)<0)pick.push(k)}   // never a bare stall; the shield is the last thing used to fill one, so it stays 'usually'
@@ -2195,12 +2243,12 @@ document.getElementById('c_card').addEventListener('change',e=>showCard=e.target
 document.getElementById('c_dir').addEventListener('change',e=>showDir=e.target.checked);
 document.getElementById('c_scene').addEventListener('change',e=>{showScene=e.target.checked;scene=null;parts=null;FLD=null});
 document.getElementById('c_bg').addEventListener('change',e=>{bgMode=e.target.value;scene=null;parts=null;FLD=null});   // build 103: the Field, or the Lines of build 63
-document.getElementById('c_rate').addEventListener('change',e=>{P.rateWord=+e.target.value});   // build 107: what the count in the corner is called
+document.getElementById('c_rate').addEventListener('change',e=>{P.rateWord=+e.target.value});document.getElementById('c_fmarks').addEventListener('change',e=>{fieldMarks=e.target.value});   // build 107: what the count in the corner is called
 addEventListener('load',()=>{const sl=document.getElementById('s_field'),o=document.getElementById('o_field');sl.value=fieldRest;o.textContent=fieldRest;sl.addEventListener('input',()=>{fieldRest=+sl.value;o.textContent=sl.value})});
 {const el=document.getElementById('c_town');for(const k in sim.towns){const o=document.createElement('option');o.value=k;o.textContent=sim.towns[k].name.charAt(0)+sim.towns[k].name.slice(1).toLowerCase();el.appendChild(o)}
   el.addEventListener('change',e=>{P.town=e.target.value});document.getElementById('c_threes').addEventListener('change',e=>{P.threes=e.target.checked})}   // builds 89/90, a test aid: the next town, and every one after, is the one chosen
 document.getElementById('c_rod').addEventListener('change',e=>{showRod=e.target.checked});
-for(const[id,f]of[['c_tname',v=>showTName=v],['c_thead',v=>showTHead=v],['c_tline',v=>showTLine=v],['c_keep',v=>keepersOn=v],['c_lowg',v=>{P.lowgShort=!v}],['c_deff',v=>{P.effortOff=!v}],['c_dtense',v=>{P.tenseOff=!v}],['c_dlull',v=>{P.lullOff=!v}],['c_tscore',v=>{P.townCoins=!v}],['c_tgate',v=>showGate=v],['c_quiet',v=>quietTalk=v],['c_torder',v=>{P.townDear=!v}],['c_cline',v=>{P.courseOne=!v}],['c_qfork',v=>{P.forkSlow=!v}],['c_fgentle',v=>fieldGentle=v],['c_fgrow',v=>fieldGrow=v],['c_fclock',v=>fieldClock=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
+for(const[id,f]of[['c_tname',v=>showTName=v],['c_thead',v=>showTHead=v],['c_tline',v=>showTLine=v],['c_keep',v=>keepersOn=v],['c_lowg',v=>{P.lowgShort=!v}],['c_deff',v=>{P.effortOff=!v}],['c_pace',v=>{P.eff107=!v}],['c_plain',v=>{P.longPlain=!v}],['c_pedlar',v=>{P.pedlarWall=!v}],['c_shield',v=>shieldAlways=v],['c_sfloat',v=>swordFloat=v],['c_dtense',v=>{P.tenseOff=!v}],['c_dlull',v=>{P.lullOff=!v}],['c_tscore',v=>{P.townCoins=!v}],['c_tgate',v=>showGate=v],['c_quiet',v=>quietTalk=v],['c_torder',v=>{P.townDear=!v}],['c_cline',v=>{P.courseOne=!v}],['c_qfork',v=>{P.forkSlow=!v}],['c_fgentle',v=>fieldGentle=v],['c_fgrow',v=>fieldGrow=v],['c_fclock',v=>fieldClock=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
 addEventListener('load',()=>{document.getElementById('c_snd').addEventListener('change',e=>{MOD.on=e.target.checked});document.getElementById('c_mus').addEventListener('change',e=>{MOD.musicOn=e.target.checked});
   for(const[k,id]of MX)document.getElementById(id).addEventListener('change',e=>{MOD[k]=e.target.checked});
   for(const k of['music','sfx','tempo','bright','soft','echo']){const sl=document.getElementById('s_m_'+k),o=document.getElementById('o_m_'+k);sl.value=MOD[k];o.textContent=MOD[k];sl.addEventListener('input',()=>{MOD[k]=+sl.value;o.textContent=sl.value})}});
@@ -2479,18 +2527,18 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // points, best per minute, course bests) is not a setting and is kept until "Reset progress" in Tune (build 95) erases it. "Reset to defaults" in Tune puts every setting back mid-game.
 // BUILD is the one place the page keeps its build number (build 100): the Tune label and bug reports read it. tests/build1.js fails
 // if README.md disagrees or docs/builds has no note for it.
-const BUILD=107;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=108;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
-  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(!showTName)out.push('town name off');if(!showTHead)out.push('town header off');if(!showTLine)out.push('course line off');if(!keepersOn)out.push('keepers off');if(P.lowgShort)out.push('short low gravity');if(P.effortOff)out.push('director ignores effort');if(P.tenseOff)out.push('no long breath');if(P.lullOff)out.push('no offer after a lull');if(P.rateWord)out.push(P.rateWord===1?'count in quoted minutes':'count per minute');if(P.townCoins)out.push('towns by coins');if(!showGate)out.push('gate hidden');if(!quietTalk)out.push('speakers any time');if(P.townDear)out.push('towns dearest first');if(P.courseOne)out.push('one owed course');if(P.forkSlow)out.push('slow course fork');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldGrow)out.push('field does not grow');if(!fieldGentle)out.push('field not gentle');if(!fieldClock)out.push('steady clocks');
+  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(!showTName)out.push('town name off');if(!showTHead)out.push('town header off');if(!showTLine)out.push('course line off');if(!keepersOn)out.push('keepers off');if(P.lowgShort)out.push('short low gravity');if(P.effortOff)out.push('director ignores effort');if(P.eff107)out.push('calm as build 107');if(P.longPlain)out.push('long plain runs');if(P.pedlarWall)out.push('pedlar behind a wall');if(!shieldAlways)out.push('shield 80%');if(!swordFloat)out.push('sword on the body');if(fieldMarks!=='beads')out.push('field marks '+fieldMarks);if(P.tenseOff)out.push('no long breath');if(P.lullOff)out.push('no offer after a lull');if(P.rateWord)out.push(P.rateWord===1?'count in quoted minutes':'count per minute');if(P.townCoins)out.push('towns by coins');if(!showGate)out.push('gate hidden');if(!quietTalk)out.push('speakers any time');if(P.townDear)out.push('towns dearest first');if(P.courseOne)out.push('one owed course');if(P.forkSlow)out.push('slow course fork');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldGrow)out.push('field does not grow');if(!fieldGentle)out.push('field not gentle');if(!fieldClock)out.push('steady clocks');
   if((document.body.dataset.lay||'A')!=='A')out.push('buttons '+document.body.dataset.lay);const n=soundsEdited();if(n)out.push(n+' sounds edited');return out}
 function resetDefaults(){
   for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail']){P[k]=DEF[k];document.getElementById('s_'+k).value=DEF[k];document.getElementById('o_'+k).textContent=DEF[k]}
   Object.assign(MOD,MOD0);for(const k of['music','sfx','tempo','bright','soft','echo']){document.getElementById('s_m_'+k).value=MOD[k];document.getElementById('o_m_'+k).textContent=MOD[k]}
   for(const k in SOUNDS0)Object.assign(SOUNDS[k],JSON.parse(JSON.stringify(SOUNDS0[k])));try{localStorage.removeItem('shapeRider.sounds')}catch(_){}
-  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_tname',true],['c_thead',true],['c_tline',true],['c_keep',true],['c_lowg',true],['c_deff',true],['c_dtense',true],['c_dlull',true],['c_tscore',true],['c_tgate',true],['c_quiet',true],['c_torder',true],['c_cline',true],['c_qfork',true],['c_fgentle',true],['c_fgrow',true],['c_fclock',true]].concat(MX.map(([k,id])=>[id,MOD0[k]]))){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
-  {const sr=document.getElementById('c_rate');sr.value='0';P.rateWord=0;const sb=document.getElementById('c_bg');if(sb.value!=='field'){sb.value='field';sb.dispatchEvent(new Event('change'))}const sl=document.getElementById('s_field');fieldRest=0.15;sl.value=0.15;document.getElementById('o_field').textContent=0.15}
+  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_tname',true],['c_thead',true],['c_tline',true],['c_keep',true],['c_lowg',true],['c_deff',true],['c_pace',true],['c_plain',true],['c_pedlar',true],['c_shield',true],['c_sfloat',true],['c_dtense',true],['c_dlull',true],['c_tscore',true],['c_tgate',true],['c_quiet',true],['c_torder',true],['c_cline',true],['c_qfork',true],['c_fgentle',true],['c_fgrow',true],['c_fclock',true]].concat(MX.map(([k,id])=>[id,MOD0[k]]))){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
+  {const sr=document.getElementById('c_rate');sr.value='0';P.rateWord=0;document.getElementById('c_fmarks').value='beads';fieldMarks='beads';const sb=document.getElementById('c_bg');if(sb.value!=='field'){sb.value='field';sb.dispatchEvent(new Event('change'))}const sl=document.getElementById('s_field');fieldRest=0.15;sl.value=0.15;document.getElementById('o_field').textContent=0.15}
   setLay('A');const b=document.getElementById('b_defaults');b.textContent='Defaults restored';setTimeout(()=>b.textContent='Reset to defaults',1400)}
 document.getElementById('b_defaults').onclick=resetDefaults;
 function panelOpen(kind){if(PT)return;auStart();
@@ -2519,7 +2567,7 @@ function panelTap(e){const b=e.target.closest('button');if(!b)return;const m=b.d
   if(k==='share'){const line='SOUND '+edSound+' '+JSON.stringify(SOUNDS[edSound]);const ok=()=>{b.textContent='copied'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(line).then(ok,()=>{b.textContent='copy failed'});else b.textContent='copy failed';window.shareLine=line}}
 addEventListener('load',()=>{const mb=document.getElementById('b_menu');mb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(noteUp&&(noteUp.kind==='menu'||noteUp.kind==='sound'))noteAck();else panelOpen('menu')})});
 // ---------- coins that fly home, and the honours ----------
-let npcW=null;const flyers=[],rings=[];
+let npcW=null,swordFloat=true,swF=null;const flyers=[],rings=[];
 // the sky takes the colour of the region under the rider, slowly, so a new region is felt before it is noticed
 let bgRGB=null;function bgNow(dt){const p=sim.pieces[sim.r.pi],L=(p&&sim.locales[p.loc])||sim.locales.meadow,h=L.bg,tg=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
   if(!bgRGB)bgRGB=tg.slice();const k=1-Math.exp(-(dt||0.016)*0.7);for(let i=0;i<3;i++)bgRGB[i]+=(tg[i]-bgRGB[i])*k;return'rgb('+bgRGB.map(Math.round).join(',')+')'}let coinStreak=0,coinLast=-9,coinBump=0;
@@ -2545,7 +2593,12 @@ let bgRGB=null;function bgNow(dt){const p=sim.pieces[sim.r.pi],L=(p&&sim.locales
 // follows a single press or jump any more. The whole field (its colour, how far the grid is drawn in, the rings, the clocks, the loud
 // layer) follows a slow weight, the average over the last couple of seconds; going weightless pales it a little, slowly, where it used
 // to bleach it in a third of a second. Only a small soft well around the rider answers at once. Tune 'Gentle field' off is build 103.
-let bgMode='field',fieldRest=0.15,fieldGrow=true,fieldClock=true,fieldGentle=true,FLD=null;const FHUE={};
+// Build 108 (Justin: "the line and dot segments in the background feel out of place and don't make any sense or help the game, we should
+// think of something else interesting"). The pendulums are off. In their place, as a first candidate: BEADS threaded on the field's own
+// tall lines, each a small weight falling along its line. They fall toward the rider's side of the Line (down when you ride on top, up
+// when you ride beneath), faster the heavier you ride, and hang still when you are weightless. So they show which way is down and how
+// much you weigh, and nothing is drawn that is not already part of the field. Tune 'Field marks': beads, pendulums (build 103), none.
+let bgMode='field',fieldRest=0.15,fieldGrow=true,fieldClock=true,fieldGentle=true,fieldMarks='beads',FLD=null;const FHUE={};
 function hueOf(hex){if(FHUE[hex]!=null)return FHUE[hex];const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255),mx=Math.max(c[0],c[1],c[2]),d=mx-Math.min(c[0],c[1],c[2]);
   return FHUE[hex]=d<0.004?200:60*(mx===c[0]?((c[1]-c[2])/d+6)%6:mx===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4)}
 // The weight the rider feels: 0 in free fall, 1 rolling on the flat, more pressed into a dip, less over a crest. Read from the Line's own curve.
@@ -2585,7 +2638,9 @@ function drawField(dt,sc,cw,ch){const r=sim.r,u=Math.min(dt,0.05),K=ch/780,ez=k=
   const gap=ch*0.2/(0.55+0.45*W);ctx.lineWidth=3.2*K;                                                                           // rings falling in: the more weight, the faster
   for(let k=0;k<9;k++){const rad=(k+1-(F.ph%1))*gap,al=0.24*Math.min(1,W)*(1-rad/(gap*9))*Math.min(1,rad/(gap*0.6))*(1-0.5*F.drain);if(al<0.004)continue;
     ctx.strokeStyle=css(al.toFixed(3));ctx.beginPath();ctx.ellipse(rx,ry,rad*(1+0.25*airV),rad,0,0,7);ctx.stroke()}
-  if(!calm){if(!F.tick){F.tick=[];for(let i=0;i<22;i++)F.tick.push({x:Math.random()*cw,y:Math.random()*ch,p:Math.random()*7,d:0.5+0.5*Math.random()});F.cam=[camX,camY]}   // small clocks: each only a weight, swinging
+  if(!calm&&fieldMarks==='beads'){F.fall=(F.fall||0)+u*rate*F.sd*ch*0.085;ctx.fillStyle=css((0.4*(1-0.5*F.drain)).toFixed(3));const sp=ch+80;
+    for(let n=n0;n<=n1;n++){const q=sHash(n,91);if(q>0.8)continue;for(let b=0;b<(n%4===0?2:1);b++){const y=(((q*7919+b*sp*0.47+F.fall*(0.6+0.8*sHash(n,92)))%sp)+sp)%sp-40;ctx.beginPath();ctx.arc(bx(n,y),y,(5.5+4.5*sHash(n,93+b))*K,0,7);ctx.fill()}}}
+  if(!calm&&fieldMarks==='pend'){if(!F.tick){F.tick=[];for(let i=0;i<22;i++)F.tick.push({x:Math.random()*cw,y:Math.random()*ch,p:Math.random()*7,d:0.5+0.5*Math.random()});F.cam=[camX,camY]}   // small clocks: each only a weight, swinging
     const mx=(camX-F.cam[0])*sc,my=(camY-F.cam[1])*sc,hang=(1-F.sd)*Math.PI/2;F.cam=[camX,camY];ctx.strokeStyle=ctx.fillStyle=css((0.5*(1-0.5*F.drain)).toFixed(3));ctx.lineWidth=2.6*K;
     for(const q of F.tick){q.x-=mx*0.6*q.d;q.y-=my*0.6*q.d;if(q.x<-30)q.x+=cw+60;else if(q.x>cw+30)q.x-=cw+60;if(q.y<-30)q.y+=ch+60;else if(q.y>ch+30)q.y-=ch+60;
       const L=52*K*q.d,an=0.9*Math.sin(F.t*5/Math.sqrt(q.d)+q.p)+hang,ex=q.x+Math.sin(an)*L,ey=q.y+Math.cos(an)*L;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.beginPath();ctx.arc(ex,ey,6.8*K*q.d,0,7);ctx.fill()}}
@@ -2987,13 +3042,22 @@ function draw(dt){
       for(let i=0;i<=12;i++){const a=Math.PI*(0.78+0.64*i/12),q=P((A+o+t)*Math.cos(a),(B+o+t)*Math.sin(a));ctx.lineTo(q[0],q[1])}
       for(let i=12;i>=0;i--){const a=Math.PI*(0.78+0.64*i/12),q=P((A+o)*Math.cos(a),(B+o)*Math.sin(a));ctx.lineTo(q[0],q[1])}
       ctx.closePath();ctx.fillStyle='#1b8a9e';ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.stroke()}
-    if(r.sword>0){const a0=-0.95,hx=A*0.9*Math.cos(a0),hy=B*0.9*Math.sin(a0),dx=Math.cos(-0.7),dy=Math.sin(-0.7),L=34*k,g=6*k;   // gripped at the front shoulder, blade forward and up
-      const h=P(hx,hy),t=P(hx+dx*L,hy+dy*L),g1=P(hx+dx*3*k-dy*g,hy+dy*3*k+dx*g),g2=P(hx+dx*3*k+dy*g,hy+dy*3*k-dx*g),pm=P(hx-dx*5*k,hy-dy*5*k);
+    if(r.sword<=0)swF=null;
+    if(r.sword>0){const a0=-0.95,hx=A*0.9*Math.cos(a0),hy=B*0.9*Math.sin(a0),dx=Math.cos(-0.7),dy=Math.sin(-0.7),L=(swordFloat?38:34)*k,g=6*k;   // build 107 and before: gripped at the front shoulder, blade forward and up
+      let h,t,g1,g2,pm,stud;
+      if(swordFloat){                                                                             // build 108 (Justin: "it currently looks like a horn on the ball, maybe it should just float slightly overhead pointed forward")
+        // It floats a little clear of the body, on the side away from the Line (overhead on top, below when riding beneath), pointing the way
+        // you are going. It does not turn with spins and flips: it eases toward the Line's slope on the ground and your flight in the air.
+        const ta=r.on?r.ang:Math.atan2(r.vy*0.35,Math.max(160,r.vx)),ts=r.on?r.sideS:1,e=1-Math.exp(-Math.min(dt,0.05)*9);
+        if(!swF)swF={a:ta,s:ts};else{swF.a+=(((ta-swF.a+Math.PI)%TAU+TAU)%TAU-Math.PI)*e;swF.s+=(ts-swF.s)*e}
+        const fx=Math.cos(swF.a),fy=Math.sin(swF.a),nx=fy*swF.s,ny=-fx*swF.s,off=Math.max(A,B)+(15+2.2*Math.sin(r.time*4))*k,cx=r.bx+nx*off,cy=r.by+ny*off,F2=(a,b)=>[cx+fx*a+nx*b,cy+fy*a+ny*b];
+        h=F2(-L*0.45,0);t=F2(L*0.55,0);g1=F2(-L*0.45+3*k,g);g2=F2(-L*0.45+3*k,-g);pm=F2(-L*0.45-5*k,0);stud=j=>F2(-L*0.45+(13+7*j)*k,0)}
+      else{h=P(hx,hy);t=P(hx+dx*L,hy+dy*L);g1=P(hx+dx*3*k-dy*g,hy+dy*3*k+dx*g);g2=P(hx+dx*3*k+dy*g,hy+dy*3*k-dx*g);pm=P(hx-dx*5*k,hy-dy*5*k);stud=j=>P(hx+dx*(13+7*j)*k,hy+dy*(13+7*j)*k)}
       ctx.strokeStyle=C.ink;ctx.lineWidth=5*k;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(h[0],h[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();
       ctx.strokeStyle='#cfd8de';ctx.lineWidth=2.4*k;ctx.beginPath();ctx.moveTo(h[0],h[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();
       ctx.strokeStyle=C.ink;ctx.lineWidth=3*k;ctx.beginPath();ctx.moveTo(g1[0],g1[1]);ctx.lineTo(g2[0],g2[1]);ctx.stroke();ctx.lineCap='butt';
       ctx.fillStyle=C.coin;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(pm[0],pm[1],3*k,0,7);ctx.fill();ctx.stroke();
-      for(let j=0;j<r.sword;j++){const q=P(hx+dx*(13+7*j)*k,hy+dy*(13+7*j)*k);ctx.fillStyle=C.coin;ctx.beginPath();ctx.arc(q[0],q[1],2*k,0,7);ctx.fill()}}   // a gold stud for each strike left
+      for(let j=0;j<r.sword;j++){const q=stud(j);ctx.fillStyle=C.coin;ctx.beginPath();ctx.arc(q[0],q[1],2*k,0,7);ctx.fill()}}   // a gold stud for each strike left
     if(r.own.torch){const a0=-2.0,hx=A*0.95*Math.cos(a0),hy=B*0.95*Math.sin(a0),dx=Math.cos(-1.95),dy=Math.sin(-1.95),L=20*k;        // held up behind the crown, clear of the sword and the shield plates
       const h=P(hx,hy),t=P(hx+dx*L,hy+dy*L),fl=calm?0:Math.sin(performance.now()/90)+0.6*Math.sin(performance.now()/37),F=(13+2*fl)*k;
       ctx.strokeStyle=C.ink;ctx.lineWidth=6*k;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(h[0],h[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();

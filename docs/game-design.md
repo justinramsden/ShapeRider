@@ -101,7 +101,7 @@ Justin: "Yes, 'all killer, no filler' like a perfect music album."
 
 **What Shape Rider took.** The same cycle and the same names: relax, build, peak, fade.
 
-**What it left behind.** In Left 4 Dead the cycle is driven by the players' measured state. In Shape Rider up to build 106 it ran on timers. Justin's request was to give the cycle back to the player's state. Build 107 does the first part of that: effort (trick points over the last few seconds) now lifts or calms the ground, tension averaged over half a minute calls a long breath, and a long lull brings an offer. The numbers are in `docs/builds/build-107.md`; none has been played.
+**What it left behind.** In Left 4 Dead the cycle is driven by the players' measured state. In Shape Rider up to build 106 it ran on timers. Justin's request was to give the cycle back to the player's state. Build 107 does the first part of that: effort (trick points over the last few seconds) now lifts or calms the ground, tension averaged over half a minute calls a long breath, and a long lull brings an offer. The numbers are in `docs/builds/build-107.md`. Justin played it (12 Dec 2026): "It seems to follow at the right speed. Overall the pace seems to have slowed. There are some overly long and flat areas." Build 108 answers that: doing little no longer lowers the speed asked for, the pivot is lower, the long breath is shorter, and the plain ground after a loot box or a drop is shorter (`docs/builds/build-108.md`).
 
 **What Shape Rider adds.** Left 4 Dead measures what is done to the player and backs off. Shape Rider also measures what the player does and leans in. Two signals: effort opens the world up, strain eases it off.
 
