@@ -40,7 +40,7 @@ What time is remains an open problem in physics. That was verified from the sour
 
 1. One Line. The Line is space, the one dimension. Everything on screen is the Line, something riding it, or the field around it.
 2. Gravity and time are drawn as one field, never as two effects.
-3. Weight is the clock. Everything that moves by itself (the field's flow, small clocks, the music's pulse) runs at the weight the rider feels: nothing in free fall, steady on the Line, strong when heavy or pressed into a dip. Space still slides past in the air. Only the clocks stop.
+3. Weight is the clock. (Matter is what a thing is made of, weight is matter pressing on the Line, and time is what weight does: `docs/game-design.md` section 7.) Everything that moves by itself (the field's flow, small clocks, the music's pulse) runs at the weight the rider feels: nothing in free fall, steady on the Line, strong when heavy or pressed into a dip. Space still slides past in the air. Only the clocks stop.
 4. A clock is a weight in motion: something swinging, falling or circling. No dials, hands, digits or metronome in the world. (Justin already turned down a clock hand on coins.)
 5. Only now. No landmark that you pass and leave behind. The Line lets go behind the rider and forms just ahead.
 6. Memory is carried, not stored. Ghost outlines, echoes and the Kept are marks carried in the present, never a place further back.
@@ -82,7 +82,7 @@ Flags, to test first:
 ## 6. Open questions
 
 - (12 Dec 2026) Justin: time "is clearly a consequence of matter", and the hero "is able to add matter to itself". That points to more matter, more time, which is how build 103 draws it. Not yet confirmed by him as the answer to the next question.
-- Which way does the dial turn? More gravity means more time (the pendulum: quicker, and nothing without gravity), or less (Einstein's clocks: slower when deeper)? Build 103 uses the pendulum, Claude's pick, because heavy already makes the rider faster and it puts weightless and timeless on the same dial. Justin has not answered this yet; his notes may.
+- ANSWERED 12 Dec 2026 (Justin: "Ya more matter means more time"), as built. He added that heavy must not be penalised downhill; see the weight clock in `docs/game-design.md` section 9. The question as it stood: Which way does the dial turn? More gravity means more time (the pendulum: quicker, and nothing without gravity), or less (Einstein's clocks: slower when deeper)? Build 103 uses the pendulum, Claude's pick, because heavy already makes the rider faster and it puts weightless and timeless on the same dial. Justin has not answered this yet; his notes may.
 - How loud should the field be at rest, and at a full combo?
 - Does the telling in `docs/world-concept.md` match the story in Justin's notes?
 

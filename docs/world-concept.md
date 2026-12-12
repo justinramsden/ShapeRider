@@ -9,7 +9,7 @@ Companion files: `docs/game-design.md` (what the game is for and how its parts f
 The game tells Justin's idea of time and gravity as a story, through a metaphor, and never explains it. Justin: "Get players to imagine a world where Time is just the flip side of gravity and imagine a world with no past or future." It is still a freestyle trick game first, and part RPG.
 
 - One Line. The Line is all the space there is. It was drawn in one stroke and folds back on itself, so it seems like more.
-- Weight is the only clock. Nobody here has ever found time, only weight, and things moving because of it. A clock is a weight in motion. Where there is no weight, at the top of a leap, nothing happens. The rider can choose its own weight, so it chooses how much happens. Nobody knows why it can, and the rider doesn't either.
+- Weight is the only clock. Nobody here has ever found time, only weight, and things moving because of it. A clock is a weight in motion. Where there is no weight, at the top of a leap, nothing happens. The hero can add matter to itself, so it chooses how much happens, and it can cross to the other side of the Line. Nobody else can do either (Justin, 12 Dec 2026: "The hero should be unique and special"). Matter is what a thing is made of; weight is matter pressing on the Line; time is what weight does.
 - Only now. The Line lets go of what has been ridden, and it is not there ahead until someone is. Nothing is kept and nothing comes next.
 - Moving is what being alive means. What stops has no weight to spend, so nothing happens to it again. That is what red is.
 - Gold is a figment. Where weight is busy, folk imagine time, and coins are what it sheds. Nothing bought lasts, because nothing does.
@@ -139,6 +139,7 @@ These came out of Justin playing each build, and they are the firmest part of th
 ## Music (build 84, a trial Justin is judging by ear)
 
 - Style references only: NES Metroid for towns, NES Contra for fast play. All music is original.
+- 12 Dec 2026: Justin named "Miss Murder" by AFI as the style to take the essence of, as the base of the game's music. The study is in `docs/ideas-bank.md`. He means to write an original piece himself later; until then Claude writes the music.
 - Justin likes the slow, mysterious idle melody and wants variations of it, not replacements.
 - Towns: the idle line as a slow, dark lead over a simple bass, tick only, real gaps, phrases left hanging. A drum fill marks passing the wall.
 - Fast play has its own driving parts in the same key and scale; energy comes from rhythm, not tempo.
@@ -159,7 +160,8 @@ Builds 75 to 102 were written around a different story: the line was time, with 
 ## Still open
 
 - Justin's own notes on the theory, and whether this telling matches them.
-- Which way the dial turns (more gravity means more time, as built, or less): see `docs/time-and-gravity.md`.
+- Answered 12 Dec 2026: more matter means more time (Justin: "Ya more matter means more time"), as built.
+- Bosses, items, regions and what tricks look like are conventions outside the story, on purpose (Justin, 12 Dec 2026). Everything else must agree with it. See `docs/game-design.md` section 7.
 - What bosses are in this world.
 - The region names and paper colours (meadow, dunes, peaks, terraces, hollows) still come from land.
 - A course still counts down in seconds on a bar.
