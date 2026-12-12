@@ -91,13 +91,13 @@ The whole README quick list, run from a scratch folder. All pass. One fault was 
 - `test5` idle, clumsy, random, skilled: `falls 0` on all three seeds, each run twice, and once more after the fix.
 - `bench`: `all cards pass`.
 - `effort1`: `all passed`, four runs in a row. Two of its checks were changed for this build: a long breath is now 9 to 12 seconds, and "the world follows" is now checked on the lift side (an active rider is laid harder ground than with the switch off), because the calm side is mild by design in this build.
-- `pick1`, `soon1`, `fork2`, `wear1`: `all passed`. `rest1 300`: falls 0. `wall1`: stuck 0. `course1`: each course's ground the same every time. `swing1`: falls 0. `town1`: 36 ok, 0 bad. `after1`: 0 hazards inside 7 seconds. `nail1`, `boss5`, `variety`, `coins1`, `marks`: ran clean.
+- `pick1`, `soon1`, `fork2`, `wear1`: `all passed`. `rest1 300`: falls 0. `wall1`: stuck 0. `course1`: each course's ground the same every time. `swing1`: falls 0. `town1`: 36 ok, 0 bad. `after1`: 0 hazards inside 7 seconds. `nail1`, `boss5`, `variety`, `coins1`: ran clean.
 - Page checks: `playField` `all passed`; `playKeep` `all passed`, including the Pedlar's stop (no town name, no header, the Pedlar at the stall); `playTalk` `all passed`; `playX` `errors []`; `playG sword` `errors []`; `playTown` `errors []`, course done; `playTowns` `errors []` in all nine; `playOrder 9 2 low` `errors []`, forks 8 to 20 seconds after each town, no owed course dropped.
 - By hand, in the real page: a Pedlar stop has no wall and no guard, the fire is met and keeps 262 ahead while the stall is open, and leaves ahead when you ride on; the sword floats above on top of the Line, below when beneath it, and in the air; no errors.
 
 **The fault found.** The fire first vanished about 14 seconds into an open stall. The game freezes creatures when the player has not touched the screen for ten seconds, so that nothing happens to someone who has put the phone down; the fire froze too, and the rider rolled away from it. The fire now keeps rolling regardless. It showed up only because one test leaves a stall open for over a minute.
 
-Not re-measured: `marks` (medal marks). Its scripted rider reaches each course over the open Line, which changed again, so its suggestions will have shifted a little as they did in build 107. No mark was changed.
+`marks` (medal marks) ran, and as in build 107 its suggestions moved a step or two of 500 in both directions (five courses now match their marks exactly; A Near Miss is suggested one step up; The First Leap, Heartbeat and The Quiet Hour one or two steps down). Its scripted rider reaches each course over the open Line, which changed again, so it arrives at a different speed. The courses' own ground is unchanged, and no mark was changed.
 
 ## Not played, and guessed
 
