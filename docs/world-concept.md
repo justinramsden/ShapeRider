@@ -41,14 +41,14 @@ The game tells Justin's idea of time and gravity as a story, through a metaphor,
 | --- | --- | --- |
 | Gravity and time are one thing | The background is one field: the Line's tick marks grown tall, bent toward weight, with rings falling in to the rider | 103 |
 | Weight is the clock | Everything that moves by itself runs on the weight the rider feels: still at the top of a leap, quick when heavy or pressed into a dip, slow in low gravity | 103 |
-| A clock is a weight in motion | The motes are small pendulums. No dials, hands or digits in the world | 103 |
+| A clock is a weight in motion | Beads threaded on the field's tall lines fall toward the rider's side of the Line, faster the heavier the ride, and hang still in the air (build 108, a first candidate). Before that the motes were small pendulums (build 103); Justin, 12 Dec 2026: "the line and dot segments in the background feel out of place and don't make any sense or help the game". No dials, hands or digits in the world | 108 |
 | Without weight, nothing happens | In the air the colour drains and the field stands straight and still. Space still slides past; only clocks stop | 103 |
 | Riding well makes more happen | The field grows louder with clean landings, spins and powers | 103 |
 | Red is what stopped | A collision drains the field flat and pale; it returns as the red fleck shakes loose | 103 |
 | Memory is carried, not stored | The outline of your best run rides beside you in a course | 78 |
 | What just happened is in you, not behind you | The count in the corner is the rider's Now: how much is in them from what they just did. A high Now is an elevated state with no time in it (Justin, 12 Dec 2026). Towns open to a Now, and the Wayfarer says so once | 107 |
 | More matter in motion, more happens | The ground answers effort: a rider throwing tricks is laid a denser, harder, richer Line within seconds; a coasting one, a quiet Line | 107 |
-| The rider chooses which way is down | Under the Line, every pendulum swings over to hang the other way | 103 |
+| The rider chooses which way is down | Under the Line, the beads fall upward (build 108; the pendulums of build 103 swung over) | 108 |
 | Only now | The Line lets go behind the rider and forms just ahead | not built |
 | One Line, folded | Far lines joined by hairpins into one | not built |
 | No world pulse | Music clocked by landings and weight | not built |
@@ -106,6 +106,7 @@ These came out of Justin playing each build, and they are the firmest part of th
 - A later town is there only for those riding well enough: each has a gate in trick points a minute, and what counts is the best rate held since the last stop. Nothing is kept; ride gently and the town is not there next time. Coins are for shops only. The Herald tells of the next town and its gate (build 106, Justin: "changing current average score to being the gate keeper of later towns/courses"; the gates themselves are Claude's guesses, not yet played). The picking rhythm is build 94's.
 - Speakers keep out of the way (build 106, Justin: they "show up way too often"). A line is heard once per save. Speakers wait until the rider has stopped doing things; the Wayfarer's musings come only to a rider who is resting or coasting; a boss met before is announced by a banner, not a panel.
 - A town whose course you have never ridden comes first, cheapest first, so a new rider meets First Bead, the Decree and Long Bowl before anything dearer. A town's course is offered soon after the town (about 15 seconds), and courses not yet taken wait in line, oldest first (build 104; not yet played).
+- The Pedlar is a lone merchant, not a town (Justin, 12 Dec 2026: "I'd like him to feel like a lone merchant rather than a town with a wall and guards, maybe he has a rolling camp fire before him"). A stop with no town has no wall, no guard and no town tune: a small gold fire on one wheel rolls ahead of him, and keeps pace in front while the stall is open (build 108). The fire is never red and cannot hurt.
 - Every named town has its own keeper (build 101): the Threader, the Day Clerk, the Relief, the Apprentice, the Counter, Maybe, the Whisperer, the Mender and the Hour-keeper. Plain shops have the Pedlar.
 - A town's name, and what it keeps with your best, are shown as labels: at the wall, in the shop, and on the way to the fork ("Keeps: The First Leap" since build 103; it read "Below:"). A plain shop shows none, which is how you know it is not a town.
 - Early towns hang only a single coin; where there are three, all three should be possible but challenging, spaced out, with no farming.
@@ -130,7 +131,7 @@ These came out of Justin playing each build, and they are the firmest part of th
 - Heavy, or the bottom of a dip: the field deepens to indigo and pulls in tight (built, 103).
 - A clean landing: colour floods back, louder for a bigger combo (built, 103).
 - Collision: a fleck of red sticks to you, and the field goes flat and pale (built, 75 and 103).
-- Under the Line: the pendulums hang the other way (built, 103).
+- Under the Line: the beads fall the other way (built, 108; the pendulums of 103 hung the other way).
 - Course gate: a ring on the line, light and dark swap inside (built). A frame closes in as the moment runs out (built).
 - Inside a course: the outline of your best run rides beside you (built).
 - High speed: afterimages trail behind, the marks on the line blur into dashes.
