@@ -1,4 +1,4 @@
-# Shape Rider Touch — build 105
+# Shape Rider Touch — build 106
 
 A phone-first, landscape, two-thumb freestyle trick game. One self-contained file: open `index.html` in a browser.
 
@@ -24,6 +24,7 @@ Quick check before publishing a build:
 ```
 node tests/build1.js    # build 100: README, the game's BUILD and docs/builds agree on the build number
 node tests/playField.js # build 103: the field background runs on felt weight, grows and drains, never near red, still under reduced motion (needs Playwright)
+node tests/playTalk.js  # build 106: speakers wait for calm, and a line is heard once per save, from the real page (needs Playwright)
 node tests/playKeep.js  # build 101: each town name, shop header, keeper and after-shop line from the real page (needs Playwright)
 node tests/test5.js idle
 node tests/test5.js clumsy
@@ -40,7 +41,7 @@ node tests/fork2.js
 node tests/wear1.js
 node tests/marks.js     # medal marks: gold = 1.35 x a scripted rider playing by the real rules (build 99)
 node tests/coins1.js    # build 93: coins earned per minute, and what the shop charges
-node tests/pick1.js     # builds 94 and 104: which town comes (new towns first, cheapest first), and the line of owed courses
+node tests/pick1.js     # builds 94, 104 and 106: which town comes (new towns first, lowest gate first), the score gates, and the line of owed courses
 node tests/soon1.js     # build 104: how soon after a town its course fork comes, and how soon it is offered again
 node tests/nail1.js     # build 96: where a rider comes down after jumping a nail
 node tests/after1.js    # build 97: no hazard for 7 seconds after a course ends

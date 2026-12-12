@@ -7,14 +7,18 @@
 // of them (the Top) in the rhythm Top, 1 other, Top, 2 others, Top, 3 others, then Top and 3 others; never the same town twice
 // running; an 'other' is never one of the last two stops; a new Top comes at once. Tune 'Towns in price order' off gives that alone.
 // Then the line of owed courses: two towns passed before a fork leaves both courses owed, oldest first; the low road takes the front
-// one out, the high road leaves it; a course won at gold leaves the line. And the Herald's rumour. node tests/pick1.js
+// one out, the high road leaves it; a course won at gold leaves the line. And the Herald's rumour.
+// Build 106: what opens a town is no longer coins but the best rate (trick points a minute) held since the last stop. The runs above
+// are the coin rules (Tune 'Towns open by score' off); the score runs at the end set that rate before each stop, and check the gates
+// (Stair 1,000, Metronome 2,000, The Remembering 3,000, Hush 4,500, Thin Place 6,000, Lull 8,000), that a stop uses the rate up, the
+// banner when a town opens, and the rumour. node tests/pick1.js
 const fs=require('fs');const t5=fs.readFileSync(__dirname+'/test5.js','utf8').split('function run(')[0];
 const {createSim,DEF,lcg,bots}=new Function('require','process',t5+';return{createSim,DEF,lcg,bots}')(require,process);
 let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('   FAILED:',m)}};
 // ridden: 'all' (default), a list of towns whose course has been ridden, or 'each' (every course is ridden as its town is passed)
-function run(name,coins,gold,n,after,ridden,P){const sim=createSim(5,Object.assign({},DEF,P||{})),T=sim.towns,seq=[];sim.D.courseGold={};for(const k of gold)sim.D.courseGold[T[k].course]=1;
+function run(name,coins,gold,n,after,ridden,P){const byScore=!!(P&&P.score),sim=createSim(5,Object.assign({},DEF,byScore?{}:{townCoins:1},P||{})),T=sim.towns,seq=[];sim.D.courseGold={};for(const k of gold)sim.D.courseGold[T[k].course]=1;
   ridden=ridden||'all';for(const k of ridden==='all'?Object.keys(T):ridden==='each'?[]:ridden)sim.D.courseRidden[T[k].course]=1;
-  for(let i=0;i<n;i++){sim.r.coins=typeof coins==='function'?coins(i):coins;const open=sim.townOpen(),k=sim.townPick();seq.push(k);if(k&&ridden==='each')sim.D.courseRidden[T[k].course]=1;
+  for(let i=0;i<n;i++){const have=typeof coins==='function'?coins(i):coins;if(byScore){sim.r.coins=0;sim.D.legRate=have}else sim.r.coins=have;const open=sim.townOpen(),k=sim.townPick();seq.push(k);if(k&&ridden==='each')sim.D.courseRidden[T[k].course]=1;
     ok(!k||open.includes(k),name+': '+k+' was not open');ok(!k||k!==seq[i-1],name+': '+k+' twice running at stop '+i)}
   console.log(name.padEnd(44),seq.map(k=>k||'-').join(' '));if(after)after(seq,sim);return seq}
 const idx=(seq,k)=>seq.map((x,i)=>x===k?i:-1).filter(i=>i>=0);
@@ -66,7 +70,29 @@ console.log('-- owed courses wait in line (build 104)');
   // switch off: only the latest town's course is owed
   sim=mk({courseOne:1});leave(sim,'firstbead');leave(sim,'decree');ok(ids(sim)===B,'switch off: only the latest town\'s course is owed, as before build 104 ('+ids(sim)+')')}
 // the Herald's rumour
-{const sim=createSim(9,Object.assign({},DEF)),r=sim.r;const step=n=>{for(let i=0;i<n;i++)sim.step({heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0},1/120)};
+{const sim=createSim(9,Object.assign({},DEF,{townCoins:1})),r=sim.r;const step=n=>{for(let i=0;i<n;i++)sim.step({heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0},1/120)};
   r.coins=100;step(600);ok(!sim.told.some(t=>t.key==='rumour_stair'),'no rumour of Stair at 100 coins');r.coins=160;step(600);const t=sim.told.find(t=>t.key==='rumour_stair');ok(t&&/300/.test(t.text),'a rumour of Stair, naming 300, at 160 coins');
   console.log('rumour:'.padEnd(44),t?t.text:'(none)');step(1200);ok(sim.told.filter(t=>t.key==='rumour_stair').length===1,'told once')}
+// build 106: towns open by score
+console.log('-- towns open by how you ride (build 106)');
+{const S={score:1},ALL=['firstbead','decree','longbowl','stair','metronome','remembering','hush','thinplace','lull'];
+  run('rate 0 (three free towns)',0,[],8,q=>ok(q.every(k=>ALL.slice(0,3).includes(k)),'only the free towns'),'all',S);
+  run('rate 999',999,[],8,q=>ok(!q.includes('stair'),'Stair is shut at 999'),'all',S);
+  run('rate 1000',1000,[],8,q=>ok(q[0]==='stair','Stair opens at 1,000 and is the Top'),'all',S);
+  run('rate 3200 (six towns open)',3200,[],14,q=>{ok(q[0]==='remembering','the Top is The Remembering');ok(''+idx(q,'remembering').slice(0,4)==='0,2,5,9','in the build 94 rhythm ('+idx(q,'remembering')+')');ok(!q.some(k=>['hush','thinplace','lull'].includes(k)),'nothing dearer')},'all',S);
+  run('rate 9000 (all nine open)',9000,[],14,q=>{ok(q[0]==='lull','the Top is Lull');ok(new Set(q).size>=8,'the others go round widely')},'all',S);
+  for(const c of[0,1200,9000])run('nothing ridden, rate '+c,c,[],6,q=>ok(q.slice(0,3).join()===F3,'rate '+c+': First Bead, The Decree, Long Bowl first ('+q.slice(0,3)+')'),[],S);
+  run('nothing ridden, rate 9000: all nine',9000,[],9,q=>ok(q.join()===ORDER,'all nine, the lowest gate first'),[],S);
+  run('a hard leg, then gentle ones',i=>i===0?5000:300,[],6,q=>{ok(q[0]==='hush','the hard leg meets Hush');ok(q.slice(1).every(k=>ALL.slice(0,3).includes(k)),'the gentle legs meet only the free towns ('+q.slice(1)+')')},'all',S);
+  run('coins do not open towns',0,[],6,(q,sim)=>{sim.r.coins=5000;ok(sim.townOpen().length===3,'5,000 coins and no rate: three towns open')},'all',S);
+  // the real thing: points scored on the Line raise the rate, a banner says a town has opened, and a stop uses the rate up
+  const sim=createSim(9,Object.assign({},DEF)),r=sim.r,D=sim.D;const step=s=>{for(let i=0;i<s*120;i++){D.lastInput=r.time;sim.step({heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0},1/120)}};
+  step(2);ok(D.legRate<200,'an idle rider holds almost no rate ('+D.legRate+')');r.score+=300;step(3);
+  ok(!sim.told.some(t=>t.key==='rumour_stair'),'no rumour of Stair below half its gate');r.score+=300;step(3);const t=sim.told.find(t=>t.key==='rumour_stair');ok(t&&/1,000 a minute/.test(t.text),'a rumour of Stair, naming 1,000 a minute, at half its gate');console.log('rumour:'.padEnd(44),t?t.text:'(none)');
+  r.score+=500;step(0.1);ok(D.legRate>=1100&&D.legRate<1300,'1,100 points in a few seconds is a rate of 1,100 ('+D.legRate+')');ok(r.msg==='STAIR OPENS','the banner: '+r.msg);ok(sim.townOpen().includes('stair'),'Stair is open');
+  ok(sim.townNext().k==='metronome'&&sim.townNext().need===2000,'the next gate is Metronome, 2,000');
+  step(70);ok(r.rate<200,'a minute on, the rate itself has fallen away ('+Math.round(r.rate)+')');ok(D.legRate>=1100,'but the best held since the last stop still counts ('+D.legRate+')');
+  const k=sim.townPick();ok(D.legRate===0,'a stop uses the rate up');ok(!sim.townOpen().includes('stair'),'so the same burst cannot open the next stop too');
+  r.msg='';r.score+=1100;step(0.1);ok(sim.townOpen().includes('stair'),'ridden hard again, Stair is open again');ok(r.msg!=='STAIR OPENS','with no second banner');
+  console.log('a burst of 1,100:'.padEnd(44),'stop gave '+k+'; rate after the stop '+0+', after another burst '+D.legRate)}
 console.log(bad?bad+' FAILED':'all passed');process.exit(bad?1:0)
