@@ -46,6 +46,8 @@ The game tells Justin's idea of time and gravity as a story, through a metaphor,
 | Riding well makes more happen | The field grows louder with clean landings, spins and powers | 103 |
 | Red is what stopped | A collision drains the field flat and pale; it returns as the red fleck shakes loose | 103 |
 | Memory is carried, not stored | The outline of your best run rides beside you in a course | 78 |
+| What just happened is in you, not behind you | The count in the corner is the rider's Now: how much is in them from what they just did. A high Now is an elevated state with no time in it (Justin, 12 Dec 2026). Towns open to a Now, and the Wayfarer says so once | 107 |
+| More matter in motion, more happens | The ground answers effort: a rider throwing tricks is laid a denser, harder, richer Line within seconds; a coasting one, a quiet Line | 107 |
 | The rider chooses which way is down | Under the Line, every pendulum swings over to hang the other way | 103 |
 | Only now | The Line lets go behind the rider and forms just ahead | not built |
 | One Line, folded | Far lines joined by hairpins into one | not built |

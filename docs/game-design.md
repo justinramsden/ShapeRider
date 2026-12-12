@@ -101,7 +101,7 @@ Justin: "Yes, 'all killer, no filler' like a perfect music album."
 
 **What Shape Rider took.** The same cycle and the same names: relax, build, peak, fade.
 
-**What it left behind.** In Left 4 Dead the cycle is driven by the players' measured state. In Shape Rider today it runs on timers. Justin's request is to give the cycle back to the player's state.
+**What it left behind.** In Left 4 Dead the cycle is driven by the players' measured state. In Shape Rider up to build 106 it ran on timers. Justin's request was to give the cycle back to the player's state. Build 107 does the first part of that: effort (trick points over the last few seconds) now lifts or calms the ground, tension averaged over half a minute calls a long breath, and a long lull brings an offer. The numbers are in `docs/builds/build-107.md`; none has been played.
 
 **What Shape Rider adds.** Left 4 Dead measures what is done to the player and backs off. Shape Rider also measures what the player does and leans in. Two signals: effort opens the world up, strain eases it off.
 
@@ -208,7 +208,15 @@ The display keeps real minutes and seconds, because the player is a person who b
 | B | The number gets the world's own name. The last minute of riding is the hero's now, and the number is how much is in it. | `NOW 4,200`; "Stair is only there for a Now of 1,000" |
 | C | Someone calls it out, once. The minute is something the player brought with them. | A Wayfarer line, heard once, about the count in the corner |
 
-Claude's recommendation: A as the standing rule, C as one line, and B tried beside today's label through a Tune choice so Justin can judge it on his phone.
+**Decided, 12 Dec 2026: B. The count is the Now.** Justin: "I like 'NOW 4200', that's the idea that you can really have an elevated emotional state even without time. Even though you current state is dependant on what recently happened to you it doesn't mean time exists, this should be a core understanding for this idea."
+
+What that settles, and what it asks of the rest of the game:
+
+- **The core understanding (Confirmed).** What you are now depends on what just happened to you. That does not mean the past exists somewhere, or that time does. What happened is carried in you, as your state, or it is nowhere. A high Now is an elevated state, and it is fully real with no time in it.
+- This is art rule 5 ("memory is carried, not stored") applied to the hero, and it is why the count needed the world's own name. A rate "per minute" says the past is a place you can measure across. A Now says how much is in you.
+- **The same thing, shown twice.** The Director's effort (section 6) is the last few seconds of trick points. The Now is the last minute of them. Both are the rider's state, read at two depths. The world answers the first and the towns answer the second.
+- **Built in build 107:** the corner reads `NOW 4,200`; the Herald's rumour says a town "is only there for those with a Now of 1,000 or better"; a pedlar says "Reach a Now of 4,000 and I'll have it for you"; and the Wayfarer speaks of the Now once per save, the first time it passes 1,200. All of these words are Claude's placeholders. Tune, "The count", offers A (`4,200/"min"`) and the build 106 label beside it.
+- **Still open:** courses still count seconds. Whether those take quotation marks (A) or move to the weight clock below is not decided.
 
 ### One weight clock, and heavy (Proposal)
 
@@ -282,7 +290,7 @@ Justin, 12 Dec 2026: "Miss Murder by AFI, is a sort of style i could write and p
 
 ### Order of engine work (Claude's recommendation)
 
-1. The Director follows effort, with jump tricks leading. The display wording choices of section 9 go in the same build, since they are small.
+1. The Director follows effort, with jump tricks leading. The display wording choices of section 9 go in the same build, since they are small. **Built in build 107 (12 Dec 2026), not yet played.**
 2. The weight clock.
 3. The story program, "more", and all words in one block.
 4. A first music sketch in the new style, on the weight clock.
