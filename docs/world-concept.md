@@ -2,7 +2,7 @@
 
 Status: rewritten 11 Dec 2026 for build 103. Justin: "I want to use the new artistic concept instead of the older visions for the game world." The idea behind it is his, and is set out in `docs/time-and-gravity.md`. The lore and every line of wording below are Claude's first pass at telling that idea as a story. Justin has not yet read or played them, and his older notes (not yet found) may change them. Where code and story disagree, prefer changing the code to suit the story.
 
-Companion files: `docs/time-and-gravity.md` (the idea, and the plan for the art), `docs/ideas-bank.md` (town, course, NPC and music ideas; ideas, not rules), `docs/builds/` and the handoff plan linked in `README.md` (the build-by-build record).
+Companion files: `docs/game-design.md` (what the game is for and how its parts fit; start there), `docs/time-and-gravity.md` (the idea, and the plan for the art), `docs/ideas-bank.md` (town, course, NPC and music ideas; ideas, not rules), `docs/builds/` and the handoff plan linked in `README.md` (the build-by-build record).
 
 ## The concept
 

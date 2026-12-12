@@ -81,6 +81,7 @@ Flags, to test first:
 
 ## 6. Open questions
 
+- (12 Dec 2026) Justin: time "is clearly a consequence of matter", and the hero "is able to add matter to itself". That points to more matter, more time, which is how build 103 draws it. Not yet confirmed by him as the answer to the next question.
 - Which way does the dial turn? More gravity means more time (the pendulum: quicker, and nothing without gravity), or less (Einstein's clocks: slower when deeper)? Build 103 uses the pendulum, Claude's pick, because heavy already makes the rider faster and it puts weightless and timeless on the same dial. Justin has not answered this yet; his notes may.
 - How loud should the field be at rest, and at a full combo?
 - Does the telling in `docs/world-concept.md` match the story in Justin's notes?

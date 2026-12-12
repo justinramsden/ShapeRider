@@ -11,6 +11,7 @@ A phone-first, landscape, two-thumb freestyle trick game by Justin. The whole ga
 
 ## Where the design lives
 
+- `docs/game-design.md`: what the game is for, its layers and pillars, how the Director, the story and the words fit together, what "getting the engine right" means, and the decisions still Justin's. Written 12 Dec 2026 from his words; Claude's wording, **not yet reviewed by him**. Read it before deciding what to build.
 - `docs/time-and-gravity.md`: Justin's theory that time is the flip side of gravity and only now exists. **He wants it to guide every artistic decision** (11 Dec 2026). It also holds the plan for the art, build by build, and what is still open. Justin has older notes on the theory that he has not yet found; ask for them.
 - `docs/world-concept.md`: the world and story, rewritten for that theory in build 103 (Justin: "use the new artistic concept instead of the older visions"). It is not final, but where code and story disagree, prefer changing the code to suit the story.
 - `docs/ideas-bank.md`: town, course, NPC and music ideas. **These are ideas, not rules.** Build an item only when Justin asks for it.
@@ -24,6 +25,9 @@ A phone-first, landscape, two-thumb freestyle trick game by Justin. The whole ga
 - The world responds to the rider's state (Justin, 11 and 12 Dec 2026): calm when the rider is calm, more exciting and more open the harder they ride. Later towns open by trick points a minute, not coins. The Director should follow current effort quickly, ease off after long tension, and offer a little more after a long lull.
 - New visuals, text, track ideas and music should each be checked against the art rules in `docs/time-and-gravity.md` section 3: one Line, weight is the only clock, a clock is a weight in motion (never a dial), only now, memory is carried and not stored.
 - The wording of that lore is Claude's first pass. Justin's own words, when he gives them, replace it.
+- Purpose (Justin, 12 Dec 2026): "I want to make people question their understanding of universal physics. If for nothing else other than to inspire creative thinking." The starting point: "space is only one dimension, time may not even be a dimension... It is clearly a consequence of matter." The hero "is able to add matter to itself, he can flip the track and do experiments no one else can. What is on the other side of understanding?"
+- The words (Justin, 12 Dec 2026): "most of what's written so far is just place holder text. some is good, but I want every word in the end to be very deliberate. The text is more important than the rest of the game play." Treat every player-facing word as placeholder until Justin wrote it or approved it. Never present Claude's wording as final. This means weightier words, not more of them: the rules on little text and rare speakers still hold.
+- Stage (Justin, 12 Dec 2026): "I intend to add much more content to this game, at this point its more about getting the 'engine' just right." Engine before content.
 
 ## Standing rules (Justin's)
 
