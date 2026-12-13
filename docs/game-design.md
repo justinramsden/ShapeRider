@@ -188,8 +188,8 @@ A law of this world must be:
 
 | Law | State |
 |---|---|
-| In the air, nothing happens | Drawn (the field stills). Real since build 110: the weight clock stops, so a course's moment, the recharges and the wear all wait. Not yet played |
-| More matter on the Line, more happens, sooner | Drawn (field), real for speed, and real for the clock since build 110 (heavy runs it half as fast again). Not yet played |
+| In the air, nothing happens | Drawn (the field stills). Real since build 110: the weight clock stops, so a course's moment, the recharges and the wear all wait. Played 13 Dec 2026: "working" |
+| More matter on the Line, more happens, sooner | Drawn (field), real for speed, and real for the clock since build 110 (heavy runs it half as fast again). Played 13 Dec 2026: "working" |
 | Ride harder and more of the world is there | Real for towns (build 106) |
 | Nothing is kept | Real for towns leaving at gold, and for score gates |
 | Something true only on the underside | Open. One candidate: a clock is a weight falling, and under the Line down is the other way, so a course's weight rises while the hero rides underneath. A large effect that would need limits and careful balance. Not built, not tested |
@@ -218,7 +218,9 @@ What that settles, and what it asks of the rest of the game:
 - **Built in build 107:** the corner reads `NOW 4,200`; the Herald's rumour says a town "is only there for those with a Now of 1,000 or better"; a pedlar says "Reach a Now of 4,000 and I'll have it for you"; and the Wayfarer speaks of the Now once per save, the first time it passes 1,200. All of these words are Claude's placeholders. Tune, "The count", offers A (`4,200/"min"`) and the build 106 label beside it.
 - **Courses (build 110):** a course's count moved to the weight clock below, so it is no longer seconds. The words on each course still say "seconds" ("30 seconds of kickers and air"); those are placeholders and now untrue in the player's seconds, which may be the point or may need rewriting. Justin's to decide.
 
-### One weight clock, and heavy (Proposal; built in build 110, not yet played)
+### One weight clock, and heavy (built in build 110; played, kept for now)
+
+Justin, 13 Dec 2026, after playing it: "The time effects are working, it may help the story, but it might mess with game play, let's leave it as it is for now though." So it stays as built. Whether it hurts play is open.
 
 Justin: "I don't want to penalize the player for using heavy downhill though, we could make the clocks speed up while heavy and just account for it in timed events, can we do both without too much confusion."
 
@@ -292,7 +294,7 @@ Justin, 12 Dec 2026: "Miss Murder by AFI, is a sort of style i could write and p
 ### Order of engine work (Claude's recommendation)
 
 1. The Director follows effort, with jump tricks leading. The display wording choices of section 9 go in the same build, since they are small. **Built in build 107 (12 Dec 2026), not yet played.**
-2. The weight clock. **Built in build 110 (13 Dec 2026), not yet played.**
+2. The weight clock. **Built in build 110 (13 Dec 2026). Played: "working"; kept for now, with a watch on what it does to play.**
 3. The story program, "more", and all words in one block.
 4. A first music sketch in the new style, on the weight clock.
 5. Only now on the Line.
