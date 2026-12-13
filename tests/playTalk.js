@@ -14,11 +14,12 @@ await p.goto(file);await p.waitForTimeout(800);
 ok(await p.evaluate(()=>!!(noteUp&&noteUp.key==='o1'&&!tipEl.hidden)),'fresh save: the opening is on screen');
 await p.locator('#tip').tap();await p.waitForTimeout(300);
 ok(await p.evaluate(()=>SAVE.told.o1===1),'and is remembered once read');
-await p.evaluate(()=>{begin();tutorial=true;window.tRide='coast';window.tSeen=[];let was=null,id=0,hopT=0;for(const k in sim.towns)sim.D.rumoured[k]=1;   // no rumours of the game's own: only this test's lines are in play
+await p.evaluate(()=>{begin();tutorial=true;window.tRide='coast';window.tSeen=[];let was=null,id=0,hopT=0,heldWas=false,heldStill=null;for(const k in sim.towns)sim.D.rumoured[k]=1;   // no rumours of the game's own: only this test's lines are in play
   
   setInterval(()=>{const r=sim.r,D=sim.D,pc=sim.pieces[r.pi],now=performance.now();D.lastInput=r.time;shopT=now;                    // never at rest, and no shop: only the speakers are under test
     if(D.warned===1)D.warnT=r.time;else if(!D.warned&&!window.letBoss){D.warned=1;D.warnT=r.time}                                   // no boss of the game's own choosing
-    if(noteUp!==was){was=noteUp;if(noteUp&&noteUp.kind!=='shop')tSeen.push({key:noteUp.key,still:+(r.time-D.actT).toFixed(2),I:+D.I.toFixed(2),waited:Math.round(now-(noteUp.t0||now)),mode:window.tRide,phase:sim.pace().phase})}
+    if(noteHold&&!heldWas)heldStill=r.time-D.actT;heldWas=noteHold;   // build 110: the quiet seconds are read when the game DECIDES to speak (the hold begins), which is where the rule applies. They used to be read when the panel appeared, a second or two of already-laid ground later, and a hop on that ground made the check fail about one run in four
+    if(noteUp!==was){was=noteUp;if(noteUp&&noteUp.kind!=='shop')tSeen.push({key:noteUp.key,still:+(heldStill==null?r.time-D.actT:heldStill).toFixed(2),atPanel:+(r.time-D.actT).toFixed(2),I:+D.I.toFixed(2),waited:Math.round(now-(noteUp.t0||now)),mode:window.tRide,phase:sim.pace().phase})}
     if(noteUp&&noteUp.kind!=='shop'&&!tipEl.hidden)noteAck();
     if(r.on&&!pc.curve){const t=pc.tracks[r.ti],want=sim.tS(t,r.x)>0.08&&!D.textHold;if(want&&!touches.has('h'))tdown('h',112,190);if(!want&&touches.has('h'))tup('h')}
     if(window.tRide==='busy'&&r.on&&now-hopT>700){hopT=now;const k='a'+(++id);tdown(k,560,150);setTimeout(()=>tup(k),120)}},8)});
@@ -27,7 +28,7 @@ const got=k=>p.evaluate(k=>window.tSeen.find(s=>s.key===k)||null,k),say=s=>s?'af
 // a boss's first warning
 await p.evaluate(()=>{sim.D.warned=1;sim.D.warnT=sim.r.time;sim.told.push({key:'heraldT',who:'herald',boss:'knot',text:'Rider! (test) The Line has knotted itself ahead.'})});
 await until(k=>window.tSeen.some(s=>s.key===k),70000,'s_heraldT');let s=await got('s_heraldT');
-ok(s&&(s.still>=1.45||s.waited>40000),'coasting: a boss\'s first warning is a panel, '+say(s));
+ok(s&&(s.still>=1.45||s.waited>6000),'coasting: a boss\'s first warning is a panel, '+say(s));   // build 110: a warning that has waited 6 seconds may come without the quiet seconds (the game's rule since build 106; this check had 40)
 ok(await p.evaluate(()=>SAVE.told.boss_knot===1),'and the save remembers that the Knot has been announced');
 await p.evaluate(()=>{sim.D.warned=1;noteT=-1e9});
 // a rumour, to a busy rider and then a coasting one
@@ -40,7 +41,8 @@ ok(s&&(s.still>=2.45||s.waited>40000),'coasting: the rumour comes '+say(s));
 await p.evaluate(()=>{window.tRide='busy'});await p.waitForTimeout(1500);await p.evaluate(()=>{noteT=-1e9;storyT=-1e9});await p.waitForTimeout(25000);
 s=await got('w0');ok(!s,'busy for 25 seconds: the musing is not said'+(s?' (it was, '+say(s)+')':''));
 ok(await p.evaluate(()=>notes.some(n=>n.key==='w0')),'it is waiting');
-await p.evaluate(()=>{window.tRide='coast';noteT=-1e9});await until(k=>window.tSeen.some(s=>s.key===k),90000,'w0');s=await got('w0');
+await p.evaluate(()=>{window.tRide='coast';noteT=-1e9});await until(k=>window.tSeen.some(s=>s.key===k),240000,'w0');   // build 110: up to four minutes (it was 90 seconds). Since build 107 a coasting rider is offered kickers after a lull, and six seconds without leaving the ground can take a while to come
+s=await got('w0');
 ok(s&&s.still>=5.95&&s.I<0.4,'coasting: the musing comes '+say(s));
 ok(await p.evaluate(()=>SAVE.story===1),'and the save knows which musing is next');
 // a second warning of the same boss

@@ -6,14 +6,14 @@ let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
 function ride(sim,secs,active){if(!sim.D.course)sim.D.courseT=1e9;const N=120*secs;   // no course is offered in these runs: a course stops the clock, which test 6 covers
   for(let i=0;i<N;i++){const inp={heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0};
   if(active){inp.heavy=(i%240)<90;inp.holdMs=inp.heavy?200:0;if(i%150===0)inp.jump=true}sim.step(inp,1/120)}}
-// 1. the clock: 6 minutes a level by default
-{const sim=createSim(11,Object.assign({},DEF)),r=sim.r;r.lv=[0,3,2,1];r.life=[0,1,1,1];
+// 1. the clock: 6 minutes a level by default (build 110: on the seconds of build 109 here, 'Weight clock' off; test 7 is the weight clock)
+{const sim=createSim(11,Object.assign({},DEF,{clockReal:true})),r=sim.r;r.lv=[0,3,2,1];r.life=[0,1,1,1];
   ride(sim,5.8*60,true);ok(r.lv[1]===3&&r.lv[2]===2&&r.lv[3]===1,'nothing has worn at 5.8 minutes ('+r.lv.slice(1)+', life '+r.life[1].toFixed(2)+')');
   ride(sim,0.4*60,true);ok(r.lv[1]===2&&r.lv[2]===1&&r.lv[3]===1,'FLOW 3>2 and MEGA 2>1 just after 6 minutes ('+r.lv.slice(1)+')');
   ok(r.life[1]>0.9,'the level below starts with a full clock ('+r.life[1].toFixed(2)+')');
   ride(sim,6.1*60,true);ok(r.lv[1]===1&&r.lv[2]===1,'FLOW is back to level 1 after 12 minutes, and level 1 never wears ('+r.lv.slice(1)+')');ok(r.wears===3,'three levels worn in all ('+r.wears+')')}
 // 2. the Tune setting changes the pace
-{const sim=createSim(12,Object.assign({},DEF,{wear:2})),r=sim.r;r.lv=[0,1,1,4];ride(sim,2.1*60,true);ok(r.lv[3]===3,'at 2 minutes a level, RUSH 4>3 after 2.1 minutes ('+r.lv[3]+')')}
+{const sim=createSim(12,Object.assign({},DEF,{wear:2,clockReal:true})),r=sim.r;r.lv=[0,1,1,4];ride(sim,2.1*60,true);ok(r.lv[3]===3,'at 2 minutes a level, RUSH 4>3 after 2.1 minutes ('+r.lv[3]+')')}
 // 3. buying a level starts its clock full
 {const sim=createSim(13,Object.assign({},DEF)),r=sim.r;r.lv=[0,2,1,1];ride(sim,180,true);const was=r.life[1];r.coins=9999;const inp={heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0,up:1};sim.step(inp,1/120);
   ok(was<0.6&&r.lv[1]===3&&r.life[1]>0.99,'bought at half life ('+was.toFixed(2)+'): level 3 with a full clock ('+r.life[1].toFixed(2)+')')}
@@ -27,4 +27,7 @@ function ride(sim,secs,active){if(!sim.D.course)sim.D.courseT=1e9;const N=120*se
   ok(sim.lvNow(1)===4&&sim.lvNow(2)===4&&sim.lvNow(3)===4,'inside a course the bought level counts (build 93)');ok(r.life[3]<a-0.05&&r.lv[3]===4,'and the clock runs: 30 seconds in a course wore the top level ('+a.toFixed(2)+' to '+r.life[3].toFixed(2)+')');
   r.rush=0;r.rushCd=0;const inp={heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0,rush:true};sim.step(inp,1/120);ok(Math.abs(r.rushT-7)<1e-9,'RUSH inside a course lasts the level 4 time ('+r.rushT+' s)');
   sim.D.course=null;ok(sim.lvNow(3)===4,'level 4 still counts once out')}
+// 7. build 110: by default the 6 minutes are counted on the weight clock (stopped in the air, quicker while heavy)
+{const sim=createSim(17,Object.assign({},DEF)),r=sim.r;r.lv=[0,3,1,1];sim.D.courseT=1e9;const go=w=>{let i=0;while(r.wt<w&&i<120*3600){const inp={heavy:(i%240)<90,holdMs:(i%240)<90?200:0,flat:false,hang:false,emits:[],jump:i%150===0,drag:0,ult:0};sim.step(inp,1/120);i++}};
+  go(5.9*60);ok(r.lv[1]===3,'weight clock: nothing has worn at 5.9 minutes of the clock ('+(r.time/60).toFixed(1)+' real minutes)');go(6.1*60);ok(r.lv[1]===2,'weight clock: FLOW 3>2 just after 6 minutes of the clock ('+(r.time/60).toFixed(1)+' real minutes)')}
 console.log(bad?bad+' FAILED':'all passed');process.exit(bad?1:0);

@@ -188,8 +188,8 @@ A law of this world must be:
 
 | Law | State |
 |---|---|
-| In the air, nothing happens | Drawn (the field stills). Not yet real: see the weight clock, section 9 |
-| More matter on the Line, more happens, sooner | Drawn (field), real for speed. Next: the Director, then clocks |
+| In the air, nothing happens | Drawn (the field stills). Real since build 110: the weight clock stops, so a course's moment, the recharges and the wear all wait. Not yet played |
+| More matter on the Line, more happens, sooner | Drawn (field), real for speed, and real for the clock since build 110 (heavy runs it half as fast again). Not yet played |
 | Ride harder and more of the world is there | Real for towns (build 106) |
 | Nothing is kept | Real for towns leaving at gold, and for score gates |
 | Something true only on the underside | Open. One candidate: a clock is a weight falling, and under the Line down is the other way, so a course's weight rises while the hero rides underneath. A large effect that would need limits and careful balance. Not built, not tested |
@@ -216,9 +216,9 @@ What that settles, and what it asks of the rest of the game:
 - This is art rule 5 ("memory is carried, not stored") applied to the hero, and it is why the count needed the world's own name. A rate "per minute" says the past is a place you can measure across. A Now says how much is in you.
 - **The same thing, shown twice.** The Director's effort (section 6) is the last few seconds of trick points. The Now is the last minute of them. Both are the rider's state, read at two depths. The world answers the first and the towns answer the second.
 - **Built in build 107:** the corner reads `NOW 4,200`; the Herald's rumour says a town "is only there for those with a Now of 1,000 or better"; a pedlar says "Reach a Now of 4,000 and I'll have it for you"; and the Wayfarer speaks of the Now once per save, the first time it passes 1,200. All of these words are Claude's placeholders. Tune, "The count", offers A (`4,200/"min"`) and the build 106 label beside it.
-- **Still open:** courses still count seconds. Whether those take quotation marks (A) or move to the weight clock below is not decided.
+- **Courses (build 110):** a course's count moved to the weight clock below, so it is no longer seconds. The words on each course still say "seconds" ("30 seconds of kickers and air"); those are placeholders and now untrue in the player's seconds, which may be the point or may need rewriting. Justin's to decide.
 
-### One weight clock, and heavy (Proposal)
+### One weight clock, and heavy (Proposal; built in build 110, not yet played)
 
 Justin: "I don't want to penalize the player for using heavy downhill though, we could make the clocks speed up while heavy and just account for it in timed events, can we do both without too much confusion."
 
@@ -229,6 +229,7 @@ Yes, with one rule and one exception:
 - **Why heavy is not a penalty.** Heavy runs a course's clock down faster while it is held, but heavy is also what builds speed, and speed is what buys air, where the clock does not run at all. The rates are set from scripted riders so that an ordinary ride lasts as long as it does now, and so that a rider who uses heavy well scores more than one who does not. If the tests show heavy costing more than it gives, its rate comes down until it does not.
 - **Why it is worth doing.** It makes "in the air, nothing happens" real. A player who notices that the clock waits for them in the air has found a law of the world, and it rewards exactly the freestyle play the game is about.
 - **What keeps it clear.** The clock is drawn as a weight in motion whose pace visibly changes, there is one rule with no hidden exceptions, and it sits behind a Tune switch beside today's clock.
+- **As built (build 110).** The clock runs at 4/3 a second on the Line, twice a second while heavy on the Line, and not at all in the air. It runs a course's moment, the recharge of FLOW, MEGA and RUSH, and wear. It does not run the Now (the player's own count) or how long RUSH burns once lit. Measured on scripted riders: a course lasts between three quarters of its number and 1.7 times it in real seconds, 1.16 times on average for the rider who jumps at every lip; the rider who uses heavy scores about 1.5 times the one who does not (1.43 before). The clock is drawn as a bead on the course's bar: hollow and still in the air, solid on the Line, larger while heavy. Tune, "Weight clock" and "Heavy on the clock".
 - **Cost.** Medal marks and every timed test must be re-run. A rider who stays in the air a long time gets a longer course in real seconds, which is intended, but the marks must be set with that in mind.
 
 ## 10. The story program
@@ -291,7 +292,7 @@ Justin, 12 Dec 2026: "Miss Murder by AFI, is a sort of style i could write and p
 ### Order of engine work (Claude's recommendation)
 
 1. The Director follows effort, with jump tricks leading. The display wording choices of section 9 go in the same build, since they are small. **Built in build 107 (12 Dec 2026), not yet played.**
-2. The weight clock.
+2. The weight clock. **Built in build 110 (13 Dec 2026), not yet played.**
 3. The story program, "more", and all words in one block.
 4. A first music sketch in the new style, on the weight clock.
 5. Only now on the Line.
