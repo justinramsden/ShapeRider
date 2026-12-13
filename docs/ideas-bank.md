@@ -310,7 +310,7 @@ Justin asked for these to be kept, with whatever could be built at once going in
 
 **The Pedlar.** Build 108 gave him a fire and took away the wall and guards. Further ideas: his own short tune in place of silence; goods no town sells; lines that change with how many towns you have opened; a pack that visibly empties as you buy.
 
-**The shield.** Build 108 puts it on every stall. Still his to decide: the second shield costs 900 coins against 300 for the first, which may be the real reason it felt scarce.
+**The shield.** Build 108 puts it on every stall. Decided 13 Dec 2026 ("The second shield is too expensive, I've almost never been able to afford it"): 200 for the first and 500 for the second, in build 109, as a try.
 
 **The sword.** Build 108 floats it overhead. An idea for later: it swings forward on a strike, so the kill reads as the sword's doing.
 
