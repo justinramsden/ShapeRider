@@ -60,6 +60,7 @@ Justin: "Yes, 'all killer, no filler' like a perfect music album."
 ### 5.2 Two thumbs, and nothing to read
 
 - Left thumb: heavy, flip, roll. Right thumb: leap and shapes. Anywhere on their half. The two sides never affect each other.
+- The shapes are turns: quarter, half and, since build 112, whole. Section 17 says why, and what is still to be measured.
 - The game explains nothing in words. What a thumb does is found by doing it.
 - Nothing already on screen ever changes.
 - Menus are rare and one tap deep, and both thumbs keep riding.
@@ -243,7 +244,7 @@ In plain terms: the Director decides what ground comes next from what the rider 
 - **Every thing that can be said is a small record**: who says it, the line, what the player must have just done or seen for it to fit, what must have been heard before it, and an optional few lines more.
 - **The program watches the ride for those moments.** A long time in the air. Heavy held through a dip. The first time under the Line. A collision. A course won. A town left without riding its course. A long rest.
 - **It waits for calm** (the build 106 rule), then says the one line that fits what just happened. So the leap line arrives after a big leap, not on a timer.
-- **It keeps a budget.** A busy rider hears very little. Nothing is said twice on a save.
+- **It keeps a budget.** A busy rider hears very little. Nothing is said twice in a sitting (it was "on a save" until build 112; see section 16).
 - **It follows an order of ideas, loosely**: first what the thumbs do, then what the towns believe, then going to look, then what was found, then the other side. A line with no trigger can still be told in its turn.
 - **Talk more.** A panel shows one short line. A small "more" gives the next line from the same speaker, two or three deep at most. Anything else, or a tap elsewhere, rides on. The rider is moving the whole time.
 - **Towns react.** A keeper's lines depend on what the player has done: before the course, after it, after gold at the town its belief rests on.
@@ -323,6 +324,8 @@ A "no" to an earlier question outranks a "yes" to a later one.
 6. Whether NES Metroid and NES Contra still stand as music references beside the new one.
 7. Which current lines are good.
 8. His older notes on the theory, when found.
+9. Section 16: whether a sitting survives a short absence (the timer), what the end asks for, what "losing" is, and whether anything at all is kept.
+10. Section 17: whether the circle and the mirror stay, at what worth, and under what names.
 
 ## 15. Works that tried something like this
 
@@ -331,3 +334,85 @@ From memory, as reference points:
 - *Flatland* (Edwin Abbott, 1884): made readers imagine a different count of dimensions through people who cannot see past their own.
 - *Einstein's Dreams* (Alan Lightman, 1992): short chapters, each a town where time behaves in one different way.
 - *Braid* (2008): a game whose mechanics are its argument about time, with little text, placed apart from the action.
+
+## 16. Always from the beginning (Justin, 14 Dec 2026)
+
+### The rule (Confirmed)
+
+"Can i have a game that always starts from the beginning? Of course I can. It seems so old fashioned I didn't even consider it before now. I think that's the plan." "Let's reimagine this as a game that restarts at the beginning if you ever fully close the program."
+
+- Built in build 112: nothing is read from the phone at launch and nothing is written to it.
+- "People are expected to lose a few times or most times. No cheat codes." "Starting over many times is expected and encouraged."
+- "Easy to start and fun, challenging and rewarding to master. That should be the strategy right?" Yes. It is one of the oldest maxims in game design, usually credited to Atari's founder Nolan Bushnell: a game should be easy to learn and difficult to master. That is common practice, not a research finding.
+
+### Why it fits (Claude's reading)
+
+- It is the theory, played. "Only now" and "memory is carried and not stored" are the art rules. A game that keeps nothing keeps only what the player carries: their thumbs. The player's skill is the one thing that survives a closing, and it is the only save the theory allows.
+- The game was nearly there already. Coins, levels, items and towns found never survived a closing in any build. Only records did (belt, best Now, course bests, lines heard).
+- It suits "engine before content": a whole game that fits one sitting needs less content, and every piece of it is met again and again, so each must be good. That is "all killer, no filler" as a structural rule.
+
+### What it forces (facts about the game as built)
+
+1. **There is no way to lose yet.** The rider never stops, a collision is a setback, and nothing ends a run except closing the game. "Expected to lose" needs something to fail at.
+2. **The Director eases off when the rider struggles.** That is right for the open ride, but a game that is hard to finish cannot be hard there. The difficulty has to live in fixed things: gates, courses, bosses, the end.
+3. **A sitting has a length.** Everything the game has to say and show must fit in it. The nine musings now arrive six to eight minutes apart: over an hour to hear them all.
+4. **Everything is met again on every run.** The opening is said on every launch. Lines must bear repeating, or change with the run.
+5. **The phone can end a sitting by itself.** A page cannot tell a swipe-away from the phone discarding it in the background to free memory (assumed from how phones treat pages; not tested on Justin's phone).
+6. **The Tune panel is a cheat panel.** Fine while building; a finished game would hide it.
+
+### Proposals (none has Justin's yes)
+
+**A. The timer is the rule's proper form.** Justin: "don't turn the power off or maybe on a timer wait too long or else you start from the beginning again." Keep what the rider carries (coins, levels, items, towns, courses, belt, Now) for a few minutes after the game was last seen. Come back inside that and the ride picks up, on fresh ground. Stay away longer and it is gone. This makes the rule deliberate instead of leaving it to the phone, and "wait too long and it is gone" is "only now" said as a rule of play. It needs the rider's state written down, which no build does yet: a build of its own.
+
+**B. What the end asks for.** Justin: "Maybe at the end you don't make it unless every course is completed at gold or maybe better. Let's consider alternatives."
+
+| Option | What it is | For | Against |
+|---|---|---|---|
+| 1. All gold | His idea as said. Every course at gold in one sitting | Clear, old fashioned, hard | One weak course blocks everything. If a course can be tried again and again, it is patience, not skill. It is also a stored record, which the theory says does not exist |
+| 2. A moment had once | Each course can be ridden once a sitting (already called "a course's moment"). The medal stands | True to "only now". Real stakes | A silver in minute three ends the hope of the run, so players restart at once and see only the first minutes |
+| 3. What you are now | The end opens on the rider's state: a Now held through a last course or boss | The purest fit: nothing is counted except now | Courses stop mattering unless they feed the state |
+| 4. Golds are carried | A gold adds matter to the hero (he "is able to add matter to itself"). The other side needs enough weight to cross | The record becomes something carried, so the theory holds. The hero's weight can be seen | Needs a way to show weight on a ball that does not change shape |
+| 5. One end, seen in depth | Anyone who opens the last town reaches the end. What it shows depends on what the rider carries | Nobody is turned away with nothing; mastery sees everything. "What is on the other side of understanding?" has more than one answer | More to write |
+
+Claude's recommendation: 4 and 5 together, with a mark above gold for the last layer. Losing is then never "game over". It is arriving light.
+
+**C. Where the difficulty lives.** Fixed marks for gates, medals and bosses, set against what a good player can do in one sitting. The Director keeps shaping the ride between them and never moves a mark.
+
+**D. The length of a sitting.** First runs short and complete in themselves; a full clear by a strong player somewhere between 30 and 45 minutes. This is a guess to be set by play. The story program (section 10) should be paced to it.
+
+**E. Whether anything is kept.** The pure answer is nothing. The one thing a player may miss is a record to beat, and the one thing the game cannot know without memory is that the opening has been heard fifty times. Justin's to decide.
+
+## 17. The thumbs (audit of 14 Dec 2026)
+
+Justin: "let's make sure we get the perfect touch screen interface, considering we don't tie critical or committed animations to tricks we should be able to have very good player interface controls." "Make the best tricks the most pleasing thumb movement. But note that the controls are really good already and the tricks are good. Maybe we could add more advanced trick combos?"
+
+### What the code does (facts)
+
+- The right thumb leaps on touch-down. Nothing waits for a release.
+- A stroke is read from the direction of movement while the thumb moves: 28 px for the first, 16 px after a turn. A shape is known at its last turn, not when the thumb lifts.
+- Four directions, and the thumb must swing more than 55 degrees off its heading to count as a turn. So a shape can be drawn as a curve; it does not need corners.
+- Each touch is one shape. A longer shape pays more than its strokes: 60 times the strokes squared.
+- No animation is committed, as Justin says. Nothing in the way the ball moves delays the next input.
+
+### What research says, and how far it reaches
+
+- One-handed phone use: the thumb does better sweeping side to side from its base (adduction and abduction) than curling and uncurling (flexion and extension), better moving outward than inward, and best near its resting posture (Trudeau and others, 2012, two papers; Xiong and Muraki, 2016). These studies used one hand, an upright phone and mostly tapping. Read from abstracts and summaries, not in full. No study was found that measures swipes by direction with two thumbs on a phone held sideways.
+- Two hands: mirror-symmetric movement is the steadiest pattern, and the hands slip into it from other patterns as speed rises (Kelso, 1984; Mechsner and others, 2001). Fingers and hands, not thumbs on glass. Read from abstracts and citing papers.
+
+### Claude's judgment
+
+- A thumb swinging from its base draws arcs. The shapes are arcs: quarter and half turns. The straight back-and-forth, which is the curl the research rates lowest, is not a shape. So the family of shapes was already the right one, and Justin's sense that the controls are good has a reason behind it.
+- By that reasoning the best trick should be the longest arc, and the longest arc is a whole turn. Build 112 adds it.
+- The two half turns had no mirrors. With them added, every shape can be answered by the other thumb, and the mirror is the two-handed movement the research favours. Build 112 adds the mirror bonus.
+- Which arcs suit which thumb cannot be settled by thinking. It depends on how the phone is held. Build 112 adds a log of the thumbs' real timing so it can be measured.
+
+### Left alone, on purpose
+
+The leap on touch-down, the stroke lengths, four directions, and the six shapes as they were.
+
+### Worth trying later (untested ideas)
+
+- Up-first shapes for the right thumb. Up is held for the glide today, so no shape starts with it, yet an up-and-outward sweep may be the thumb's easiest.
+- A mirror made at the same instant, as a tier above a mirror made in the same flight.
+- A trick timed to the weight clock, once the music runs on it.
+- A shorter first stroke (under 28 px), if the log shows the first stroke is the slow one.
