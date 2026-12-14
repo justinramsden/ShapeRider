@@ -19,6 +19,14 @@ Nothing to set. Every build starts from its defaults.
 
 To compare: Tune > "Music on the weight clock (sketch)" off is the old music.
 
+### The note pad (build 116)
+
+Menu > Notes. This is for writing your own music; `docs/builds/build-116.md` says how the notes are written.
+
+- Can you type in the box on the phone, and does the phone's keyboard leave the line you are typing in view?
+- Press "hear hook", change one number, press it again. Did the change come through as you expected?
+- Is counting notes in semitones from the key note (like frets on one string) a way you can write in, or would you rather have note names?
+
 ## 2. The first five minutes: towns and forks (builds 104, 106, 108, 109, 114)
 
 7. Do First Bead, The Decree and Long Bowl come in that order, each followed by its own course fork?

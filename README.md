@@ -1,4 +1,4 @@
-# Shape Rider Touch — build 115
+# Shape Rider Touch — build 116
 
 A phone-first, landscape, two-thumb freestyle trick game. One self-contained file: open `index.html` in a browser.
 
@@ -43,6 +43,8 @@ node tests/wear1.js
 node tests/marks.js     # medal marks: gold = 1.35 x a scripted rider playing by the real rules (build 99)
 node tests/coins1.js    # build 93: coins earned per minute, and what the shop charges
 node tests/music1.js    # build 115: the weight music on the real page (needs Playwright): the band stops in the air, a landing is the first beat, each switch does what it says
+node tests/notes1.js    # build 116: the music note pad on the real page (needs Playwright): typed notes are the notes heard, a bad line is named and nothing changes, kept until the next build
+node tests/rumour1.js   # build 116: a rumour of a town whose mark the rider has already met is dropped, not shown (needs Playwright)
 node tests/mo1.js       # build 113: momentum is not braked and opens faster ground; hazards get room by time; nothing changes at x1 or in a course
 node tests/shape1.js    # build 112: the two new half turns, the circles and the mirror bonus; the six read and pay as before
 node tests/clock1.js    # build 110: the weight clock (stopped in the air, steady on the Line, quicker while heavy) runs courses, recharges and wear
