@@ -175,6 +175,10 @@ Practical notes:
 
 Sources: [Tunebat](https://tunebat.com/Info/Miss-Murder-AFI/0Ti2dlF2xLjXblvdU5fCxM) and [Hooktheory](https://www.hooktheory.com/theorytab/view/afi/miss-murder) (tempo, metre, key); [Louder: the story behind Miss Murder](https://www.loudersound.com/bands-artists/afi-the-story-behind-miss-murder) (the bass hook came first); [Songfacts](https://www.songfacts.com/facts/afi/miss-murder) (the opening line is the chorus); [Slant: Decemberunderground review](https://www.slantmagazine.com/music/afi-decemberunderground/) (glam shuffle, backing chants); [Sputnikmusic review](https://www.sputnikmusic.com/review/7212/AFI-Decemberunderground) (quiet bass opening, eruption, screams in moderation).
 
+### The weight music (build 115, a first sketch; nobody has heard it)
+
+What was built from the table above, as original notes: the bass hook alone when riding calm, drums and a muted guitar joining on it when the ride builds, and a lead in octaves at a peak; a shuffle at 144 beats a minute; the band stopping in the air with one note hanging; each trick stroke playing a note; the landing as the first beat of the next bar; two shouted notes answering a clean landing; the band taken away for a bar by a collision. Resting keeps the slow line Justin likes, unchanged. Towns keep the build 84 town music. The guitar is two saw-wave voices pushed through one soft clipper together, which is how the expectation in "Practical notes" was tried; whether it sounds like a guitar is for Justin's ear. The notes are in `index.html` under `WM` (`hook` and `lead`, eight bars of twelve steps), so his own piece can replace them there.
+
 ### How the music system works (checked in build 38 only; later builds may differ)
 
 - One eight-bar tune stored as a note table (root, chord and lead per bar), in a minor five-note scale.

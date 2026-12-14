@@ -1,4 +1,4 @@
-# Shape Rider Touch — build 114
+# Shape Rider Touch — build 115
 
 A phone-first, landscape, two-thumb freestyle trick game. One self-contained file: open `index.html` in a browser.
 
@@ -23,6 +23,7 @@ Quick check before publishing a build:
 
 ```
 node tests/build1.js    # build 100: README, the game's BUILD and docs/builds agree on the build number
+node tests/words1.js    # build 115: docs/words-book.md against the game: every entry's words are on the line the book gives, and no word in the game is missing from the book ('fix' rewrites moved line numbers)
 node tests/playField.js # build 103: the field background runs on felt weight, grows and drains, never near red, still under reduced motion (needs Playwright)
 node tests/playTalk.js  # build 106: speakers wait for calm, and a line is heard once per save, from the real page (needs Playwright)
 node tests/playKeep.js  # build 101: each town name, shop header, keeper and after-shop line from the real page (needs Playwright)
@@ -41,6 +42,7 @@ node tests/fork2.js
 node tests/wear1.js
 node tests/marks.js     # medal marks: gold = 1.35 x a scripted rider playing by the real rules (build 99)
 node tests/coins1.js    # build 93: coins earned per minute, and what the shop charges
+node tests/music1.js    # build 115: the weight music on the real page (needs Playwright): the band stops in the air, a landing is the first beat, each switch does what it says
 node tests/mo1.js       # build 113: momentum is not braked and opens faster ground; hazards get room by time; nothing changes at x1 or in a course
 node tests/shape1.js    # build 112: the two new half turns, the circles and the mirror bonus; the six read and pay as before
 node tests/clock1.js    # build 110: the weight clock (stopped in the air, steady on the Line, quicker while heavy) runs courses, recharges and wear

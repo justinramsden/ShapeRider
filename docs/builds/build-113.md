@@ -29,7 +29,7 @@ From ×1.10 the braking fades, and from ×1.35 it is gone: the Director lays the
 | ×1.5 | 1,007 and 1,362 px a second | 1,233 and 1,675 | 94 (and 1 fall), then 47 |
 | ×2 | 1,322 and 1,750 | 1,541 and 2,083 | 88, then 44 |
 
-The scripted rider is hit half as often on the faster ground. Scripted riders are not thumbs, so treat that as "not worse", no more.
+The scripted rider is hit half as often on the faster ground. Scripted riders are not thumbs, so treat that as "not worse", no more. (Corrected in build 115: part of that drop is because the rider is counted as resting about twice as often on the new ground, and resting removes hazards. And the scripted skilled rider, left alone, is above ×1.35 only 1% of the time; these numbers come from holding momentum fixed in the test.)
 
 Tune > "Momentum is not braked" off is build 112.
 
@@ -55,7 +55,7 @@ Tune > "Momentum opens faster ground" off is build 112.
 
 Two things decided how long a rider had: how long a hazard was on screen before it arrived, and how much clear ground it had in front of it.
 
-- **Clear ground was a fixed length** (300 to 380 px before a nail, spikes, a thicket, a web). At speed that was less and less time. It is now laid by time: the same as before at ordinary speed, longer in step with any speed above it. Spikes in a row are spaced by time too, without the old upper limit, and the run-out after a nail can be longer.
+- **Clear ground was a fixed length** (300 to 380 px before a nail, spikes, a thicket, a web). At speed that was less and less time. It is now laid by time: the same as before at ordinary speed, longer in step with any speed above it. Spikes in a row are spaced by time too, and the run-out after a nail can be longer. (Corrected in build 115: the spacing still has an upper limit of half a second at the rider's speed, so above about 1,120 px a second every row is half a second apart.)
 - **The view widens further above about 1,000 px a second**, so what is ahead is on screen for about a second and a half.
 
 | At ×1.6 to ×2 | Build 112 | Build 113 |

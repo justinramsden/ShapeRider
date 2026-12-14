@@ -46,4 +46,15 @@ ok(gated(hiOld).every(x=>x===0),'switch off: none of them at any momentum ('+gat
       if(c&&was&&!was.h&&c.n>=12){was.h=1;let h='';for(const q of sim.pieces.filter(q=>q.course&&q.course<=40&&q.i>=was.i0).slice(0,10)){const t=q.tracks[q.main||0];h+=q.feat[0]+Math.round(t.x1-t.x0)+':'+Math.round((t.y[t.n]-t.y[0])*10)+' '}(out[c.id]=out[c.id]||new Set()).add(h)}}}return out};
   const a=prints(1),b=prints(1.7),ids=Object.keys(a).filter(k=>b[k]);
   ok(ids.length>=3&&ids.every(k=>a[k].size===1&&b[k].size===1&&[...a[k]][0]===[...b[k]][0]),'a course is the same ground at x1.0 and at x1.7 ('+ids.length+' courses ridden at both: '+ids.join(', ')+')')}
+// 5. build 115: far above what a scripted rider reaches by itself (x2.5, with the look-ahead of the page's widest view), nothing is laid wrong and nobody falls.
+// Found by review of build 113: a gap's run-in threw the rider before the lip (7 falls in 720 such minutes), and a summit on the steep ground momentum
+// opens got a last stretch of negative length (6 in 360 minutes). Chance decides how often either comes, so this is three hours of riding.
+{let falls=0,neg=0,summits=0,holes=0;for(const seed of[3,7,11,19,23,31]){const P=Object.assign({},DEF),sim=createSim(seed,P),r=sim.r,D=sim.D,st={rnd:lcg(seed*7+1),hold:0,useL1:false};let vw=1400,np=0;
+    for(let i=0;i<120*60*30;i++){const inp={heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0};bots.skilled(sim,st,inp);if(!D.course)r.pace=2.5;sim.step(inp,1/120);
+      for(;np<sim.pieces.length;np++){const q=sim.pieces[np];if(q.feat==='summit')summits++;if(q.gap)holes++;if(q.path&&Array.isArray(q.path[1])&&q.path[1].some(g=>Array.isArray(g)&&g[0]<0))neg++}
+      if(i%2===0){const base=1000+0.9*Math.min(r.speed,1450)+0.45*Math.max(0,r.speed-1450),w0=D.idle?950:Math.max(1100,Math.min(3600,base));
+        const tw=w0+(r.ult?220:0)+(r.on?0:Math.max(0,Math.min(900,sim.groundY(r.x)-r.y-250))*0.55)+(!D.idle?Math.max(0,Math.min(3400,r.speed*2)-base):0);vw+=(tw-vw)*0.03;P.look=vw*0.74+(D.rest?70:320)}}
+    falls+=r.falls}
+  ok(neg===0,'momentum x2.5 for three hours: no stretch of ground has a negative length ('+summits+' summits)');
+  ok(falls===0,'and nobody falls ('+holes+' gaps met): falls '+falls)}
 console.log(bad?'FAIL '+bad:'all passed');if(bad)process.exitCode=1;
