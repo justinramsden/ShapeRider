@@ -155,6 +155,9 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
     <label class="chk"><input id="c_sprice" type="checkbox" checked> Cheaper shields (200, 500)</label>
     <label class="chk"><input id="c_wclock" type="checkbox" checked> Weight clock</label>
     <label class="chk"><input id="c_fresh" type="checkbox" checked> Start from the beginning</label>
+    <label class="chk"><input id="c_mobrake" type="checkbox" checked> Momentum is not braked</label>
+    <label class="chk"><input id="c_mofast" type="checkbox" checked> Momentum opens faster ground</label>
+    <label class="chk"><input id="c_lead" type="checkbox" checked> Room and sight for hazards at speed</label>
     <label class="chk"><input id="c_shapes" type="checkbox" checked> More shapes (Cup, Fold, circles)</label>
     <label class="chk"><input id="c_mirror" type="checkbox" checked> Mirror bonus</label>
     <label class="chk">Heavy on the clock <select id="c_wheavy"><option value="1.5">Half as fast again</option><option value="1">No faster</option><option value="1.25">A quarter faster</option><option value="1.9">Nearly double</option></select></label>
@@ -238,6 +241,12 @@ function createSim(seed,P,packs){
   // minutes stay close to normal speed and it keeps growing, ever more slowly. A hit halves what was gained, a fall loses it all.
   // It lowers friction and air drag by its square, so the same ground carries you faster, and the director asks for pace times the
   // usual speed. The slopes it lays stay about as steep as ever, so a fast run looks like a normal run, only faster.
+  // Build 113 (Justin, 14 Dec 2026: "Add faster tracks to high momentum, don't try to slow them down, give them enough time to react to
+  // hazards"). Up to build 112 the Director held every rider to its own target speed: a rider arriving faster got flatter ground, even
+  // uphill, and a skilled rider was over that target four fifths of the time. moK is how far momentum has earned its way out of that:
+  // 0 up to x1.10, 1 from x1.35. With it the Director stops braking, the ground is laid longer for the speed, and faster lands, a
+  // faster region and bigger formations (each marked mo: the momentum that opens it) join the deal. P.moBrake and P.moFlat keep build 112.
+  const moK=()=>cl((r.pace-1.1)/0.25,0,1),MO_PICK=0.6;
   const drag=v=>(0.08*v+0.00045*v*v)/(r.pace*r.pace);  // friction on the line: gentle when slow, firm when fast, so speed is spent rather than hoarded
   const airDrag=v=>(0.06*v+0.00015*v*v)/(r.pace*r.pace); // the air takes a little too
   // THE CRAWL (build 48). A bump or a hit drops the rider to a crawl (P.vmin, 50). It never stops: below the crawl a hard push holds it,
@@ -291,6 +300,8 @@ function createSim(seed,P,packs){
     peaks:   {lands:{descent:2,plateau:1.3},line:'#33388f',bg:'#e1e5f2',w:5,wave:0.75,amp:1.25,bumps:1,   under:0.3, single:64,chest:'summit',cards:{dive:1.5,climb:1.3,kicker:1.4,bowl:0.6,whoop:0.7},shapes:{kick:1.8,lean:1.5,double:1.2,sweep:0.6}},
     terraces:{lands:{plateau:1.8,rollers:0.6},line:'#22624a',bg:'#e0ede5',w:4,wave:1,   amp:1,   bumps:0,   under:0.3, single:40,chest:'top',  cards:{flow:1.6,kicker:1.3,hole:1.2,whoop:0.5,bowl:0.6,dive:0.6},shapes:{shelf:2.5,roll:1.2,sweep:0.6},step:1},
     hollows: {lands:{broken:1.8,descent:0.7},line:'#57317a',bg:'#eae3f0',w:4,wave:1.15,amp:0.85,bumps:0.5, under:0.75,single:46,chest:'under',cards:{split:1.8,spikes:1.2,fork:1.5,whoop:0.7},shapes:{ripple:1.8,double:1.5,sweep:0.7}}};
+  // Build 113: THE REACH is opened by momentum (mo), not dealt from the deck: wide fast ground, long swells, more air and fewer things to hit.
+  LOCS.reach={mo:1.4,lands:{descent:2,rollers:1.5},line:'#0f5f73',bg:'#dcf0f1',w:5,wave:1.9,amp:1.25,bumps:0,under:0.25,single:84,chest:'top',cards:{dive:1.8,bowl:1.6,whoop:1.8,kicker:1.5,longkick:2,drop:1.5,loop:2,climb:0.3,spikes:0.5,thicket:0.4,web:0.5,crawler:0.5,nail:0.7,hole:0.8,split:0.5},shapes:{sweep:2.5,lean:1.5,ripple:0.2,double:0.5,shelf:0.3}};
   const LDEF={line:'#12222e',bg:'#e7edf1',w:4,wave:1,amp:1,bumps:0,under:0.35,single:58,chest:'top',cards:{},shapes:{}};
   // THE COURSE (build 74) is a place of its own on the Line: a bolder line on warm paper. It is never dealt as a region (hidden).
   LOCS.course=Object.assign({},LDEF,{cards:{},shapes:{},line:'#0e1a24',bg:'#f4eede',w:5,hidden:true});
@@ -304,7 +315,10 @@ function createSim(seed,P,packs){
     descent:{v:1.4, amp:0.8, wave:1.3, t:[12,20]},          // a long fast run down a steep hillside
     plateau:{v:0.8, amp:0.55,wave:1.6, t:[15,25]},          // high, nearly level ground, slow and calm
     rollers:{v:1,   amp:1.55,wave:1.45,t:[20,32]},          // big rolling hills
-    broken: {v:1,   amp:0.9, wave:0.65,t:[15,25]}};         // short, quick, choppy ground
+    broken: {v:1,   amp:0.9, wave:0.65,t:[15,25]},          // short, quick, choppy ground
+    gale:   {v:1.7, amp:1.15,wave:1.9, t:[14,22],mo:1.25},  // build 113, opened by momentum: long fast swells
+    chute:  {v:2.1, amp:0.6, wave:2.6, t:[9,14], mo:1.5}};  // and a long, steep, very fast run
+  const moOpen=T=>Object.keys(T).filter(k=>T[k].mo&&!P.moFlat&&r.pace>=T[k].mo);     // what momentum has opened, right now: lost with the momentum
   // keep every rise gentle enough at this speed that the ground never throws you, and every dip smooth. A stretch marked 'hop' is left
   // sharp on purpose: its landing has been worked out.
   function safen(segs,s0,v){let s=s0;for(const g of segs){const d=g[1]-s;if(!g[2])g[0]=Math.max(g[0],Math.abs(d)/(d>0?safeC(Math.max(v,300)*1.25):0.0028));s=g[1]}return segs}
@@ -541,7 +555,7 @@ function createSim(seed,P,packs){
     lastShape=name;return{name,segs:name==='roll'?FLOW_SHAPES.roll.f(m,a,W,lo):tilt(FLOW_SHAPES[name].f(m,a,W,lo),gs,target,lo,hi)}}
   // calm rolling ground, often with coins
   F.flow=()=>{
-    const L=LOCS[D.loc]||LDEF,m=D.Mn,a=(0.35+0.65*D.attn)*cl(1.6-0.6*D.over,0.3,1)*L.amp*D.landA,W=L.wave*D.landW*rr(0.85,1.2);
+    const L=LOCS[D.loc]||LDEF,m=D.Mn,a=(0.35+0.65*D.attn)*cl(1.6-0.6*D.over,0.3,1)*L.amp*D.landA,W=L.wave*D.landW*rr(0.85,1.2)*(P.moFlat?1:1+moK()*(cl(D.v/700,1,2.2)-1));      // build 113: with momentum the swells are laid longer, so they pass at the pace they always did
     let segs,shape='terrace';
     if((L.step||(D.enc&&D.enc.parkour))&&!D.rest&&D.over<1.25&&!D.landing)segs=terraceSegs(m,gs,D.v);
     else{const fs=flowShape(L,m,a,W);segs=fs.segs;shape=fs.name;
@@ -741,6 +755,9 @@ function createSim(seed,P,packs){
   // down, back the other way for a moment, and round again. Rare.
   F.zig=()=>{runIn();return curvePiece('zig',(seg,th)=>{const a=PI-th()-0.12;seg(cl(D.v*0.5,220,360)*a,a);seg(rr(240,400),0);const b=PI-0.24;seg(rr(220,320)*b,-b);seg(120,0)})};
   // a real gap. The run-in is steep enough that even a slow rider arrives with known speed, and the gap is cut from that.
+  // Build 113: the clear ground before a hazard was a fixed length (300 to 380 px), so a fast rider had less time on it. It is now laid by
+  // time: as long as before at ordinary speed (640), longer in step with any speed above it. P.leadFixed keeps the fixed lengths.
+  const lead=(a,b)=>rr(a,b)*(P.leadFixed?1:Math.max(1,D.v/640));
   F.hole=()=>{
     const cls=D.d<0.3?0:D.d<0.5?1:D.d<0.75?2:3,dv=[0,0.35,0.55,0.8][cls];
     const su=-rr(0.24,0.38),a=[];
@@ -764,9 +781,9 @@ function createSim(seed,P,packs){
   // 300 px of its own ground, and a jump over it carries about 470 px at the median, so 9 jumps in 10 came down on whatever was dealt
   // next. Now the nail keeps a clear, gently falling run-out of 900 to 1,500 px behind it (1.6 times the speed you are expected to
   // bring), and the piece after that may not be a hazard either (landing).
-  F.nail=()=>{const m=D.Mn,ds=m+0.04-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),lead=rr(300,380),out=cl(D.v*1.6,900,1500),L=lead+out;
+  F.nail=()=>{const m=D.Mn,ds=m+0.04-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),ld=lead(300,380),out=cl(D.v*1.6,900,P.leadFixed?1500:2400),L=ld+out;
     const segs=[[e,m+0.04],[L,m+0.04]],t=prog(gx,gy,gs,segs),p=push({feat:'nail',tracks:[t],path:[gs,segs],d:0.5,cls:3,landing:true});adv(p);
-    const x=t.x0+e+lead;t.obs.push({x,side:1,h:NAILH,hu:NAILU,nail:true,d:0.5,hit:false,done:false});
+    const x=t.x0+e+ld;t.obs.push({x,side:1,h:NAILH,hu:NAILU,nail:true,d:0.5,hit:false,done:false});
     for(const k of[-64,0,64])p.coins.push({x:x+k,y:tY(t,x+k)-(NAILH+40-(k?16:0)),got:false});return p};
   // Nothing already drawn is ever reshaped. A hole is cut once, from the speed the rider is expected to bring. Help, if any, is in the
   // flight instead: see carry in fly().
@@ -774,10 +791,10 @@ function createSim(seed,P,packs){
   F.spikes=()=>{
     const d=D.d,cls=d<0.2?0:d<0.33?1:d<0.45?2:d<0.6?3:d<0.75?4:5,dv=[0.15,0.28,0.4,0.55,0.7,0.85][cls];
     const pat=[[[1,28]],[[1,28],[1,28]],[[1,80]],[[1,80],[-1,80]],[[1,80],[-1,80],[1,80]],[[1,80],[-1,80],[1,80],[-1,80]]][cls];
-    const flip=D.under>0.45?-1:1,gap=cl([0,0.6,0,0.85,0.7,0.55][cls]*D.v,230,560);
-    const m=D.Mn,ds=m+0.04-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),lead=rr(240,320),L=lead+gap*(pat.length-1)+rr(190,250);
+    const flip=D.under>0.45?-1:1,gap=cl([0,0.6,0,0.85,0.7,0.55][cls]*D.v,230,P.leadFixed?560:Math.max(560,0.5*D.v));
+    const m=D.Mn,ds=m+0.04-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),ld=lead(240,320),L=ld+gap*(pat.length-1)+rr(190,250);
     const segs=[[e,m+0.04],[L,m+0.02]],t=prog(gx,gy,gs,segs),p=push({feat:'spikes',tracks:[t],path:[gs,segs],d:dv,cls});adv(p);
-    pat.forEach((o,i)=>{const x=t.x0+e+lead+i*gap,sd=o[0]*flip;t.obs.push({x,side:sd,h:o[1],d:dv,hit:false,done:false});
+    pat.forEach((o,i)=>{const x=t.x0+e+ld+i*gap,sd=o[0]*flip;t.obs.push({x,side:sd,h:o[1],d:dv,hit:false,done:false});
       if(o[1]>40)for(const k of[-81,-27,27,81])p.coins.push({x:x+k,y:tY(t,x+k)+sd*26,got:false,u:sd>0});
       else for(const k of[-46,0,46])p.coins.push({x:x+k,y:tY(t,x+k)-sd*(k?56:70),got:false,u:sd<0})});
     return p};
@@ -808,9 +825,9 @@ function createSim(seed,P,packs){
       if(e.state!==1){g.strokeStyle=red;g.globalAlpha=0.45;g.lineWidth=3.5;g.beginPath();g.moveTo(X-28,Y-3);g.lineTo(X+28,Y-3);g.stroke();g.globalAlpha=1}};        // a faint red along the foot: it only slows you
     ents.push(e);return e}
   F.thicket=()=>{
-    const m=D.Mn,ds=m+0.03-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),lead=rr(300,380),L=lead+rr(240,320);
+    const m=D.Mn,ds=m+0.03-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),ld=lead(300,380),L=ld+rr(240,320);
     const segs=[[e,m+0.03],[L,m+0.02]],t=prog(gx,gy,gs,segs),p=push({feat:'thicket',tracks:[t],path:[gs,segs],d:0.4,cls:2});adv(p);
-    const x=t.x0+e+lead;thicket(x,t);
+    const x=t.x0+e+ld;thicket(x,t);
     if(rnd()<0.5)for(const k of[-81,-27,27,81])p.coins.push({x:x+k,y:tY(t,x+k)+26,got:false,u:true});                // now and then coins mark the way under
     return p};
   // ENEMIES. Creatures that live on the Line, built of circles and lines.
@@ -1136,10 +1153,10 @@ function createSim(seed,P,packs){
       g.globalAlpha*=0.5;g.fillStyle=red;g.strokeStyle=ink;g.lineWidth=1.5;g.beginPath();g.arc(X,Y-4,4,0,7);g.fill();g.stroke();g.globalAlpha=1}};         // a faint red knot where it is tied on: it only slows you
     ents.push(e);return e}
   // calm, nearly level ground with one to three webs strung along it
-  F.web=()=>{const m=D.Mn,ds=m+0.03-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),n=1+(rnd()<0.5?1:0)+(D.d>0.45&&rnd()<0.4?1:0),gap=rr(190,260),L=rr(300,380)+gap*(n-1)+rr(180,240);
+  F.web=()=>{const m=D.Mn,ds=m+0.03-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),n=1+(rnd()<0.5?1:0)+(D.d>0.45&&rnd()<0.4?1:0),gap=rr(190,260),ld=lead(300,380),L=ld+gap*(n-1)+rr(180,240);
     const segs=[[e,m+0.03],[L,m+0.02]],t=prog(gx,gy,gs,segs),p=push({feat:'web',tracks:[t],path:[gs,segs],d:0.2,cls:2});adv(p);
-    for(let i=0;i<n;i++)web(t.x0+e+rr(300,380)+gap*i,t);return p};
-  F.crawler=()=>{const m=D.Mn,ds=m+0.03-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),L=rr(560,720);
+    for(let i=0;i<n;i++)web(t.x0+e+ld+gap*i,t);return p};
+  F.crawler=()=>{const m=D.Mn,ds=m+0.03-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),L=lead(560,720);
     const segs=[[e,m+0.03],[L,m+0.02]],t=prog(gx,gy,gs,segs),p=push({feat:'crawler',tracks:[t],path:[gs,segs],d:0.4,cls:2});adv(p);
     const k=D.d>0.5&&rnd()<0.5?2:1,sd=rnd()<0.3?-1:1;for(let i=0;i<k;i++)crawler(t.x1-60-i*170,t,-rr(70,140),sd);         // now and then they walk the underside; the coins mark the safe side
     for(const kk of[-81,-27,27,81])p.coins.push({x:t.x0+e+L*0.45+kk,y:tY(t,t.x0+e+L*0.45+kk)+26*sd,got:false,u:sd>0});return p};
@@ -1179,9 +1196,11 @@ function createSim(seed,P,packs){
   card('spikes',{build:()=>F.spikes(),hard:0.5,intensity:0.6,peak:{threat:1},route:{high:0.7,low:1.3},weight:c=>c.D.d>=0.12&&!c.D.landing?c.hz:0});
   card('hole',{build:()=>F.hole(),air:true,hard:0.6,intensity:0.7,peak:{threat:1},finale:{threat:0.8},weight:c=>c.D.d>=0.1&&c.S.hole>=2&&!c.D.landing&&!/spikes|thicket|crawler/.test(c.D.last+' '+c.D.last2)?c.hz*0.8:0});   // never straight after spikes: a hit there must not cost the speed a gap was cut for
   card('drop',{build:()=>F.drop(),air:true,multi:true,set:true,gives:'speed',intensity:0.5,finale:{speed:1},route:{high:0.5,low:2.2},weight:c=>c.cOK&&c.att>0.4?0.45+(c.ult()?1.3:0):0});   // more likely when an ultimate is charged: it is the place to spend one
-  card('loop',{build:()=>F.loop(),multi:true,rare:1,intensity:0.3,finale:{rhythm:0.5},route:{low:1.5},weight:c=>c.cOK&&c.D.v>640?0.3:0});
+  card('loop',{build:()=>F.loop(),multi:true,rare:1,intensity:0.3,finale:{rhythm:0.5},route:{low:1.5},weight:c=>c.cOK&&c.D.v>640?0.3*(P.moFlat?1:1+2*moK()):0});
   card('zig',{build:()=>F.zig(),multi:true,rare:1,intensity:0.3,weight:c=>c.cOK&&c.att>0.4&&c.S.curve>=20?0.07:0});                 // backwards is a rare treat
   card('summit',{build:()=>F.summit(),gives:'speed',intensity:0.3,loc:['peaks'],relax:{gather:1.4},peak:{speed:2.5,air:0.8},weight:c=>c.att>0.4&&c.since('summit')>=4&&!c.D.landing&&c.calm<=0&&c.D.over<1.35?1.3:0});
+  // build 113, opened by momentum: the long ramp that until now only a boss's finale had, and loops more often
+  card('longkick',{air:true,gives:'air',intensity:0.5,peak:{air:3,speed:1},mo:1.3,weight:c=>!P.moFlat&&r.pace>=1.3&&c.att>0.4&&c.S.air>=2&&!c.D.landing&&!c.calm&&c.since('longkick')>=6?0.7:0,build:()=>F.kicker({big:1,c:cl(0.005*Math.pow(650/Math.max(300,D.v),2),0.0011,0.005)})});
   card('guardpost',{build:()=>F.guardpost(),weight:()=>0});                      // dealt only by a rest stop before the shop
   card('idle',{build:()=>F.idle(),weight:()=>0});                                // chosen only while the game is resting
   card('knot',{kind:'encounter',first:40,rare:1,intensity:0.6,weight:c=>c.D.nextBoss==='knot'&&c.D.warned>1&&c.D.phase==='build'&&!c.calm&&!c.D.landing&&!c.zone&&bossFree()?6:0,build(){if(!D.enc)startKnot();return F.flow()}});
@@ -1342,14 +1361,15 @@ function createSim(seed,P,packs){
     D.d=D.rest||(tk&&tk.plain)||ph==='relax'||ph==='fade'||att<0.35||r.time<D.graceT?0:dOf(pkT?1.12:ph==='peak'?0.8:ramp);
     // the land: deal the next kind when this one has run its time (never in a pause), then ease toward what it asks
     if(!D.rest&&tp>=D.landEnd){let nk='plain';
-      if(D.land==='plain'){const LW=(LOCS[D.loc]||LDEF).lands||{};if(!D.landDeck.length){D.landDeck=Object.keys(LANDS).filter(k=>k!=='plain');for(let i=D.landDeck.length-1;i>0;i--){const j=(rnd()*(i+1))|0,t2=D.landDeck[i];D.landDeck[i]=D.landDeck[j];D.landDeck[j]=t2}}
-        let bi=D.landDeck.length-1,bw=-1;for(let i=0;i<D.landDeck.length;i++){const w2=(LW[D.landDeck[i]]||1)*(0.6+rnd()*0.8);if(w2>bw){bw=w2;bi=i}}nk=D.landDeck.splice(bi,1)[0]||'plain'}   // the region tips the deal
+      if(D.land==='plain'){const LW=(LOCS[D.loc]||LDEF).lands||{};if(!D.landDeck.length){D.landDeck=Object.keys(LANDS).filter(k=>k!=='plain'&&!LANDS[k].mo);for(let i=D.landDeck.length-1;i>0;i--){const j=(rnd()*(i+1))|0,t2=D.landDeck[i];D.landDeck[i]=D.landDeck[j];D.landDeck[j]=t2}}
+        let bi=D.landDeck.length-1,bw=-1;for(let i=0;i<D.landDeck.length;i++){const w2=(LW[D.landDeck[i]]||1)*(0.6+rnd()*0.8);if(w2>bw){bw=w2;bi=i}}nk=D.landDeck.splice(bi,1)[0]||'plain';
+        {const mo=moOpen(LANDS).filter(k=>k!==D.landWas);if(mo.length&&rnd()<MO_PICK){D.landDeck.push(nk);nk=mo[(rnd()*mo.length)|0]}}D.landWas=nk}   // the region tips the deal; momentum, where it has opened a faster land, takes it more often than not
       const LT=LANDS[nk]||LANDS.plain;D.land=nk;D.landEnd=tp+rr(LT.t[0],LT.t[1])*(P.cycle||1)}
     {const LT=D.rest?LANDS.plain:LANDS[D.land]||LANDS.plain;D.landK+=(LT.v-D.landK)*0.35;D.landA+=(LT.amp-D.landA)*0.35;D.landW+=(LT.wave-D.landW)*0.35}
-    {const av=e7?att:D.attn;D.vt=D.rest?270:r.pace*(300+300*(0.5*av+0.5*av*D.skill))*(D.route==='high'?0.92:D.route==='low'?1.12:1)*Math.min(1.45,D.landK*(ph==='peak'&&D.pk==='speed'?1.18:1))}                      // the speed that suits this player right now
+    {const av=e7?att:D.attn;D.vt=D.rest?270:r.pace*(300+300*(0.5*av+0.5*av*D.skill))*(D.route==='high'?0.92:D.route==='low'?1.12:1)*Math.min(1.45+(P.moFlat?0:0.75*moK()),D.landK*(ph==='peak'&&D.pk==='speed'?1.18:1))}                      // the speed that suits this player right now
     D.M+=(drag(D.vt)/gPen()-D.M)*0.5;                               // the mean slope that holds that speed
-    const raw=arrive();D.v=raw*D.cal;D.over=D.v/D.vt;D.Mn=D.M*cl(1.9-0.9*D.over,-0.3,1.3);   // arriving too fast: flatten what comes next, even tilt it uphill
-    const fast=D.over>1.15,S=D.since,hz=(pkT?3.2:ph==='peak'?0.35:ph==='build'?0.8+1.5*ramp:0)*P.challenge*(1+0.4*up);
+    const raw=arrive();D.v=raw*D.cal;D.overRaw=D.v/D.vt;D.over=D.overRaw>1&&!P.moBrake?1+(D.overRaw-1)*(1-moK()):D.overRaw;D.Mn=D.M*cl(1.9-0.9*D.over,-0.3,1.3);   // arriving too fast: flatten what comes next, even tilt it uphill
+    const fast=D.overRaw>1.15,S=D.since,hz=(pkT?3.2:ph==='peak'?0.35:ph==='build'?0.8+1.5*ramp:0)*P.challenge*(1+0.4*up);
     const calm=tk&&tk.plain?1:0,cOK=S.curve>=8&&!D.landing&&S.air>=1&&(ph!=='peak'||fin)&&!calm;
     // how much power the player is holding right now. Being overpowered is welcome: cards may answer it with more to smash and gather.
     D.power=(r.rush>0?1:0)+(r.ult?1:0)+(r.yoJ>0?0.5:0)+zones.reduce((q,z)=>q+(gx>=z.x0&&gx<z.x1?z.power||0:0),0);
@@ -1361,8 +1381,8 @@ function createSim(seed,P,packs){
           :(seen?'It is back. The Knot, dead ahead. Ride faster than you ever have and leap for the gold beneath it.':'Rider! The Line has knotted itself ahead, and something sits in the fold. Outrun yourself to catch it, then leap for the gold beneath it.')})}
       else if(ph==='build'&&D.warned===1&&r.time-D.warnT>30)D.warned=2}                 // the page sets this as soon as the warning has been read; this is only the fallback when story text is off
     // a new region begins when this one has run its time, at a quiet seam: never in a takeover or a pause
-    if(!D.rest&&!tk&&tp>=D.locEnd){if(!D.ldeck.length){D.ldeck=Object.keys(LOCS).filter(k=>k!==D.loc&&!LOCS[k].hidden);for(let i=D.ldeck.length-1;i>0;i--){const j=(rnd()*(i+1))|0,t2=D.ldeck[i];D.ldeck[i]=D.ldeck[j];D.ldeck[j]=t2}}
-      D.loc=D.ldeck.pop()||'meadow';D.locEnd=tp+rr(75,135)*(P.cycle||1)}
+    if(!D.rest&&!tk&&tp>=D.locEnd){if(!D.ldeck.length){D.ldeck=Object.keys(LOCS).filter(k=>k!==D.loc&&!LOCS[k].hidden&&!LOCS[k].mo);for(let i=D.ldeck.length-1;i>0;i--){const j=(rnd()*(i+1))|0,t2=D.ldeck[i];D.ldeck[i]=D.ldeck[j];D.ldeck[j]=t2}}
+      {const mo=moOpen(LOCS).filter(k=>k!==D.loc);if(mo.length&&rnd()<MO_PICK)D.loc=mo[(rnd()*mo.length)|0];else D.loc=D.ldeck.pop()||'meadow'}D.locEnd=tp+rr(75,135)*(P.cycle||1)}
     for(const k in cards)w[k]=cards[k].shop&&!r.own[k]?0:cards[k].weight(c);        // a card that is for sale stays out of the deck until it is bought
     // the road taken colours what comes next: the high road is air and loot at a calmer pace, the low road is speed, drops and rails
     if(D.route){for(const k in cards){const m=cards[k].route&&cards[k].route[D.route];if(m&&w[k])w[k]*=m}if(--D.routeLeft<=0)D.route=''}
@@ -1993,6 +2013,7 @@ const inp={heavy:false,holdMs:0,flat:false,hang:false,rheld:false,rd:-1,emits:[]
 function begin(){if(!started){started=true;document.getElementById('hint').hidden=true}}
 // Build 112: what the thumbs really do. For every touch that drew two strokes or more in the air: which shape it came to, and how long each stroke
 // after the first took. Tune > Copy settings reports it, so the shapes can be judged by numbers from real thumbs as well as by feel.
+let seeFar=true,moTop=1;const SEE_FAR=2;
 const thumbLog={};
 function thumbNote(t){if(!t||!t.ts||t.ts.length<2||!t.air)return;const sh=shapeOf(t.chain),k=t.side+' '+(sh?shapeName(sh):'scribble'),o=thumbLog[k]||(thumbLog[k]={n:0,ms:0,st:0});o.n++;const m=(sh?sh.length:t.ts.length)-1;o.ms+=t.ts[m]-t.ts[0];o.st+=m}
 const thumbText=()=>Object.keys(thumbLog).sort().map(k=>{const o=thumbLog[k];return k+' '+o.n+' ('+Math.round(o.ms/Math.max(1,o.st))+' ms a stroke)'}).join(', ')||'no shapes traced yet';
@@ -2290,7 +2311,7 @@ addEventListener('load',()=>{const sl=document.getElementById('s_field'),o=docum
 {const el=document.getElementById('c_town');for(const k in sim.towns){const o=document.createElement('option');o.value=k;o.textContent=sim.towns[k].name.charAt(0)+sim.towns[k].name.slice(1).toLowerCase();el.appendChild(o)}
   el.addEventListener('change',e=>{P.town=e.target.value});document.getElementById('c_threes').addEventListener('change',e=>{P.threes=e.target.checked})}   // builds 89/90, a test aid: the next town, and every one after, is the one chosen
 document.getElementById('c_rod').addEventListener('change',e=>{showRod=e.target.checked});
-for(const[id,f]of[['c_tname',v=>showTName=v],['c_thead',v=>showTHead=v],['c_tline',v=>showTLine=v],['c_keep',v=>keepersOn=v],['c_lowg',v=>{P.lowgShort=!v}],['c_deff',v=>{P.effortOff=!v}],['c_pace',v=>{P.eff107=!v}],['c_plain',v=>{P.longPlain=!v}],['c_pedlar',v=>{P.pedlarWall=!v}],['c_shield',v=>shieldAlways=v],['c_sprice',v=>{P.shieldDear=!v}],['c_wclock',v=>{P.clockReal=!v}],['c_fresh',v=>setKeep(!v)],['c_shapes',v=>{P.shapes6=!v}],['c_mirror',v=>{P.mirrorOff=!v}],['c_sfloat',v=>swordFloat=v],['c_dtense',v=>{P.tenseOff=!v}],['c_dlull',v=>{P.lullOff=!v}],['c_tscore',v=>{P.townCoins=!v}],['c_tgate',v=>showGate=v],['c_quiet',v=>quietTalk=v],['c_torder',v=>{P.townDear=!v}],['c_cline',v=>{P.courseOne=!v}],['c_qfork',v=>{P.forkSlow=!v}],['c_fgentle',v=>fieldGentle=v],['c_fgrow',v=>fieldGrow=v],['c_fclock',v=>fieldClock=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
+for(const[id,f]of[['c_tname',v=>showTName=v],['c_thead',v=>showTHead=v],['c_tline',v=>showTLine=v],['c_keep',v=>keepersOn=v],['c_lowg',v=>{P.lowgShort=!v}],['c_deff',v=>{P.effortOff=!v}],['c_pace',v=>{P.eff107=!v}],['c_plain',v=>{P.longPlain=!v}],['c_pedlar',v=>{P.pedlarWall=!v}],['c_shield',v=>shieldAlways=v],['c_sprice',v=>{P.shieldDear=!v}],['c_wclock',v=>{P.clockReal=!v}],['c_fresh',v=>setKeep(!v)],['c_mobrake',v=>{P.moBrake=!v}],['c_mofast',v=>{P.moFlat=!v}],['c_lead',v=>{P.leadFixed=!v;seeFar=v}],['c_shapes',v=>{P.shapes6=!v}],['c_mirror',v=>{P.mirrorOff=!v}],['c_sfloat',v=>swordFloat=v],['c_dtense',v=>{P.tenseOff=!v}],['c_dlull',v=>{P.lullOff=!v}],['c_tscore',v=>{P.townCoins=!v}],['c_tgate',v=>showGate=v],['c_quiet',v=>quietTalk=v],['c_torder',v=>{P.townDear=!v}],['c_cline',v=>{P.courseOne=!v}],['c_qfork',v=>{P.forkSlow=!v}],['c_fgentle',v=>fieldGentle=v],['c_fgrow',v=>fieldGrow=v],['c_fclock',v=>fieldClock=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
 addEventListener('load',()=>{document.getElementById('c_snd').addEventListener('change',e=>{MOD.on=e.target.checked});document.getElementById('c_mus').addEventListener('change',e=>{MOD.musicOn=e.target.checked});
   for(const[k,id]of MX)document.getElementById(id).addEventListener('change',e=>{MOD[k]=e.target.checked});
   for(const k of['music','sfx','tempo','bright','soft','echo']){const sl=document.getElementById('s_m_'+k),o=document.getElementById('o_m_'+k);sl.value=MOD[k];o.textContent=MOD[k];sl.addEventListener('input',()=>{MOD[k]=+sl.value;o.textContent=sl.value})}});
@@ -2328,7 +2349,7 @@ document.getElementById('b_copy').onclick=function(){
   const d=sim.D,ch=settingsChanged(),txt='build '+BUILD+', '+viewInfo()+', '+(ch.length?'changed from defaults: '+ch.join(', '):'all settings at defaults')+' | challenge '+P.challenge+', cycle '+P.cycle+', gravity '+P.g+', heavy '+P.heavy+', spring '+P.pop+', hold '+P.hold+', spin '+P.spin+', float '+P.float+', rail '+P.rail+
     ' | belt '+BELTS[beltOf(SAVE.life)][0]+', belt points '+Math.round(SAVE.life)+', minutes played '+SAVE.mins.toFixed(1)+', best per minute '+Math.round(SAVE.best)+', sound '+JSON.stringify(MOD)+
     ' | skill '+d.skill.toFixed(2)+', coins '+sim.r.coins+', style '+sim.r.score+', falls '+sim.r.falls+', hits '+sim.r.hits+', ultras '+sim.r.ults+', rushes '+sim.r.rushes+', loot '+sim.r.loots+', yo-yos '+sim.r.yos+' ('+sim.r.yoPts+' points), forks '+sim.r.forks+', boosts '+sim.r.pkGot+'/'+sim.r.pkAll+', grind tricks '+sim.r.grinds+', levels '+sim.r.lv.slice(1).join('/')+', time '+Math.round(sim.r.time)+'s'+
-    ' | thumbs in the air: '+thumbText();
+    ' | momentum x'+sim.r.pace.toFixed(2)+', most x'+moTop.toFixed(2)+' | thumbs in the air: '+thumbText();
   const done=m=>{this.textContent=m;setTimeout(()=>this.textContent='Copy settings',1400)};
   try{navigator.clipboard.writeText(txt).then(()=>done('Copied'),()=>done('Copy failed'))}catch(_){done('Copy failed')}
 };
@@ -2573,17 +2594,17 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // points, best per minute, course bests) is not a setting and is kept until "Reset progress" in Tune (build 95) erases it. "Reset to defaults" in Tune puts every setting back mid-game.
 // BUILD is the one place the page keeps its build number (build 100): the Tune label and bug reports read it. tests/build1.js fails
 // if README.md disagrees or docs/builds has no note for it.
-const BUILD=112;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=113;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
-  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(!showTName)out.push('town name off');if(!showTHead)out.push('town header off');if(!showTLine)out.push('course line off');if(!keepersOn)out.push('keepers off');if(P.lowgShort)out.push('short low gravity');if(P.effortOff)out.push('director ignores effort');if(P.eff107)out.push('calm as build 107');if(P.longPlain)out.push('long plain runs');if(P.pedlarWall)out.push('pedlar behind a wall');if(!shieldAlways)out.push('shield 80%');if(!swordFloat)out.push('sword on the body');if(fieldMarks!=='beads')out.push('field marks '+fieldMarks);if(fieldRings!=='slow')out.push('rings '+fieldRings);if(fieldPar!==0.15)out.push('field lines x'+fieldPar);if(P.shieldDear)out.push('shields 300, 900');if(P.clockReal)out.push('real clock');if(keepSave)out.push('carries on from the stored save');if(P.shapes6)out.push('six shapes');if(P.mirrorOff)out.push('no mirror bonus');if(P.clockHeavy!=null&&P.clockHeavy!==1.5)out.push('heavy on the clock x'+P.clockHeavy);if(P.tenseOff)out.push('no long breath');if(P.lullOff)out.push('no offer after a lull');if(P.rateWord)out.push(P.rateWord===1?'count in quoted minutes':'count per minute');if(P.townCoins)out.push('towns by coins');if(!showGate)out.push('gate hidden');if(!quietTalk)out.push('speakers any time');if(P.townDear)out.push('towns dearest first');if(P.courseOne)out.push('one owed course');if(P.forkSlow)out.push('slow course fork');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldGrow)out.push('field does not grow');if(!fieldGentle)out.push('field not gentle');if(!fieldClock)out.push('steady clocks');
+  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(!showTName)out.push('town name off');if(!showTHead)out.push('town header off');if(!showTLine)out.push('course line off');if(!keepersOn)out.push('keepers off');if(P.lowgShort)out.push('short low gravity');if(P.effortOff)out.push('director ignores effort');if(P.eff107)out.push('calm as build 107');if(P.longPlain)out.push('long plain runs');if(P.pedlarWall)out.push('pedlar behind a wall');if(!shieldAlways)out.push('shield 80%');if(!swordFloat)out.push('sword on the body');if(fieldMarks!=='beads')out.push('field marks '+fieldMarks);if(fieldRings!=='slow')out.push('rings '+fieldRings);if(fieldPar!==0.15)out.push('field lines x'+fieldPar);if(P.shieldDear)out.push('shields 300, 900');if(P.clockReal)out.push('real clock');if(keepSave)out.push('carries on from the stored save');if(P.moBrake)out.push('momentum braked');if(P.moFlat)out.push('no faster ground');if(P.leadFixed)out.push('hazard room fixed');if(P.shapes6)out.push('six shapes');if(P.mirrorOff)out.push('no mirror bonus');if(P.clockHeavy!=null&&P.clockHeavy!==1.5)out.push('heavy on the clock x'+P.clockHeavy);if(P.tenseOff)out.push('no long breath');if(P.lullOff)out.push('no offer after a lull');if(P.rateWord)out.push(P.rateWord===1?'count in quoted minutes':'count per minute');if(P.townCoins)out.push('towns by coins');if(!showGate)out.push('gate hidden');if(!quietTalk)out.push('speakers any time');if(P.townDear)out.push('towns dearest first');if(P.courseOne)out.push('one owed course');if(P.forkSlow)out.push('slow course fork');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldGrow)out.push('field does not grow');if(!fieldGentle)out.push('field not gentle');if(!fieldClock)out.push('steady clocks');
   if((document.body.dataset.lay||'A')!=='A')out.push('buttons '+document.body.dataset.lay);const n=soundsEdited();if(n)out.push(n+' sounds edited');return out}
 function resetDefaults(){
   for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail']){P[k]=DEF[k];document.getElementById('s_'+k).value=DEF[k];document.getElementById('o_'+k).textContent=DEF[k]}
   Object.assign(MOD,MOD0);for(const k of['music','sfx','tempo','bright','soft','echo']){document.getElementById('s_m_'+k).value=MOD[k];document.getElementById('o_m_'+k).textContent=MOD[k]}
   for(const k in SOUNDS0)Object.assign(SOUNDS[k],JSON.parse(JSON.stringify(SOUNDS0[k])));try{localStorage.removeItem('shapeRider.sounds')}catch(_){}
-  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_tname',true],['c_thead',true],['c_tline',true],['c_keep',true],['c_lowg',true],['c_deff',true],['c_pace',true],['c_plain',true],['c_pedlar',true],['c_shield',true],['c_sprice',true],['c_wclock',true],['c_fresh',true],['c_shapes',true],['c_mirror',true],['c_sfloat',true],['c_dtense',true],['c_dlull',true],['c_tscore',true],['c_tgate',true],['c_quiet',true],['c_torder',true],['c_cline',true],['c_qfork',true],['c_fgentle',true],['c_fgrow',true],['c_fclock',true]].concat(MX.map(([k,id])=>[id,MOD0[k]]))){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
+  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_tname',true],['c_thead',true],['c_tline',true],['c_keep',true],['c_lowg',true],['c_deff',true],['c_pace',true],['c_plain',true],['c_pedlar',true],['c_shield',true],['c_sprice',true],['c_wclock',true],['c_fresh',true],['c_mobrake',true],['c_mofast',true],['c_lead',true],['c_shapes',true],['c_mirror',true],['c_sfloat',true],['c_dtense',true],['c_dlull',true],['c_tscore',true],['c_tgate',true],['c_quiet',true],['c_torder',true],['c_cline',true],['c_qfork',true],['c_fgentle',true],['c_fgrow',true],['c_fclock',true]].concat(MX.map(([k,id])=>[id,MOD0[k]]))){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
   {const sr=document.getElementById('c_rate');sr.value='0';P.rateWord=0;document.getElementById('c_fmarks').value='beads';fieldMarks='beads';document.getElementById('c_frings').value='slow';fieldRings='slow';document.getElementById('c_flines').value='0.15';fieldPar=0.15;document.getElementById('c_wheavy').value='1.5';P.clockHeavy=1.5;const sb=document.getElementById('c_bg');if(sb.value!=='field'){sb.value='field';sb.dispatchEvent(new Event('change'))}const sl=document.getElementById('s_field');fieldRest=0.15;sl.value=0.15;document.getElementById('o_field').textContent=0.15}
   setLay('A');const b=document.getElementById('b_defaults');b.textContent='Defaults restored';setTimeout(()=>b.textContent='Reset to defaults',1400)}
 document.getElementById('b_defaults').onclick=resetDefaults;
@@ -2950,7 +2971,7 @@ function honour(dt){
   const r=sim.r;if(r.score<hScore){hScore=r.score;bk.fill(0)}const gain=r.score-hScore;hScore=r.score;
   if(gain>0){SAVE.life+=gain;bk[0]+=gain}r.best=SAVE.best;
   if(!sim.D.idle){hT+=dt;SAVE.mins+=dt/60;if(hT>=1){hT-=1;bk.pop();bk.unshift(0)}}
-  rate=Math.round(r.rate);if(rate>SAVE.best)SAVE.best=rate;                                                     // build 106: the sim keeps the rate now (it opens towns), so the number shown is the number that counts
+  if(r.pace>moTop)moTop=r.pace;rate=Math.round(r.rate);if(rate>SAVE.best)SAVE.best=rate;                                                     // build 106: the sim keeps the rate now (it opens towns), so the number shown is the number that counts
   const b=beltOf(SAVE.life);if(b>beltWas){beltWas=b;beltFlash={t:performance.now(),i:b};sfx('belt');buzz(80);saveT=0}
   if((saveT-=dt)<=0){saveT=5;if(keepSave)try{localStorage.setItem('shapeRider.v1',JSON.stringify({life:Math.round(SAVE.life),best:Math.round(SAVE.best),mins:+SAVE.mins.toFixed(2),courses:SAVE.courses,told:SAVE.told,story:SAVE.story||0}))}catch(e){}}}
 function beltChip(x,y,w,h,i){ctx.fillStyle=BELTS[i][1];ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(x,y,w,h);ctx.fill();ctx.stroke();
@@ -3001,7 +3022,7 @@ function draw(dt){
   // Build 87: the boss framing is blended in over about two seconds (bossK), and the view widens enough to hold both the boss and the rider,
   // instead of the camera lifting fast toward the boss and then snapping back down to keep the rider on screen.
   if(skyY!==null)bossSky=skyY;bossK+=((skyY!==null?1:0)-bossK)*(1-Math.exp(-dt*1.3));if(bossK<0.002&&skyY===null)bossSky=null;
-  const tw=(sim.D.idle?950:Math.max(1100,Math.min(3600,1000+0.9*Math.min(r.speed,1450)+0.45*Math.max(0,r.speed-1450))))+(r.ult?220:0)+(lootY!==null?140:0)+(r.on?0:Math.max(0,Math.min(900,sim.groundY(r.x)-r.y-250))*0.55);
+  const tw=(sim.D.idle?950:Math.max(1100,Math.min(3600,1000+0.9*Math.min(r.speed,1450)+0.45*Math.max(0,r.speed-1450))))+(r.ult?220:0)+(lootY!==null?140:0)+(r.on?0:Math.max(0,Math.min(900,sim.groundY(r.x)-r.y-250))*0.55)+(seeFar&&!sim.D.idle?Math.max(0,Math.min(3400,r.speed*SEE_FAR)-(1000+0.9*Math.min(r.speed,1450)+0.45*Math.max(0,r.speed-1450))):0);   // build 113: above about 1,000 px a second the view widens further, so what is ahead is on screen for about a second and a half
   const twB=bossSky===null?tw:Math.max(tw,Math.min(4200,(Math.max(r.y,bossSky)-bossSky+160)/0.5*cv.width/cv.height));viewWo+=(tw+(twB-tw)*bossK-viewWo)*0.03;
   // Two cameras. On ordinary ground: the rider a quarter in from the left, looking right. Around curved track: the planned camera,
   // which frames the line ahead whichever way it runs. They cross-fade, so there is no cut.

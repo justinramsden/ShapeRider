@@ -106,6 +106,8 @@ Justin: "Yes, 'all killer, no filler' like a perfect music album."
 
 **What Shape Rider adds.** Left 4 Dead measures what is done to the player and backs off. Shape Rider also measures what the player does and leans in. Two signals: effort opens the world up, strain eases it off.
 
+**It does not brake momentum (Confirmed, build 113).** Justin, 14 Dec 2026: "We should also count momentum to unlock certain areas and track formations. Add faster tracks to high momentum, don't try to slow them down, give them enough time to react to hazards." Up to build 112 the Director held every rider to a target speed and flattened the ground under anyone faster; measured, that was about seven tenths of a skilled rider's time. From build 113 momentum earns its way out of that (fading from ×1.10, gone by ×1.35), opens faster lands, a region and bigger formations at marks of its own, and hazards are given room and sight by time, not by distance. Momentum is the second thing the world opens for, beside the Now. Both are states the rider is in, and both are lost by falling: nothing is stored.
+
 **Why it is the story.** If time is something matter does, then where there is more matter in motion, more happens. A rider throwing tricks finds the world dense with events. A rider coasting finds it quiet. A rider who lifts both thumbs finds that almost nothing happens. One signal should drive everything that can be called "how much is happening": hazards, set pieces, coins, the field, the music, which towns are there.
 
 ## 7. The story
