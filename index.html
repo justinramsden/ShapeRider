@@ -81,6 +81,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tip .ed .col{display:grid;gap:4px;flex:1}
 #tip .ed button{min-height:29px;min-width:96px;padding:2px 4px;background:transparent;color:var(--ink)}
 #tip .ed button.hot{background:#f2c230;color:var(--ink)}
+#tip textarea{font:10px/1.4 ui-monospace,Menlo,Consolas,monospace;width:208px;height:168px;box-sizing:border-box;resize:none;border:2px solid var(--ink);border-radius:6px;background:rgba(255,255,255,.7);color:var(--ink);padding:4px 5px;white-space:pre;overflow:auto;-webkit-user-select:text;user-select:text;touch-action:auto}
 #tip .pad{position:relative;width:160px;height:auto;min-height:150px;border:2px solid var(--ink);border-radius:8px;background:rgba(18,32,44,.06);touch-action:none;cursor:crosshair;flex:none}
 #tip .pad i{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#f2c230;border:2px solid var(--ink);pointer-events:none}
 #tip .pad u{position:absolute;font-size:10px;font-weight:400;opacity:.75;text-decoration:none;pointer-events:none}
@@ -1102,7 +1103,7 @@ function createSim(seed,P,packs){
     const have=P.townCoins?r.coins:Math.max(D.legRate,D.rateTop);                                 // by score: the best rate held in this game, so a town you have opened before is not rumoured as news
     for(const k of TOWN_ORDER)if(have<townPrice(k)&&!D.courseGold[TOWNS[k].course]&&(!nx||townPrice(k)<townPrice(nx)))nx=k;
     if(!nx||D.rumoured[nx]||(have<townPrice(nx)/2&&(townOpen().length||r.time<60)))return;D.rumoured[nx]=1;const nm=TOWNS[nx].name.split(' ').map(w=>w[0]+w.slice(1).toLowerCase()).join(' ');
-    told.push({key:'rumour_'+nx,who:'herald',text:'Rider! I have heard of a town called '+nm+'. They say it is only there for those '+(P.townCoins?'carrying '+townPrice(nx)+' coins or more.':(P.rateWord?'riding at '+townPrice(nx).toLocaleString('en-US')+(P.rateWord===1?' a "minute" or better.':' a minute or better.'):'with a Now of '+townPrice(nx).toLocaleString('en-US')+' or better.'))})}
+    told.push({key:'rumour_'+nx,who:'herald',need:townPrice(nx),text:'Rider! I have heard of a town called '+nm+'. They say it is only there for those '+(P.townCoins?'carrying '+townPrice(nx)+' coins or more.':(P.rateWord?'riding at '+townPrice(nx).toLocaleString('en-US')+(P.rateWord===1?' a "minute" or better.':' a minute or better.'):'with a Now of '+townPrice(nx).toLocaleString('en-US')+' or better.'))})}
   // TOWN COINS (build 92; Justin: build 90's towns had far too many). A town is a place to pick up a few coins, not to farm them.
   //   The first three towns you pass hang ONE coin at a time (the town's signature coin, `one` in its entry), on every second piece.
   //   Later towns hang their three, spread wide so that each takes its own move, on every third piece.
@@ -2076,7 +2077,7 @@ const tipEl=document.getElementById('tip'),tipped={},notes=[];let tipBtn=null,no
 // Build 98: the Herald also carries rumours of towns (build 94). Those are ordinary lines, not boss warnings: they wait their turn, are
 // not thrown away when no boss is due, and reading one does not count as having read a warning. (Before this, a rumour was dropped
 // unless a boss warning happened to be pending, so most were never shown.)
-const isRumour=nt=>!!nt&&typeof nt.key==='string'&&nt.key.indexOf('s_rumour_')===0;
+const rumNeed={};const isRumour=nt=>!!nt&&typeof nt.key==='string'&&nt.key.indexOf('s_rumour_')===0;
 // Build 106 (Justin: "the Heralds and Wayfarers show up way too often ... make them usually appear during less active times").
 // SPEAKERS WAIT FOR CALM (quietTalk; Tune 'Speakers wait for calm', off is build 105):
 //   - A line is heard ONCE PER SAVE, not once per game or per visit to the page: the opening, each town's tale, each rumour, and the
@@ -2160,7 +2161,7 @@ function sayPanel(who,text){tipEl.textContent='';const top=document.createElemen
 function noteTick(){
   const r=sim.r,D=sim.D;for(const t of sim.told.splice(0)){const once=t.boss?'boss_'+t.boss:null;
     if(t.boss&&quietTalk&&tutorial&&SAVE.told[once]){if(D.warned===1)D.warned=2;r.msg='THE '+t.boss.toUpperCase()+' AHEAD';r.msgT=2.4;continue}   // warned of this boss before: a banner, and it comes
-    tip('s_'+t.key,t.text,null,'story',NPC[t.who]?t.who:'wayfarer',once)}
+    if(t.need)rumNeed['s_'+t.key]=t.need;tip('s_'+t.key,t.text,null,'story',NPC[t.who]?t.who:'wayfarer',once)}
   D.panel=!!noteUp&&!tipEl.hidden;                                    // build 98: the sim is told when a panel is open, so that no wall or guard can touch the rider behind it
   if(noteUp)return;
   if(!notes.length){if(noteHold){noteHold=false;sim.hold(false)}return}
@@ -2174,7 +2175,8 @@ function noteTick(){
   // Build 83: once the game is held on resting ground, nothing more is waited for: not slowing down, not landing. Only the wall (and a
   // guard, if there is one) must be behind you first. Before this, a fast rider could ride on past the wall for a long time.
   const pc=sim.pieces[r.pi],st=D.stop;if(pc.ph!=='pause'||(st&&st.bar&&!pc.ready)||((D.gate||r.time-(D.guardT||-9)<0.5)&&notes[0].kind==='shop'))return;          // on the calm ground past the barrier
-  noteUp=notes.shift();if(noteUp.who==='herald'&&!isRumour(noteUp)&&(sim.D.enc||!sim.D.warned)){noteUp=null;return}          // a warning that arrives after the fact is not worth saying
+  noteUp=notes.shift();if(noteUp.who==='herald'&&!isRumour(noteUp)&&(sim.D.enc||!sim.D.warned)){noteUp=null;return}
+  if(isRumour(noteUp)&&rumNeed[noteUp.key]&&(P.townCoins?sim.r.coins:Math.max(sim.D.legRate,sim.D.rateTop))>=rumNeed[noteUp.key]){noteUp=null;return}   // build 116: a rumour that waited for a calm moment until the rider had already earned the town is no longer news          // a warning that arrives after the fact is not worth saying
   if(noteUp.kind==='shop'){if(!shopCan()||!shopRoll()){noteUp=null;shopQueued=false;return}shopTown=townNow();noteUp.who=keeperFor(shopTown);shopFear=!!r.fear;{const K=keeperLines(noteUp.who);shopLine=shopFear?K.fear:K.hi[(Math.random()*K.hi.length)|0]}shopDraw();shopTouch=performance.now()}
   else{if(noteUp.once){SAVE.told[noteUp.once]=1;if(noteUp.key[0]==='w')SAVE.story=Math.max(SAVE.story||0,+noteUp.key.slice(1)+1);saveT=0}
     sayPanel(noteUp.who||'wayfarer',noteUp.text);const sm=document.createElement('small');sm.textContent='tap';tipEl.appendChild(sm)}
@@ -2273,11 +2275,11 @@ function shopTick(){const r=sim.r,now=performance.now();
   if(started&&r.time>25&&!shopQueued&&!(noteUp&&noteUp.kind==='shop')&&now-shopT>100000&&shopCan()){shopQueued=true;notes.push({key:'shop',kind:'shop',text:'',btn:null})}
   if(noteUp&&noteUp.kind==='shop'){if(shopSig!==r.coins+'|'+sim.shop().map(o=>o.key).join()+'|'+r.lv.join()+'|'+shopLine)shopDraw()}}
 function shopClose(){shopT=performance.now();shopQueued=false;if(shopFear){sim.fearDone();shopFear=false}const tk=shopTown;shopTown='';noteAck();afterShop(tk)}
-function noteAck(){if(!noteUp)return;if(noteUp.who==='herald'&&!isRumour(noteUp)&&sim.D.warned===1)sim.D.warned=2;noteUp=null;noteT=performance.now();tipEl.hidden=true;tipEl.style.bottom='';if(tipBtn){tipBtn.classList.remove('nudge');tipBtn=null}
+function noteAck(){if(!noteUp)return;if(noteUp.who==='herald'&&!isRumour(noteUp)&&sim.D.warned===1)sim.D.warned=2;noteUp=null;noteT=performance.now();tipEl.hidden=true;tipEl.style.bottom='';tipEl.style.top='';WM.aud=0;if(tipBtn){tipBtn.classList.remove('nudge');tipBtn=null}
   if(!(notes[0]&&notes[0].kind==='open')){noteHold=false;sim.hold(false)}}
-tipEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sim.D.lastInput=sim.r.time;   // build 86: a tap on the shop or a speaker counts as a touch, so shopping or reading never drops the game into the pause
+tipEl.addEventListener('pointerdown',e=>{if(e.target.tagName==='TEXTAREA'){e.stopPropagation();return}e.preventDefault();e.stopPropagation();sim.D.lastInput=sim.r.time;   // build 86: a tap on the shop or a speaker counts as a touch, so shopping or reading never drops the game into the pause
   
-  if(noteUp&&(noteUp.kind==='menu'||noteUp.kind==='sound')){panelTap(e);return}
+  if(noteUp&&(noteUp.kind==='menu'||noteUp.kind==='sound'||noteUp.kind==='notes')){panelTap(e);return}
   if(noteUp&&noteUp.kind==='shop'){shopTouch=performance.now();const b=e.target.closest('button');if(!b)return;if(b.dataset.go)shopClose();else shopTap(b);return}
   noteAck()});
 document.getElementById('c_tut').addEventListener('change',e=>{tutorial=e.target.checked;
@@ -2295,7 +2297,7 @@ function keyDir(d,on){
 }
 const KEYS={ArrowRight:0,ArrowDown:1,ArrowLeft:2,ArrowUp:3},LKEYS={KeyD:0,KeyS:1,KeyA:2,KeyW:3};
 addEventListener('keydown',e=>{
-  if(/INPUT/.test(e.target.tagName)||e.repeat)return;
+  if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.repeat)return;
   if(e.code==='ShiftLeft'||e.code==='KeyZ')keyHold(true);else if(e.code==='Space'){keyJump();e.preventDefault()}
   else if(e.code in LKEYS)keyLeft(LKEYS[e.code]);else if(e.code==='Digit1')ultFlag=1;else if(e.code==='Digit2')ultFlag=2;else if(e.code==='Digit3'||e.code==='KeyE')rushFlag=true;else if(e.code==='Digit4')upFlag=1;else if(e.code==='Digit5')upFlag=2;else if(e.code==='Digit6')upFlag=3;
   else if(e.code in KEYS){keyDir(KEYS[e.code],true);e.preventDefault()}});
@@ -2547,31 +2549,30 @@ function swingNote(){const r=sim.r,pc=sim.pieces[r.pi],w=pc&&pc.swing;if(!w||swi
 //   A clean landing is a call, and the band answers it with two short shouts. A collision takes the band away for a bar: red is the
 //   absence of music.
 // Towns keep the town music of build 84. Numbers are semitones above the key note, _ holds, '.' rests. None of it has been heard.
-const WM={on:false,step:0,next:0,lvl:0,out:false,airAt:0,acc:0,ans:0,ansV:0,hurtT:0,deg:5,heavy:false,
-  roots:[0,-4,-2,0,0,3,-2,-5],
+const WM={on:false,step:0,next:0,lvl:0,out:false,airAt:0,acc:0,ans:0,ansV:0,hurtT:0,deg:5,heavy:false,bpm:144,aud:0,
   hook:[[0,_,0,12,_,0,7,_,7,10,_,12],[-4,_,-4,8,_,-4,3,_,3,0,_,-2],[-2,_,-2,10,_,-2,5,_,5,2,_,0],[0,_,0,12,_,10,7,_,5,3,_,'.'],
         [0,_,0,12,_,0,7,_,7,10,_,12],[3,_,3,15,_,3,10,_,10,7,_,5],[-2,_,-2,10,_,-2,5,_,5,2,_,0],[-5,_,-5,7,_,-5,-1,_,-1,2,_,'.']],
   lead:[[19,_,_,17,_,15,_,_,12,_,_,'.'],[15,_,_,17,_,19,_,_,_,22,_,_],[22,_,_,19,_,17,_,_,14,_,_,'.'],[19,_,_,_,_,_,'.',_,_,12,_,15],
         [24,_,_,22,_,19,_,_,15,_,_,'.'],[22,_,_,24,_,27,_,_,_,_,_,'.'],[26,_,_,24,_,22,_,_,17,_,_,'.'],[23,_,_,_,_,_,23,_,23,23,_,'.']]};
-const wFq=(semi,oct)=>261.63*Math.pow(2,(MUSIC.key+semi)/12+oct),wSpb=()=>60/(144*MOD.tempo);
+const wFq=(semi,oct)=>261.63*Math.pow(2,(MUSIC.key+semi)/12+oct),wSpb=()=>60/(WM.bpm*MOD.tempo),wRoot=b=>{const q=WM.hook[b%WM.hook.length].find(v=>typeof v==='number');return q==null?0:q};   // a bar's chord stands on the first note of its hook
 function wChord(t,root,len,open,v){for(const q of[0,7,12])tone(AU.gt,{t,f:wFq(root+q,-1),len,attack:0.002,slide:0,wave:'sawtooth',vol:(open?0.5:0.42)*v,bright:open?0.75:0.3,echo:0})}
 function wStroke(d,side){if(!AU.ctx||!MOD.on||!MOD.musicOn||!MOD.mxWeight||!MOD.mxStroke||mTown)return;WM.deg=Math.max(0,Math.min(12,WM.deg+[1,-2,-1,2][d]));
   const t=AU.ctx.currentTime;tone(AU.gl,{t,f:hz(WM.deg,side==='L'?-1:0),len:0.17,attack:0.002,slide:0,wave:'sawtooth',vol:0.42,bright:0.8,echo:0})}
-function wTick(c,dn,r){const now=c.currentTime,s=wSpb()/3;
+function wTick(c,dn,r){const now=c.currentTime,s=wSpb()/3,aud=WM.aud,on=aud?true:r.on;if(aud)dn=aud;   // aud: the note pad is playing the tune by itself (build 116)
   if(!WM.on){WM.on=true;WM.out=false;WM.airAt=0;WM.step=Math.ceil(WM.step/12)*12;WM.next=now+0.05;WM.lvl=dn;AU.dl.delayTime.setTargetAtTime(0.28,now,0.3);AU.fb.gain.setTargetAtTime(0.35,now,0.3)}
-  WM.heavy=r.on&&r.state===3;
-  if(r.on){WM.airAt=0;if(WM.out){WM.out=false;WM.acc=Math.max(0.3,Math.min(1,(now-WM.airT0)/1.2));WM.step=Math.ceil(WM.step/12)*12;WM.next=now+0.01;WM.lvl=dn}}   // the landing is the downbeat
+  WM.heavy=!aud&&r.on&&r.state===3;
+  if(on){WM.airAt=0;if(WM.out){WM.out=false;WM.acc=Math.max(0.3,Math.min(1,(now-WM.airT0)/1.2));WM.step=Math.ceil(WM.step/12)*12;WM.next=now+0.01;WM.lvl=dn}}   // the landing is the downbeat
   else{if(!WM.airAt){WM.airAt=now;WM.deg=5}
     if(!WM.out&&now-WM.airAt>0.12){WM.out=true;WM.airT0=WM.airAt;WM.ans=0;                                                  // in the air: the band stops, one note hangs
-      if(WM.lvl>0)tone(AU.mg,{t:now,f:wFq(WM.roots[Math.floor(WM.step/12)%8]+12,-1),len:1.5,attack:0.03,slide:0,wave:'triangle',vol:0.13,bright:0.5,echo:0.9})}}
+      if(WM.lvl>0)tone(AU.mg,{t:now,f:wFq(wRoot(Math.floor(WM.step/12))+12,-1),len:1.5,attack:0.03,slide:0,wave:'triangle',vol:0.13,bright:0.5,echo:0.9})}}
   if(WM.out){WM.next=now;return}
   if(WM.next<now-0.2)WM.next=now+0.05;
-  while(WM.next<now+0.1){const st=WM.step,p=st%12,bar=Math.floor(st/12),b8=bar%8,t=WM.next,root=WM.roots[b8],acc=WM.acc,hv=WM.heavy;WM.step++;WM.next+=s;
+  while(WM.next<now+0.1){const st=WM.step,p=st%12,bar=Math.floor(st/12),b8=bar%8,HB=WM.hook[bar%WM.hook.length],LB=WM.lead[bar%WM.lead.length],t=WM.next,root=wRoot(bar),acc=WM.acc,hv=WM.heavy;WM.step++;WM.next+=s;
     if(p===0){WM.lvl=dn;if(!acc)WM.ans=0}
-    const hurt=t<WM.hurtT,lvl=hurt?Math.min(1,WM.lvl):WM.lvl,sh=p%3!==1;
+    const hurt=!aud&&t<WM.hurtT,lvl=hurt?Math.min(1,WM.lvl):WM.lvl,sh=p%3!==1;
     if(lvl===0){if(p===0)tone(AU.mg,{t,f:wFq(MUSIC.bars[b8].root,MOD.mxIdle?-1:-2),len:wSpb()*2,attack:0.01,slide:0,wave:'triangle',vol:0.3,bright:0.5,echo:0});WM.acc=0;continue}
-    const h=WM.hook[b8][p];
-    if(typeof h==='number'){let k=1;while(p+k<12&&WM.hook[b8][p+k]===_)k++;const len=s*k*0.9;                                        // the hook, in the bass
+    const h=HB[p];
+    if(typeof h==='number'){let k=1;while(p+k<12&&HB[p+k]===_)k++;const len=s*k*0.9;                                        // the hook, in the bass
       tone(AU.mg,{t,f:wFq(h,-1),len,attack:0.004,slide:0,wave:'triangle',vol:0.34,bright:0.6,echo:0});
       tone(AU.gt,{t,f:wFq(h,-1),len,attack:0.003,slide:0,wave:'sawtooth',vol:0.3,bright:0.36,echo:0});
       if(hv)tone(AU.mg,{t,f:wFq(h,-2),len,attack:0.004,slide:0,wave:'triangle',vol:0.3,bright:0.5,echo:0})}
@@ -2580,29 +2581,65 @@ function wTick(c,dn,r){const now=c.currentTime,s=wSpb()/3;
     if(hurt){if(p===0)WM.acc=0;continue}
     if(lvl===1){if(p===3||p===9)tone(AU.mg,{t,noise:1,f:8000,len:0.02,attack:0.001,slide:0,vol:0.035,bright:1,echo:0});
       if(hv&&p%3===0)tone(AU.mg,{t,f:150,len:0.08,attack:0.001,slide:-24,wave:'sine',vol:0.26,bright:0.5,echo:0})}
-    else{const fill=(b8===3||b8===7)&&p>=9;
+    else{const fill=bar%4===3&&p>=9;
       if((p===0&&!acc)||p===6||(hv&&p%3===0&&p!==0)||(p===11&&bar%2&&!fill))tone(AU.mg,{t,f:150,len:0.09,attack:0.001,slide:-24,wave:'sine',vol:0.42,bright:0.5,echo:0});   // kick
       if(fill){if(p<11)tone(AU.mg,{t,noise:1,f:1700+500*(p-9),len:0.06,attack:0.001,slide:-6,vol:0.12+0.06*(p-9),bright:1,echo:0.05})}                                    // a short fill, then a gap before the one
       else{if(p===3||p===9){tone(AU.mg,{t,noise:1,f:1900,len:0.1,attack:0.001,slide:-6,vol:0.18,bright:1,echo:0.1});
           if(lvl>=3)tone(AU.mg,{t,noise:1,f:1200,len:0.05,attack:0.001,slide:0,vol:0.1,bright:1,echo:0.15})}                                                              // snare on 2 and 4; at a peak, hands too
         if(sh)tone(AU.mg,{t,noise:1,f:8000,len:0.02,attack:0.001,slide:0,vol:p%3?0.03:0.05,bright:1,echo:0})}                                                             // the shuffle, on the hats
       if(sh&&!fill){if(lvl>=3&&p===0){if(!acc)wChord(t,root,s*2.6,true,1)}else if(!(lvl>=3&&p===2)&&!(acc&&p<3))wChord(t,root,s*0.75,false,hv?1.15:1)}                    // the guitar: muted on the shuffle, open on the one at a peak
-      if(lvl>=3){const ld=WM.lead[b8][p];if(typeof ld==='number'){let k=1;while(p+k<12&&WM.lead[b8][p+k]===_)k++;const len=s*k*0.9;
+      if(lvl>=3){const ld=LB[p];if(typeof ld==='number'){let k=1;while(p+k<12&&LB[p+k]===_)k++;const len=s*k*0.9;
           tone(AU.gl,{t,f:wFq(ld,-1),len,attack:0.003,slide:0,wave:'sawtooth',vol:0.4,bright:0.8,echo:0});tone(AU.gl,{t,f:wFq(ld,0),len,attack:0.003,slide:0,wave:'sawtooth',vol:0.26,bright:0.8,echo:0})}}}   // the lead, in octaves
     if(WM.ans>0&&MOD.mxAnswer&&(p===3||p===5)){WM.ans--;const v=WM.ansV;                                                                           // the answer to a clean landing: two shouts
       for(const[q,dt]of[[12,1.004],[19,0.996],[24,1.003]])tone(AU.mg,{t,f:wFq(root+q,-1)*dt,len:s*1.3,attack:0.004,slide:0,wave:'square',vol:0.05*v,bright:0.8,echo:0.35});
       tone(AU.mg,{t,noise:1,f:1300,len:0.05,attack:0.001,slide:0,vol:0.1*v,bright:1,echo:0.15})}
     if(p===2)WM.acc=0}}
+// ---------- THE MUSIC NOTE PAD (build 116): Menu > Notes ----------
+// Justin is a guitarist and means to write the game's music himself. This is the page he writes it on, in the game, so a bar can be typed and
+// heard at once. One line is one bar of twelve steps (a shuffle: three steps to a beat). A number is a note, counted in semitones above the key
+// note the way frets count up a string (0 the key note, 12 its octave, -5 the fourth below); - holds the note before it; . is a rest.
+// 'hook' is the bass line and 'lead' the line in octaves on top; each may be 1 to 16 bars and goes round. The band (drums, muted guitar, the
+// answer, the hanging note) builds itself on the first note of each hook bar. Kept on this device until the next build, like sound edits.
+const KEYN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];let wpText=null;
+function wText(){const row=b=>b.map(v=>v===_?'-':v).join(' ');return'key '+KEYN[MUSIC.key]+'\ntempo '+WM.bpm+'\nhook\n'+WM.hook.map(row).join('\n')+'\nlead\n'+WM.lead.map(row).join('\n')}
+function wParse(txt){const out={bpm:WM.bpm,key:MUSIC.key,hook:[],lead:[]};let part=null,n=0;
+  for(const raw of String(txt).split('\n')){n++;const ln=raw.trim();if(!ln)continue;const w=ln.split(/\s+/);
+    if(/^tempo$/i.test(w[0])){const v=+w[1];if(!(v>=60&&v<=240))return'line '+n+': tempo is 60 to 240';out.bpm=v;continue}
+    if(/^key$/i.test(w[0])){const k=KEYN.indexOf((w[1]||'').toUpperCase());if(k<0)return'line '+n+': key is C to B';out.key=k;continue}
+    if(/^(hook|lead)$/i.test(w[0])&&w.length===1){part=w[0].toLowerCase();continue}
+    if(/^music$/i.test(ln))continue;
+    if(!part)return'line '+n+': write hook or lead first';
+    if(w.length!==12)return'line '+n+': '+w.length+' steps, a bar has 12';
+    const bar=[];for(const t of w){if(t==='-')bar.push(_);else if(t==='.')bar.push('.');else if(/^-?\d+$/.test(t)&&Math.abs(+t)<=36)bar.push(+t);else return'line '+n+': '+t+' ?'}
+    if(out[part].length>=16)return'line '+n+': 16 bars at most';out[part].push(bar)}
+  if(!out.hook.length)return'the hook has no bars';if(!out.lead.length)out.lead=[['.',_,_,_,_,_,_,_,_,_,_,_]];return out}
+function wApply(o){WM.bpm=o.bpm;MUSIC.key=o.key;WM.hook=o.hook;WM.lead=o.lead}
+const WTEXT0=wText();
+function wpDraw(msg){tipEl.textContent=msg||'MUSIC NOTES';tipEl.style.bottom='auto';tipEl.style.top='6px';const w=document.createElement('div');w.className='ed';
+  const ta=document.createElement('textarea');ta.spellcheck=false;ta.autocapitalize='off';ta.value=wpText!=null?wpText:wText();ta.addEventListener('input',()=>{wpText=ta.value});
+  const col=document.createElement('div');col.className='col';
+  for(const[k,t,hot]of[['hook','hear hook',0],['all','hear all',0],['stop','stop',0],['reset','reset',0],['share','copy',0],['go','done',1]]){const b=document.createElement('button');b.dataset.w=k;b.textContent=t;if(hot)b.className='hot';col.appendChild(b)}
+  w.appendChild(ta);w.appendChild(col);tipEl.appendChild(w)}
+function wpTake(ta){const o=wParse(ta.value);if(typeof o==='string'){WM.aud=0;tipEl.firstChild.textContent=o;return false}                 // only notes that read cleanly are played and kept
+  wApply(o);wpText=ta.value;try{if(wText()===WTEXT0)localStorage.removeItem('shapeRider.music');else localStorage.setItem('shapeRider.music',wpText)}catch(_){}
+  tipEl.firstChild.textContent='MUSIC NOTES';return true}
+function wpTap(b){const k=b.dataset.w,ta=tipEl.querySelector('textarea');
+  if(k==='go'){if(wpTake(ta))noteAck();return}
+  if(k==='stop'){WM.aud=0;return}
+  if(k==='reset'){wApply(wParse(WTEXT0));wpText=null;WM.aud=0;try{localStorage.removeItem('shapeRider.music')}catch(_){}return wpDraw()}
+  if(k==='share'){const line='MUSIC\n'+ta.value;const ok=()=>{b.textContent='copied'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(line).then(ok,()=>{b.textContent='copy failed'});else b.textContent='copy failed';window.shareLine=line;return}
+  if(!wpTake(ta))return;auStart();WM.aud=k==='hook'?1:3;WM.on=false;WM.step=0}
 function auTick(){
   const c=AU.ctx;if(!c)return;const D=sim.D,r=sim.r,pa=sim.pace(),I=D.I;swingNote();
   const mOn=MOD.on&&MOD.musicOn;AU.mg.gain.value=mOn?MOD.music*0.6:0;AU.ms.gain.value=mOn?1:0;AU.sg.gain.value=MOD.on?MOD.sfx:0;AU.ss.gain.value=MOD.on?1:0;AU.lp.frequency.value=500+Math.pow(Math.min(1,MOD.bright+MOD.lift*0.5*I),2)*9000;
+  if(noteUp&&noteUp.kind==='notes'&&!WM.aud){WM.on=false;AU.step=Math.ceil(AU.step/16)*16;AU.next=c.currentTime+0.05;return}   // the note pad: quiet to write in, until a 'hear' is pressed
   let dn=D.idle?0:pa.phase==='peak'?3:pa.phase==='build'?2:1;if(!D.idle&&pa.next&&(pa.next.phase==='peak'||pa.next.phase==='finale')&&pa.next.eta<2.5)dn=3;
   // the town: from the moment the wall is behind you until the game lets go of the resting ground
   const held=D.textHold&&D.stop&&D.stop.bar==='guard',wall=held&&sim.ents.find(e=>e.kind==='townwall');
   if(!held)mTown=false;else if(!mTown&&wall&&r.x>wall.x+20){mTown=true;if(MOD.mxFill)AU.fillBar=Math.floor(AU.step/16)+(AU.step%16?1:0);AU.townBar=Math.max(AU.fillBar,Math.floor(AU.step/16))+1}
   const tgt=mTown&&MOD.mxTown?'town':['idle','relax','build','peak'][dn];
   if(!mOn){AU.next=c.currentTime+0.05;AU.sec=tgt;AU.dens=dn;AU.ks=MOD.mxDrive&&tgt==='peak'?2:0;WM.on=false;return}
-  if(MOD.mxWeight&&tgt!=='town'){wTick(c,dn,r);AU.sec='idle';AU.dens=dn;AU.ks=0;AU.step=Math.ceil(AU.step/16)*16;AU.next=c.currentTime+0.05;return}   // build 115: outside towns, the weight music; the older music waits on a bar line
+  if(WM.aud||(MOD.mxWeight&&tgt!=='town')){wTick(c,dn,r);AU.sec='idle';AU.dens=dn;AU.ks=0;AU.step=Math.ceil(AU.step/16)*16;AU.next=c.currentTime+0.05;return}   // build 115: outside towns, the weight music; the older music waits on a bar line
   WM.on=false;
   if(AU.next<c.currentTime-0.2){const lost=Math.ceil((c.currentTime+0.05-AU.next)/(60/(MUSIC.bpm*MOD.tempo)/4));AU.step+=lost;AU.next+=lost*60/(MUSIC.bpm*MOD.tempo)/4}   // behind after a stall: skip ahead in time, keeping the bar lines where they were
   while(AU.next<c.currentTime+0.15){const st=AU.step,p=st%16,bar=Math.floor(st/16),t=AU.next;
@@ -2684,12 +2721,13 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // points, best per minute, course bests) is not a setting and is kept until "Reset progress" in Tune (build 95) erases it. "Reset to defaults" in Tune puts every setting back mid-game.
 // BUILD is the one place the page keeps its build number (build 100): the Tune label and bug reports read it. tests/build1.js fails
 // if README.md disagrees or docs/builds has no note for it.
-const BUILD=115;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=116;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.removeItem('shapeRider.music');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+try{const t=localStorage.getItem('shapeRider.music');if(t){const o=wParse(t);if(typeof o!=='string'){wApply(o);wpText=t}}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
   for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(!showTName)out.push('town name off');if(!showTHead)out.push('town header off');if(!showTLine)out.push('course line off');if(!keepersOn)out.push('keepers off');if(P.lowgShort)out.push('short low gravity');if(P.effortOff)out.push('director ignores effort');if(P.eff107)out.push('calm as build 107');if(P.longPlain)out.push('long plain runs');if(P.pedlarWall)out.push('pedlar behind a wall');if(!shieldAlways)out.push('shield 80%');if(!swordFloat)out.push('sword and torch on the body');if(fieldMarks!=='none')out.push('field marks '+fieldMarks);if(fieldRings!=='off')out.push('rings '+fieldRings);if(fieldByLoc)out.push('field by region');if(bossCam!=='gentle')out.push('boss camera '+bossCam);if(pwSize!==1.3)out.push('power buttons x'+pwSize);if(P.forkLift)out.push('lifted onto a road from below');if(fieldPar!==0.15)out.push('field lines x'+fieldPar);if(P.shieldDear)out.push('shields 300, 900');if(P.clockReal)out.push('real clock');if(keepSave)out.push('carries on from the stored save');if(P.moBrake)out.push('momentum braked');if(P.moFlat)out.push('no faster ground');if(P.leadFixed)out.push('hazard room fixed');if(P.shapes6)out.push('six shapes');if(P.mirrorOff)out.push('no mirror bonus');if(P.clockHeavy!=null&&P.clockHeavy!==1.5)out.push('heavy on the clock x'+P.clockHeavy);if(P.tenseOff)out.push('no long breath');if(P.lullOff)out.push('no offer after a lull');if(P.rateWord)out.push(P.rateWord===1?'count in quoted minutes':'count per minute');if(P.townCoins)out.push('towns by coins');if(!showGate)out.push('gate hidden');if(!quietTalk)out.push('speakers any time');if(P.townDear)out.push('towns dearest first');if(P.courseOne)out.push('one owed course');if(P.forkSlow)out.push('slow course fork');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldGrow)out.push('field does not grow');if(!fieldGentle)out.push('field not gentle');if(!fieldClock)out.push('steady clocks');
-  if((document.body.dataset.lay||'A')!=='A')out.push('buttons '+document.body.dataset.lay);const n=soundsEdited();if(n)out.push(n+' sounds edited');return out}
+  if((document.body.dataset.lay||'A')!=='A')out.push('buttons '+document.body.dataset.lay);const n=soundsEdited();if(n)out.push(n+' sounds edited');if(wText()!==WTEXT0)out.push('music notes edited');return out}
 function resetDefaults(){
   for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail']){P[k]=DEF[k];document.getElementById('s_'+k).value=DEF[k];document.getElementById('o_'+k).textContent=DEF[k]}
   Object.assign(MOD,MOD0);for(const k of['music','sfx','tempo','bright','soft','echo']){document.getElementById('s_m_'+k).value=MOD[k];document.getElementById('o_m_'+k).textContent=MOD[k]}
@@ -2702,7 +2740,7 @@ function panelOpen(kind){if(PT)return;auStart();
   if(noteUp){if(noteUp.kind==='shop'){shopQueued=false;shopT=performance.now()}else if(noteUp.kind==='tip'||noteUp.kind==='open'||noteUp.kind==='story')notes.unshift(noteUp)}
   noteUp={kind,btn:null};noteHold=true;sim.hold(true);tipEl.hidden=false;tipEl.style.bottom='12px';if(kind==='sound'){edSound=SOUNDS[lastSound]?lastSound:'coin';edDraw()}else menuDraw()}
 function menuDraw(){tipEl.textContent='MENU';const row=document.createElement('div');row.className='row';
-  for(const[k,t]of[['ed','<b>Sounds</b>edit'],['snd','<b>Music</b>'+(MOD.musicOn?'on':'off')],['tut','<b>Story</b>'+(tutorial?'on':'off')],['go','<b>ride on</b>']]){const b=document.createElement('button');b.dataset.m=k;b.innerHTML=t;if(k==='go')b.className='go';row.appendChild(b)}tipEl.appendChild(row)}
+  for(const[k,t]of[['ed','<b>Sounds</b>edit'],['wp','<b>Notes</b>write'],['snd','<b>Music</b>'+(MOD.musicOn?'on':'off')],['tut','<b>Story</b>'+(tutorial?'on':'off')],['go','<b>ride on</b>']]){const b=document.createElement('button');b.dataset.m=k;b.innerHTML=t;if(k==='go')b.className='go';row.appendChild(b)}tipEl.appendChild(row)}
 function edDraw(){const q=SOUNDS[edSound],pr=PAIRS[edPair];tipEl.textContent='SOUND: '+edSound;const w=document.createElement('div');w.className='ed';
   const pad=document.createElement('div');pad.className='pad';pad.innerHTML='<i></i><u style="left:4px;bottom:2px">'+pr[0]+' &gt;</u><u style="left:4px;top:2px">^ '+pr[1]+'</u>';
   const dot=pad.firstChild,put=()=>{dot.style.left=(c01(ED[pr[0]].get(q))*100)+'%';dot.style.top=((1-c01(ED[pr[1]].get(q)))*100)+'%'};put();
@@ -2715,6 +2753,8 @@ function edDraw(){const q=SOUNDS[edSound],pr=PAIRS[edPair];tipEl.textContent='SO
   w.appendChild(pad);w.appendChild(col);tipEl.appendChild(w)}
 function panelTap(e){const b=e.target.closest('button');if(!b)return;const m=b.dataset.m,k=b.dataset.e;
   if(m==='go'||k==='go')return noteAck();
+  if(b.dataset.w)return wpTap(b);
+  if(m==='wp'){noteUp.kind='notes';return wpDraw()}
   if(m==='ed'){noteUp.kind='sound';edSound=SOUNDS[lastSound]?lastSound:'coin';return edDraw()}
   if(m==='snd'){MOD.musicOn=!MOD.musicOn;document.getElementById('c_mus').checked=MOD.musicOn;return menuDraw()}
   if(m==='tut'){const c=document.getElementById('c_tut');c.checked=!c.checked;c.dispatchEvent(new Event('change'));return menuDraw()}
@@ -2722,7 +2762,7 @@ function panelTap(e){const b=e.target.closest('button');if(!b)return;const m=b.d
   if(k==='pair'){edPair=(edPair+1)%PAIRS.length;return edDraw()}
   if(k==='reset'){Object.assign(SOUNDS[edSound],JSON.parse(JSON.stringify(SOUNDS0[edSound])));try{localStorage.setItem('shapeRider.sounds',JSON.stringify(SOUNDS))}catch(_){}edDraw();return sfx(edSound,{pv:1})}
   if(k==='share'){const line='SOUND '+edSound+' '+JSON.stringify(SOUNDS[edSound]);const ok=()=>{b.textContent='copied'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(line).then(ok,()=>{b.textContent='copy failed'});else b.textContent='copy failed';window.shareLine=line}}
-addEventListener('load',()=>{const mb=document.getElementById('b_menu');mb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(noteUp&&(noteUp.kind==='menu'||noteUp.kind==='sound'))noteAck();else panelOpen('menu')})});
+addEventListener('load',()=>{const mb=document.getElementById('b_menu');mb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(noteUp&&(noteUp.kind==='menu'||noteUp.kind==='sound'||noteUp.kind==='notes'))noteAck();else panelOpen('menu')})});
 // ---------- coins that fly home, and the honours ----------
 let npcW=null,swordFloat=true,swF=null;const flyers=[],rings=[];
 // the sky takes the colour of the region under the rider, slowly, so a new region is felt before it is noticed
@@ -3281,7 +3321,8 @@ function draw(dt){
       ctx.fillStyle=C.air;ctx.beginPath();ctx.arc(yx,yy,11,0,7);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.moveTo(yx-7*Math.cos(yo.spin),yy-7*Math.sin(yo.spin));ctx.lineTo(yx+7*Math.cos(yo.spin),yy+7*Math.sin(yo.spin));ctx.stroke()}
     else if(r.yoJ>0){ctx.fillStyle=C.air;ctx.beginPath();ctx.arc(bx,by-r.b-9,6,0,7);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.stroke()}}        // carried: a small one riding on top
   ctx.setTransform(dpr,0,0,dpr,0,0);const W=cw/dpr,H=ch/dpr;
-  ctx.font='11px '+FONT;ctx.fillStyle=C.mute;ctx.textBaseline='bottom';ctx.globalAlpha=0.8;ctx.textAlign='left';if(r.railIn>=0&&r.railIn<380){ctx.globalAlpha=1;ctx.fillStyle=C.rail;ctx.font='700 12px '+FONT;ctx.fillText(r.onRail?'LEFT: slide to balance':'RAIL ahead',12,H-8);ctx.font='11px '+FONT;ctx.fillStyle=C.mute;ctx.globalAlpha=0.8}else ctx.fillText('LEFT: heavy, flip, roll',12,H-8);ctx.textAlign='right';ctx.fillText('RIGHT: jump, tricks',W-12,H-8);ctx.globalAlpha=1;
+  const hintY=showCard&&W/2-Math.min(48,(W-24)/cardNow().length)*cardNow().length/2<180?H-66:H-8;   // build 116: on a narrow screen the trick card reaches the corners, so the corner words sit above it
+  ctx.font='11px '+FONT;ctx.fillStyle=C.mute;ctx.textBaseline='bottom';ctx.globalAlpha=0.8;ctx.textAlign='left';if(r.railIn>=0&&r.railIn<380){ctx.globalAlpha=1;ctx.fillStyle=C.rail;ctx.font='700 12px '+FONT;ctx.fillText(r.onRail?'LEFT: slide to balance':'RAIL ahead',12,hintY);ctx.font='11px '+FONT;ctx.fillStyle=C.mute;ctx.globalAlpha=0.8}else ctx.fillText('LEFT: heavy, flip, roll',12,hintY);ctx.textAlign='right';ctx.fillText('RIGHT: jump, tricks',W-12,hintY);ctx.globalAlpha=1;
   if(r.railIn>=0&&r.railIn<380){                                    // the balance gauge: big, beside the rider, and up before the rail starts
     const gx=Math.min(W-290,(r.bx-camX)*sc/dpr+86),gy=Math.max(84,Math.min(H-88,(r.by-camY)*sc/dpr)),gh=56,gw=11,al=r.onRail?1:0.5;
     ctx.globalAlpha=al;ctx.fillStyle=C.paper;ctx.strokeStyle=C.rail;ctx.lineWidth=2.5;ctx.beginPath();ctx.rect(gx-gw,gy-gh,gw*2,gh*2);ctx.fill();ctx.stroke();
@@ -3355,7 +3396,7 @@ function draw(dt){
         if(it.n!==1){ctx.font='700 11px '+FONT;ctx.fillText('x'+it.n,x+24,cy+1)}}
       x+=wOf(it)}
     ctx.fillStyle=cb.grade?C.coin:'#fff';ctx.font='700 14px '+FONT;ctx.textAlign='right';ctx.fillText('+'+cb.pts,MX+wd/2-8,cy+1);ctx.restore();
-  }else if(r.msgT>0){ctx.globalAlpha=Math.min(1,r.msgT*2);const lost=r.time-r.lossT<1.6&&r.lossAmt>=0.005?'   \u2212\u00d7'+r.lossAmt.toFixed(2):'';ctx.fillStyle=lost||/hit|crash|rough|hard landing|fell|slipped|misfire|need|no room|recharging/.test(r.msg)?C.hot:C.ink;ctx.textAlign='center';ctx.textBaseline='top';
+  }else if(r.msgT>0){ctx.globalAlpha=Math.min(1,r.msgT*2);const lost=r.time-r.lossT<1.6&&r.lossAmt>=0.005?'   \u2212\u00d7'+r.lossAmt.toFixed(2):'';ctx.fillStyle=lost||/hit|crash|rough|hard landing|fell|slipped/.test(r.msg)?C.hot:/misfire|need|no room|recharging/.test(r.msg)?C.mute:C.ink;ctx.textAlign='center';ctx.textBaseline='top';
     ctx.font='700 15px '+FONT;ctx.fillText(r.msg+lost,MX+topShift(ctx.measureText(r.msg+lost).width,53),68);ctx.globalAlpha=1}
   // THE MIRROR'S ROUTINE, on the screen: its shapes appear one by one as it performs them, then wait, pulsing, with the score to beat
   {const e=sim.D.enc;if(e&&e.seq&&e.seq.length&&(e.st==='show'||e.st==='turn')){const n=e.seq.length,shown=e.st==='turn'?n:Math.min(n,Math.floor(e.stT/0.42)+1),bw=n*54+(e.st==='turn'?96:16),bx=W/2-bw/2,by=106,pu=e.st==='turn'?0.5+0.5*Math.sin(r.time*6):1;
