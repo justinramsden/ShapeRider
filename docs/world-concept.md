@@ -39,7 +39,7 @@ The game tells Justin's idea of time and gravity as a story, through a metaphor,
 
 | The idea | In the game | Built |
 | --- | --- | --- |
-| Gravity and time are one thing | The background is one field: the Line's tick marks grown tall, bent toward weight, with rings falling in to the rider, slowly (build 109: slowest while the lines are busy) | 103 |
+| Gravity and time are one thing | The background is one field: the Line's tick marks grown tall, bent toward weight, with rings falling in to the rider, slowly (build 109: slowest while the lines are busy) Since build 114 the rings and the marks are off by default (Justin's choice of 14 Dec 2026): the field is the tall lines and their colour alone | 103 |
 | Weight is the clock | Everything that moves by itself runs on the weight the rider feels: still at the top of a leap, quick when heavy or pressed into a dip, slow in low gravity | 103 |
 | A clock is a weight in motion | Beads threaded on the field's tall lines fall toward the rider's side of the Line, faster the heavier the ride, and hang still in the air (build 108, a first candidate). Before that the motes were small pendulums (build 103); Justin, 12 Dec 2026: "the line and dot segments in the background feel out of place and don't make any sense or help the game". No dials, hands or digits in the world | 108 |
 | One clock, and it is weight | A course's moment, the recharge of the powers and the wear of bought levels count on one clock that stops in the air, runs steadily on the Line and runs half as fast again while heavy. The course's bar carries a bead that shows it: hollow and still in the air, solid on the Line, larger while heavy | 110 |

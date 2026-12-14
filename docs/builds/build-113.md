@@ -72,7 +72,8 @@ Tune > "Room and sight for hazards at speed" off is build 112 for both.
 
 ## Not changed
 
-- Courses. Momentum has always been set to ×1 inside a course, so nothing here reaches them, and the medal marks stand.
+- Courses. Momentum has always been set to ×1 inside a course, and the room-by-time rule is switched off there, so a course's ground is exactly what it was (its fingerprint matches build 112 for every course). The medal marks stand.
+- With all three switches off the game behaves as build 112 did, on average. It is not the same ride draw for draw, because the order of some random draws changed.
 - Towns still open by the Now. Opening a town by momentum is possible with the same mark (`mo`), and is not built.
 - The Tune > Copy settings text now ends with the momentum and the most it reached, so it can be reported.
 
@@ -90,6 +91,12 @@ Whole quick list on the final code. Results are in the reply that goes with this
 
 - New `tests/mo1.js`: at ×1.6 the ground is never flattened (69% with the switches off); the rider is faster and is not hit more; at ×1.0 nothing changes; gale, chute, the Reach and the long ramp come only with the momentum that opens them, never with the switch off, and stop when momentum is lost; a nail's clear ground is longer in time; a course keeps momentum at ×1.
 - By hand in the page at ×2 for 50 seconds: top speed 2,690 px a second, the view widened to about 3,700 px in the air, all three switches turn off and reset, `errors []`.
+
+## Found while checking
+
+- The first full run failed one check, `soon1` ("a fork not taken is not offered again inside 40 s"), by 1/120 of a second: 39.992 s. The test notes the chosen road one step after the game does, and the next fork can now come the instant it is allowed. The test now allows that one step. The game's rule is unchanged.
+- `marks.js` suggests gold one step higher for The Long Afternoon and The Longest Hour (7 of 9 match; it was 8 of 9). The course ground is unchanged; the scripted rider reaches the course in a different state because the open ride before it is different. The marks are left as they are.
+- Build 113 was not merged on its own. It goes to main with build 114, after one full run on the two together.
 
 ## Not yet played
 
