@@ -32,5 +32,5 @@ for(const[name,P]of[['build 104 rules',{}],["'Quick course fork' off",{forkSlow:
   console.log('   seconds waited past 9, by cause: '+Object.entries(q.why).sort((x,y)=>y[1]-x[1]).map(([k,v])=>k+' '+v.toFixed(0)).join(', '));
   ok(!q.falls,name+': falls '+q.falls);
   if(!P.forkSlow){ok(at(a.foot,0)>=8,'the climb reached sooner than 8 s after leaving ('+at(a.foot,0).toFixed(1)+')');ok(at(a.foot,0.5)<=22,'median to the climb over 22 s ('+at(a.foot,0.5).toFixed(1)+')');ok(at(a.foot,0.9)<=40,'9 in 10 to the climb over 40 s ('+at(a.foot,0.9).toFixed(1)+')');
-    ok(q.never<=q.stops*0.1,'more than 1 town in 10 got no fork before the next');if(!low)ok(a.again.length&&at(a.again,0)>=40-1e-6,'a fork not taken offered again inside 40 s')}}   // build 109: less a millionth, because times here are sums of 1/120 s steps and 40 s came out as 39.99999999996 about one run in fifteen
-console.log(bad?bad+' FAILED':'all passed');process.exit(bad?1:0);
+    ok(q.never<=q.stops*0.1,'more than 1 town in 10 got no fork before the next');if(!low)ok(a.again.length&&at(a.again,0)>=40-1/120-1e-6,'a fork not taken offered again inside 40 s')}}   // build 109: less a millionth, because times here are sums of 1/120 s steps and 40 s came out as 39.99999999996 about one run in fifteen
+console.log(bad?bad+' FAILED':'all passed');process.exit(bad?1:0);   // build 113: and less one step (1/120 s): this test notes the road chosen one step after the game does, and the next fork can now come the instant it is allowed
