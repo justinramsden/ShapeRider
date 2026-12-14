@@ -757,7 +757,8 @@ function createSim(seed,P,packs){
   // a real gap. The run-in is steep enough that even a slow rider arrives with known speed, and the gap is cut from that.
   // Build 113: the clear ground before a hazard was a fixed length (300 to 380 px), so a fast rider had less time on it. It is now laid by
   // time: as long as before at ordinary speed (640), longer in step with any speed above it. P.leadFixed keeps the fixed lengths.
-  const lead=(a,b)=>rr(a,b)*(P.leadFixed?1:Math.max(1,D.v/640));
+  // A course keeps them too (byTime is false there): its ground is the same every time and its medal marks were set on it.
+  const byTime=()=>!P.leadFixed&&D.loc!=='course',lead=(a,b)=>rr(a,b)*(byTime()?Math.max(1,D.v/640):1);
   F.hole=()=>{
     const cls=D.d<0.3?0:D.d<0.5?1:D.d<0.75?2:3,dv=[0,0.35,0.55,0.8][cls];
     const su=-rr(0.24,0.38),a=[];
@@ -781,7 +782,7 @@ function createSim(seed,P,packs){
   // 300 px of its own ground, and a jump over it carries about 470 px at the median, so 9 jumps in 10 came down on whatever was dealt
   // next. Now the nail keeps a clear, gently falling run-out of 900 to 1,500 px behind it (1.6 times the speed you are expected to
   // bring), and the piece after that may not be a hazard either (landing).
-  F.nail=()=>{const m=D.Mn,ds=m+0.04-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),ld=lead(300,380),out=cl(D.v*1.6,900,P.leadFixed?1500:2400),L=ld+out;
+  F.nail=()=>{const m=D.Mn,ds=m+0.04-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),ld=lead(300,380),out=cl(D.v*1.6,900,byTime()?2400:1500),L=ld+out;
     const segs=[[e,m+0.04],[L,m+0.04]],t=prog(gx,gy,gs,segs),p=push({feat:'nail',tracks:[t],path:[gs,segs],d:0.5,cls:3,landing:true});adv(p);
     const x=t.x0+e+ld;t.obs.push({x,side:1,h:NAILH,hu:NAILU,nail:true,d:0.5,hit:false,done:false});
     for(const k of[-64,0,64])p.coins.push({x:x+k,y:tY(t,x+k)-(NAILH+40-(k?16:0)),got:false});return p};
@@ -791,7 +792,7 @@ function createSim(seed,P,packs){
   F.spikes=()=>{
     const d=D.d,cls=d<0.2?0:d<0.33?1:d<0.45?2:d<0.6?3:d<0.75?4:5,dv=[0.15,0.28,0.4,0.55,0.7,0.85][cls];
     const pat=[[[1,28]],[[1,28],[1,28]],[[1,80]],[[1,80],[-1,80]],[[1,80],[-1,80],[1,80]],[[1,80],[-1,80],[1,80],[-1,80]]][cls];
-    const flip=D.under>0.45?-1:1,gap=cl([0,0.6,0,0.85,0.7,0.55][cls]*D.v,230,P.leadFixed?560:Math.max(560,0.5*D.v));
+    const flip=D.under>0.45?-1:1,gap=cl([0,0.6,0,0.85,0.7,0.55][cls]*D.v,230,byTime()?Math.max(560,0.5*D.v):560);
     const m=D.Mn,ds=m+0.04-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),ld=lead(240,320),L=ld+gap*(pat.length-1)+rr(190,250);
     const segs=[[e,m+0.04],[L,m+0.02]],t=prog(gx,gy,gs,segs),p=push({feat:'spikes',tracks:[t],path:[gs,segs],d:dv,cls});adv(p);
     pat.forEach((o,i)=>{const x=t.x0+e+ld+i*gap,sd=o[0]*flip;t.obs.push({x,side:sd,h:o[1],d:dv,hit:false,done:false});
