@@ -10,7 +10,7 @@ Justin, 14 Dec 2026: "when another track enters from below you should have to ju
 
 At a fork where the second road rises from below and crosses yours, a rider on top used to be carried onto it at the crossing. Now you keep your own road. To take the upper road, be in the air over the crossing and come down on it.
 
-**Flag, test this first.** After the crossing your own road is the low one, and the low road is the one that leads to a course. So at this kind of fork, staying put now takes you into the course, and the jump is how you decline it. At the other two kinds of fork nothing changed: staying on top keeps you out of the course. If that reads as inconsistent when playing, the fix is a choice for Justin (for example, never use this kind of fork for a course).
+One thing follows from it. After the crossing your own road is the low one, and the low road is the one that leads to a course. A course is something you go under to choose; it should never happen to a rider who is resting. (A scripted rider that only coasts was being taken into courses, which is how this was caught.) So **a fork that leads to a course is no longer drawn with the road from below.** It comes down from above or splits, as the other two kinds do. The road from below still appears at ordinary forks.
 
 Tune > "Jump to take a road from below" off is build 113.
 
@@ -51,7 +51,7 @@ Tune > Power buttons offers Large (default), Build 113, Between and Larger.
 
 Whole quick list on the final code, builds 113 and 114 together. Results are in the reply that goes with this build.
 
-- `tests/fork2.js` now checks the new rule: on top at a road from below, the rider keeps the low road; a jump over the crossing comes down on the upper road (3 seeds); with the switch off the rider is lifted as before.
+- `tests/fork2.js` now checks the new rule: on top at a road from below, the rider keeps the low road; a jump over the crossing comes down on the upper road (3 seeds); with the switch off the rider is lifted as before. Course forks as the game deals them never use the road from below.
 - By hand in the page: torch and sword both floating; buttons 120 by 78 starting 465 px from the left on an 844 px screen; the defaults report no rings and no marks; the region lines in the terraces and the Reach; every new Tune entry changes and resets; `errors []`.
 
 ## Not yet played
