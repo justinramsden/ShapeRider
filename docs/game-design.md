@@ -299,7 +299,7 @@ Justin, 12 Dec 2026: "Miss Murder by AFI, is a sort of style i could write and p
 1. The Director follows effort, with jump tricks leading. The display wording choices of section 9 go in the same build, since they are small. **Built in build 107 (12 Dec 2026), not yet played.**
 2. The weight clock. **Built in build 110 (13 Dec 2026). Played: "working"; kept for now, with a watch on what it does to play.**
 3. The story program, "more", and all words in one block.
-4. A first music sketch in the new style, on the weight clock.
+4. A first music sketch in the new style, on the weight clock. **Built in build 115 (14 Dec 2026), ahead of item 3 because Justin picked it; not yet heard by anyone.**
 5. Only now on the Line.
 6. Content.
 
@@ -364,7 +364,7 @@ From memory, as reference points:
 
 ### Proposals (none has Justin's yes)
 
-**A. The timer is the rule's proper form.** Justin: "don't turn the power off or maybe on a timer wait too long or else you start from the beginning again." Keep what the rider carries (coins, levels, items, towns, courses, belt, Now) for a few minutes after the game was last seen. Come back inside that and the ride picks up, on fresh ground. Stay away longer and it is gone. This makes the rule deliberate instead of leaving it to the phone, and "wait too long and it is gone" is "only now" said as a rule of play. It needs the rider's state written down, which no build does yet: a build of its own.
+**A. The timer is the rule's proper form.** Justin: "don't turn the power off or maybe on a timer wait too long or else you start from the beginning again." Keep what the rider carries (coins, levels, items, towns, courses, belt, Now) for a few minutes after the game was last seen. Come back inside that and the ride picks up, on fresh ground. Stay away longer and it is gone. This makes the rule deliberate instead of leaving it to the phone, and "wait too long and it is gone" is "only now" said as a rule of play. It needs the rider's state written down, which no build does yet: a build of its own. Justin, 14 Dec 2026, asked how long the wait should be: "I'm thinking more like 24 hours. But we better leave this decision till later." So his leaning is about a day, not minutes, and it is not decided.
 
 **B. What the end asks for.** Justin: "Maybe at the end you don't make it unless every course is completed at gold or maybe better. Let's consider alternatives."
 
@@ -383,6 +383,23 @@ Claude's recommendation: 4 and 5 together, with a mark above gold for the last l
 **D. The length of a sitting.** First runs short and complete in themselves; a full clear by a strong player somewhere between 30 and 45 minutes. This is a guess to be set by play. The story program (section 10) should be paced to it.
 
 **E. Whether anything is kept.** The pure answer is nothing. The one thing a player may miss is a record to beat, and the one thing the game cannot know without memory is that the opening has been heard fifty times. Justin's to decide.
+
+### What the measurements add (build 115; scripted riders, not people)
+
+From `docs/sitting-report.md`: 78 scripted sittings of an hour each. Facts first.
+
+- **There is no losing to build on.** No rider fell once in 78 hours. A hit costs about two and a half seconds and half of any momentum above ×1, and four hits in ten found no momentum to take. Nothing ever takes coins or points.
+- **All gold already behaves like an ending that is usually missed.** The skilled scripted rider who takes every course got gold on all nine in 3 of 12 sittings, at minutes 46 to 59. After it the game deals no town and no course. Weaker scripted riders got no medal at all in several hundred course runs.
+- **The first three towns are free and the later ones come by the stall timer, not by their gates.** The skilled rider had earned the last town by minute 6 and reached it at minute 26.
+- **New things run out.** The skilled rider had met 37 new things by minute 10 and 44 by minute 20, of 50 in the hour.
+- **Momentum is the one thing that separates riders**, and the ground it opens is seen late and rarely.
+
+Claude's reading, for Justin to weigh:
+
+- Proposal B's option 1 (all gold) is closer to working than it looked. For a strong rider it already takes most of an hour and fails three times in four. What it lacks is any moment that says the sitting was lost or won. Options 4 and 5 would still be needed for everyone below that level, who today have no medal to show.
+- Proposal D's guess of 30 to 45 minutes for a full clear matches what the scripted rider did (46 to 59). A first-time sitting runs out of new things at 10 to 20 minutes.
+- "Losing" most likely has to be a moment the game declares (an end reached light, or not reached), since nothing in the ride itself can be lost.
+- If towns are meant to be earned, the stall timer is what a strong rider waits on, not the gate.
 
 ## 17. The thumbs (audit of 14 Dec 2026)
 

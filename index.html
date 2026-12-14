@@ -34,7 +34,8 @@ Keys: Z heavy, space jump, arrows stroke, W S flip, A D roll, 1 flow, 2 mega, 3 
 <style>
 #ult{position:fixed;top:6px;right:8px;display:flex;gap:6px;align-items:flex-start}
 :root{--pk:1.3}
-@media (max-width:700px){:root{--pk:1.15 !important}}
+@media (max-width:700px){:root{--pk:1.15}}
+@media (max-width:600px){:root{--pk:1}}
 .pw{display:grid;gap:4px;width:calc(92px*var(--pk))}
 .ult i{display:flex;justify-content:center;gap:2px;margin:2px 0 1px}
 .ult u{width:calc(10px*var(--pk));height:calc(5px*var(--pk));border:1px solid currentColor;box-sizing:border-box;opacity:.5}
@@ -137,6 +138,9 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
     <label class="chk"><input id="c_mx_fill" type="checkbox" checked> Wall drum fill</label>
     <label class="chk"><input id="c_mx_drive" type="checkbox" checked> Driving music</label>
     <label class="chk"><input id="c_mx_bar" type="checkbox" checked> Change on bar lines</label>
+    <label class="chk"><input id="c_mx_weight" type="checkbox" checked> Music on the weight clock (sketch)</label>
+    <label class="chk"><input id="c_mx_stroke" type="checkbox" checked> Trick strokes play notes</label>
+    <label class="chk"><input id="c_mx_answer" type="checkbox" checked> The band answers a landing</label>
     <label class="chk">Next town <select id="c_town"><option value="">as dealt</option></select></label>
     <label class="chk"><input id="c_deff" type="checkbox" checked> Director follows effort</label>
     <label class="chk"><input id="c_pace" type="checkbox" checked> Livelier calm (build 108)</label>
@@ -293,6 +297,10 @@ function createSim(seed,P,packs){
     return{x,y,t,vx:vx0,vy:vy0}}
   // gentlest curve over a crest that will not throw a rider going v
   const safeC=v=>cl(gPen()/Math.pow(1.35*Math.max(v,300),2),0.0008,0.0035);
+  // Build 115: the rise before a gap. safeC stops at 0.0008, which throws any rider above about 1,320 px a second: thrown at the top of the run-in, they
+  // never reach the lip, cannot jump, and come down under the far ledge (found by review; 2 falls in 720 minutes at momentum x2, 7 at x2.5). Here the
+  // rise is as long as the speed asks. As it was inside a course, and with Tune 'Room and sight for hazards at speed' off.
+  const safeG=v=>cl(gPen()/Math.pow(1.35*Math.max(v,300),2),!P.leadFixed&&D.loc!=='course'?0.00012:0.0008,0.0035);
 
   // ---------- LOCALES ----------
   // The Line runs through regions a minute or two long, each with its own character. For each: how its ordinary ground rolls (wave: how
@@ -437,7 +445,7 @@ function createSim(seed,P,packs){
         if(e.st==='enter'&&e.stT>1.3)e.newRoutine();
         else if(e.st==='show'){const T=e.seq.length*0.42+0.8;e.hop=Math.sin(Math.PI*Math.min(1,e.stT/T));if(e.stT>T){e.st='turn';e.stT=0;e.turnT=r.time;e.hop=0;say('YOUR TURN')}}
         else if(e.st==='turn'){const L=r.lastLand;if(L&&L.t>e.turnT&&L.tricked){            // a bump with no trick in it is not an answer
-            const need=e.seq.slice(),got=L.shapes.slice();let all=true;for(const c of need){const i=got.indexOf(c);if(i<0){all=false;break}got.splice(i,1)}
+            const need=e.seq.slice(),got=L.shapes.slice();let all=true;for(const c of need){let i=got.indexOf(c);if(i<0&&!P.shapes6)i=got.findIndex(g=>MORE[g]&&(NAMES[g.slice(0,3)]?g.slice(0,3):g.slice(0,2))===c);if(i<0){all=false;break}got.splice(i,1)}   // build 115: a shape carried one stroke further (a Hook into a Cup) still answers the shape it grew from, as before build 112
             if(all||L.pts>=e.target){const sw=r.sword>0,dmg=(all?2:1)*(sw?2:1);e.hp-=dmg;e.hitT=r.time;r.score+=600*dmg;r.tp+=400*dmg;r.sqv+=6;note('boss',1,'strike');
               if(sw&&--r.sword<=0){r.own.sword=0;say('THE SWORD BREAKS')}else say(all?'MIRRORED':'STRIKE');
               if(e.hp<=0){e.st='finale';e.stT=0;e.finT=r.time;say('NOW THE BIG ONE')}else{e.round++;e.fails=0;e.newRoutine()}}
@@ -596,7 +604,7 @@ function createSim(seed,P,packs){
     const down=safen([[60,sd],[rr(480,760),sd],[0,su]],gs,v0),vB=coast(v0,gs,down,false),tgt=Math.max(320,D.vt*0.55);
     let climb=200;while(climb<1700&&coast(vB,su,[[climb+100,su]],false)>tgt)climb+=100;
     const vC=coast(vB,su,[[climb,su]],false),top=rr(0.34,0.46),mm=D.Mn;
-    const segs=down.concat([[climb,su],[(top-su)/safeC(Math.max(vC,300)*1.25),top],[rr(240,400),top],[(top-mm)/0.0028,mm]]);
+    const segs=down.concat([[climb,su],[(top-su)/safeC(Math.max(vC,300)*1.25),top],[rr(240,400),top],[mm>top?(mm-top)/safeC(Math.max(D.v,300)*1.25):(top-mm)/0.0028,mm]]);   // build 115: on the steep ground momentum opens, the way down is a rise the other way (it was a stretch of negative length)
     const t=prog(gx,gy,gs,segs),p=push({feat:'summit',tracks:[t],path:[gs,segs]});adv(p);
     let Ld=0;for(const g of down)Ld+=g[0];const iv=Math.min(t.n,Math.round(Ld/DX)),ie=Math.min(t.n,iv+Math.round((climb+segs[down.length+1][0])/DX));let it=iv;for(let i=iv;i<=ie;i++)if(t.y[i]<t.y[it])it=i;   // the valley floor, then the highest point of the climb
     p.summit={x:t.x0+it*DX,y:t.y[it]};
@@ -660,7 +668,7 @@ function createSim(seed,P,packs){
     // Build 114: a road from below no longer lifts a rider onto itself, so at that kind of fork staying put keeps the low road. The low road
     // is the course's, and a course is something you go under to choose, never something that happens to a rider at rest. So a fork that
     // leads to a course is not drawn that way any more: it comes down from above instead.
-    const ty0=rnd()<0.5?0:rnd()<0.5?1:2,type=D.forkType!=null?D.forkType:ty0===2&&D.courseDue&&!P.forkLift?1:ty0,need=cl(P.look+500,1900,2600),c=type===0?0:type===1?700:1160,cm=c+(type===0?600:type===1?620:820);
+    const ty0=rnd()<0.5?0:rnd()<0.5?1:2,type=D.forkType!=null?D.forkType:ty0===2&&D.courseDue&&!P.forkLift?1:ty0,need=cl(P.look+500,1900,P.leadFixed?2600:4400),c=type===0?0:type===1?700:1160,cm=c+(type===0?600:type===1?620:820);
     const L=Math.round((cm+need)/DX)*DX,nn=L/DX,xs=gx,ys=gy,s0=gs,kS=0.8*gPen()/Math.pow(1.3*Math.max(300,D.v),2),segs=[];
     let len=0,sl=s0,up=false;
     while(len<L-1){let tgt=type===2&&len>c?0.46+(up?-0.06:0.06):(type===2?0.1:0.13)+(up?-rr(0.07,0.14):rr(0.05,0.13)),l=rr(170,280);
@@ -771,7 +779,7 @@ function createSim(seed,P,packs){
   F.hole=()=>{
     const cls=D.d<0.3?0:D.d<0.5?1:D.d<0.75?2:3,dv=[0,0.35,0.55,0.8][cls];
     const su=-rr(0.24,0.38),a=[];
-    if(gs<0.3){const sd=rr(0.36,0.46);a.push([Math.max(80,(sd-gs)/safeC(D.v*1.25)),sd],[rr(160,230),sd])}else a.push([rr(120,200),gs]);
+    if(gs<0.3){const sd=rr(0.36,0.46);a.push([Math.max(80,(sd-gs)/safeG(D.v*1.25)),sd],[rr(160,230),sd])}else a.push([rr(120,200),gs]);
     const st=a[a.length-1][1];a.push([(st-su)/0.0046,su],[rr(40,70),su]);
     const lip=prog(gx,gy,gs,a),vFl=coast(P.vmin,gs,a,false),vT=Math.max(vFl,coast(D.v,gs,a,false));
     const drop=rr(70,125),J1=0.55*P.pop,J2=P.pop,f=(v,J)=>flight(v,su,J,drop-25).dist;
@@ -1165,7 +1173,7 @@ function createSim(seed,P,packs){
   // calm, nearly level ground with one to three webs strung along it
   F.web=()=>{const m=D.Mn,ds=m+0.03-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),n=1+(rnd()<0.5?1:0)+(D.d>0.45&&rnd()<0.4?1:0),gap=rr(190,260),ld=lead(300,380),L=ld+gap*(n-1)+rr(180,240);
     const segs=[[e,m+0.03],[L,m+0.02]],t=prog(gx,gy,gs,segs),p=push({feat:'web',tracks:[t],path:[gs,segs],d:0.2,cls:2});adv(p);
-    for(let i=0;i<n;i++)web(t.x0+e+ld+gap*i,t);return p};
+    for(let i=0;i<n;i++)web(t.x0+e+(P.leadFixed?rr(300,380):ld)+gap*i,t);return p};
   F.crawler=()=>{const m=D.Mn,ds=m+0.03-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),L=lead(560,720);
     const segs=[[e,m+0.03],[L,m+0.02]],t=prog(gx,gy,gs,segs),p=push({feat:'crawler',tracks:[t],path:[gs,segs],d:0.4,cls:2});adv(p);
     const k=D.d>0.5&&rnd()<0.5?2:1,sd=rnd()<0.3?-1:1;for(let i=0;i<k;i++)crawler(t.x1-60-i*170,t,-rr(70,140),sd);         // now and then they walk the underside; the coins mark the safe side
@@ -1391,7 +1399,7 @@ function createSim(seed,P,packs){
           :(seen?'It is back. The Knot, dead ahead. Ride faster than you ever have and leap for the gold beneath it.':'Rider! The Line has knotted itself ahead, and something sits in the fold. Outrun yourself to catch it, then leap for the gold beneath it.')})}
       else if(ph==='build'&&D.warned===1&&r.time-D.warnT>30)D.warned=2}                 // the page sets this as soon as the warning has been read; this is only the fallback when story text is off
     // a new region begins when this one has run its time, at a quiet seam: never in a takeover or a pause
-    if(!D.rest&&!tk&&tp>=D.locEnd){if(!D.ldeck.length){D.ldeck=Object.keys(LOCS).filter(k=>k!==D.loc&&!LOCS[k].hidden&&!LOCS[k].mo);for(let i=D.ldeck.length-1;i>0;i--){const j=(rnd()*(i+1))|0,t2=D.ldeck[i];D.ldeck[i]=D.ldeck[j];D.ldeck[j]=t2}}
+    if(!D.rest&&!tk&&(tp>=D.locEnd||(LOCS[D.loc]&&LOCS[D.loc].mo&&!P.moFlat&&r.pace<LOCS[D.loc].mo-0.15))){if(!D.ldeck.length){D.ldeck=Object.keys(LOCS).filter(k=>k!==D.loc&&!LOCS[k].hidden&&!LOCS[k].mo);for(let i=D.ldeck.length-1;i>0;i--){const j=(rnd()*(i+1))|0,t2=D.ldeck[i];D.ldeck[i]=D.ldeck[j];D.ldeck[j]=t2}}
       {const mo=moOpen(LOCS).filter(k=>k!==D.loc);if(mo.length&&rnd()<MO_PICK)D.loc=mo[(rnd()*mo.length)|0];else D.loc=D.ldeck.pop()||'meadow'}D.locEnd=tp+rr(75,135)*(P.cycle||1)}
     for(const k in cards)w[k]=cards[k].shop&&!r.own[k]?0:cards[k].weight(c);        // a card that is for sale stays out of the deck until it is bought
     // the road taken colours what comes next: the high road is air and loot at a calmer pace, the low road is speed, drops and rails
@@ -2028,8 +2036,9 @@ const thumbLog={};
 function thumbNote(t){if(!t||!t.ts||t.ts.length<2||!t.air)return;const sh=shapeOf(t.chain),k=t.side+' '+(sh?shapeName(sh):'scribble'),o=thumbLog[k]||(thumbLog[k]={n:0,ms:0,st:0});o.n++;const m=(sh?sh.length:t.ts.length)-1;o.ms+=t.ts[m]-t.ts[0];o.st+=m}
 const thumbText=()=>Object.keys(thumbLog).sort().map(k=>{const o=thumbLog[k];return k+' '+o.n+' ('+Math.round(o.ms/Math.max(1,o.st))+' ms a stroke)'}).join(', ')||'no shapes traced yet';
 function emit(t,d){t.stroke=true;t.le=performance.now();t.d=d;t.chain+=LET[d];queue.push({d,id:t.id,chain:t.chain,side:t.side});
-  if(!t.ts){t.ts=[];t.air=!sim.r.on||sim.r.onRail}t.ts.push(t.le);
+  if(!t.ts){t.ts=[];t.air=!sim.r.on||(sim.r.onRail&&t.side==='R')}t.ts.push(t.le);
   if(t.x)burst(t.x,t.y,5+Math.round(9*heat),300,d*Math.PI/2,0.9,'k'+mode());
+  if(!sim.r.on)wStroke(d,t.side);
   if(t.side==='R'){shown={chain:t.chain,at:performance.now()};if(!sim.r.on||sim.r.jbuf>0||sim.r.onRail)airChain=t.chain}}
 function tdown(id,x,y){begin();ptTouch(x,y);const side=x<innerWidth/2?'L':'R';
   for(const[k,q]of touches)if(q.side===side&&k!==id){thumbNote(q);touches.delete(k)}        // one thumb a side. A touch whose lift was never reported (it happens on phones) must not linger: a stuck one held the ball flat on every jump
@@ -2175,7 +2184,11 @@ function noteTick(){
 // button, lit buttons never pressed, touches that landed just beside a lit button, presses when nothing was lit, and how close
 // ordinary thumb touches come to each button. The result is one line to copy back.
 const LAYS=['A','B','C','D'],LAYNAME={A:'top right',B:'right edge',C:'top centre',D:'split edges'};let PT=null;const ptEl=document.getElementById('pt');
-let pwSize=1.3;function setPw(v){pwSize=v;document.documentElement.style.setProperty('--pk',v)}      // build 114 (Justin: "MAke the flow, mega, rush buttons about 30% bigger")
+let pwSize=1.3,pwBox={l:1e9,b:0},pwBoxN=0;function setPw(v){pwSize=v;const st=document.documentElement.style;if(v===1.3)st.removeProperty('--pk');else st.setProperty('--pk',v);pwMeasure()}
+// Build 115: where the power buttons really are. Words at the top middle of the screen (the landing flash, messages, a box's contents) keep their
+// height and slide left, clear of the buttons, when the buttons reach in over them; the boss camera keeps the Ark's top under the buttons.
+function pwMeasure(){const q=document.getElementById('ult').getBoundingClientRect();pwBox=q.width&&q.top<40?{l:q.left,b:q.bottom}:{l:1e9,b:0}}
+const topShift=(w,top)=>top<pwBox.b+4?Math.round(Math.max(w/2+8-innerWidth/2,Math.min(0,pwBox.l-12-w/2-innerWidth/2))):0;      // build 114 (Justin: "MAke the flow, mega, rush buttons about 30% bigger")
 function setLay(k){document.body.dataset.lay=k;document.getElementById('s_lay').value=k}
 function ptStart(){PT={k:-1,t:0,ask:null,lastAsk:0,wasOn:true,res:[],grid:new Array(32).fill(0),n:0};document.getElementById('tune').open=false;if(noteUp)noteAck();notes.length=0;sim.hold(false);noteHold=false;ptNext()}
 function ptNext(){PT.k++;PT.t=0;PT.ask=null;if(PT.k>=LAYS.length)return ptDone();setLay(LAYS[PT.k]);PT.cur={lay:LAYS[PT.k],reach:[],wrong:0,missed:0,near:0,stray:0,close:0,asks:0};PT.res.push(PT.cur)}
@@ -2453,9 +2466,14 @@ const _=null,MUSIC={bpm:150,key:4,scale:[0,3,5,7,10],bars:[
   {root:3, chord:[3,7,10],  lead:[15,_,15,14,15,_,19,_,22,_,19,_,15,_,14,_]},
   {root:10,chord:[10,14,17],lead:[17,_,17,14,17,_,14,_,10,_,14,_,17,_,14,12]},
   {root:7, chord:[7,11,14], lead:[11,_,11,_,14,_,14,_,18,_,18,_,23,_,_,_]}]};
-const MOD={on:true,musicOn:true,music:0.5,sfx:0.7,tempo:1,bright:0.8,soft:0,echo:0.25,lift:0.3,mxIdle:true,mxTown:true,mxFill:true,mxDrive:true,mxBar:true,mxBowl:true,mxPend:true},MOD0=Object.assign({},MOD);
-const MX=[['mxIdle','c_mx_idle'],['mxTown','c_mx_town'],['mxFill','c_mx_fill'],['mxDrive','c_mx_drive'],['mxBar','c_mx_bar'],['mxBowl','c_mx_bowl'],['mxPend','c_mx_pend']];   // build 84: the music test switches, one per change
+const MOD={on:true,musicOn:true,music:0.5,sfx:0.7,tempo:1,bright:0.8,soft:0,echo:0.25,lift:0.3,mxIdle:true,mxTown:true,mxFill:true,mxDrive:true,mxBar:true,mxBowl:true,mxPend:true,mxWeight:true,mxStroke:true,mxAnswer:true},MOD0=Object.assign({},MOD);
+const MX=[['mxIdle','c_mx_idle'],['mxTown','c_mx_town'],['mxFill','c_mx_fill'],['mxDrive','c_mx_drive'],['mxBar','c_mx_bar'],['mxBowl','c_mx_bowl'],['mxPend','c_mx_pend'],['mxWeight','c_mx_weight'],['mxStroke','c_mx_stroke'],['mxAnswer','c_mx_answer']];   // build 84: the music test switches, one per change
 const AU={ctx:null,out:null,lp:null,dl:null,fb:null,mg:null,sg:null,nb:null,next:0,step:0,dens:0,made:0,sec:'idle',ks:0,dBar0:0,fillBar:-1,town:false,townBar:-1,leadEnd:0};
+// A driven voice (build 115): notes sent in are pushed through one soft clipper together, as strings through one amplifier, then
+// filtered to a speaker's range. k: how hard it is driven. lp: the top of the speaker. post: its level in the music. send: echo.
+function auDrive(c,k,lp,post,send){const i=c.createGain(),w=c.createWaveShaper(),f=c.createBiquadFilter(),h=c.createBiquadFilter(),o=c.createGain(),n=1024,cv=new Float32Array(n);
+  for(let j=0;j<n;j++){const x=j/(n-1)*2-1;cv[j]=Math.tanh(k*x)}w.curve=cv;w.oversample='2x';i.gain.value=1;f.type='lowpass';f.frequency.value=lp;h.type='highpass';h.frequency.value=110;o.gain.value=post;
+  i.connect(w);w.connect(f);f.connect(h);h.connect(o);o.connect(AU.mg);if(send){const e=c.createGain();e.gain.value=send;o.connect(e);e.connect(AU.ms)}return i}
 function auStart(){
   if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}
   try{const A=window.AudioContext||window.webkitAudioContext,c=AU.ctx=new A();
@@ -2464,6 +2482,7 @@ function auStart(){
     AU.dl=c.createDelay(1);AU.dl.delayTime.value=0.28;const fb=AU.fb=c.createGain();fb.gain.value=0.35;AU.dl.connect(fb);fb.connect(AU.dl);AU.dl.connect(AU.lp);
     AU.mg=c.createGain();AU.sg=c.createGain();AU.mg.connect(AU.lp);AU.sg.connect(AU.lp);
     AU.ms=c.createGain();AU.ss=c.createGain();AU.ms.connect(AU.dl);AU.ss.connect(AU.dl);          // each group's echo goes through its own tap, so switching a group off silences its echo too
+    AU.gt=auDrive(c,2.2,2600,0.115,0);AU.gl=auDrive(c,3,3400,0.075,0.2);                          // build 115: two driven voices for the weight music, rhythm and lead
     AU.nb=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=AU.nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     AU.next=c.currentTime+0.1}catch(e){AU.ctx=null}}
 addEventListener('pointerdown',auStart,true);addEventListener('keydown',auStart,true);
@@ -2516,6 +2535,64 @@ let mTown=false,swingAt=null,swingN=0;
 function swingNote(){const r=sim.r,pc=sim.pieces[r.pi],w=pc&&pc.swing;if(!w||swingAt===pc||r.x<w.xb)return;swingAt=pc;swingN++;
   if(!MOD.on||!MOD.mxPend||!sim.D.course||sim.D.course.state!=='run')return;const t=AU.ctx.currentTime,semi=swingN%2?0:8,f=261.63*Math.pow(2,(MUSIC.key+(AU.ks||0)+semi)/12-1);
   tone(AU.sg,{t,f,len:1.1,attack:0.004,slide:0,wave:'triangle',vol:0.5,bright:0.4,echo:0.35});tone(AU.sg,{t,f:f*2,len:0.5,attack:0.004,slide:0,wave:'sine',vol:0.16,bright:0.5,echo:0.35})}
+// ---------- THE WEIGHT MUSIC (build 115): a first sketch, behind Tune 'Music on the weight clock' ----------
+// The plan of docs/time-and-gravity.md (art plan, item 3) and the study of form in docs/ideas-bank.md, as original notes:
+//   The pulse is the hero's weight. On the Line the band plays. In the air it stops: one note hangs, and each trick stroke plays a
+//   note, so a combo is a riff the player wrote. The landing is the downbeat: the band comes back in on the next bar's first beat,
+//   wherever the bar had got to, so the rider's landings are the bar lines.
+//   The hook is in the bass, and it comes first. Resting, the world keeps the slow line Justin likes. Riding calm it is the bass hook
+//   alone; building, drums and a muted guitar join on the same hook; at a peak everyone is in, with a lead in octaves.
+//   A shuffle (three steps to a beat, played on the first and third), about 144 beats a minute.
+//   Heavy drives harder and lower: a drum on every beat and the bass an octave down. The tempo does not change.
+//   A clean landing is a call, and the band answers it with two short shouts. A collision takes the band away for a bar: red is the
+//   absence of music.
+// Towns keep the town music of build 84. Numbers are semitones above the key note, _ holds, '.' rests. None of it has been heard.
+const WM={on:false,step:0,next:0,lvl:0,out:false,airAt:0,acc:0,ans:0,ansV:0,hurtT:0,deg:5,heavy:false,
+  roots:[0,-4,-2,0,0,3,-2,-5],
+  hook:[[0,_,0,12,_,0,7,_,7,10,_,12],[-4,_,-4,8,_,-4,3,_,3,0,_,-2],[-2,_,-2,10,_,-2,5,_,5,2,_,0],[0,_,0,12,_,10,7,_,5,3,_,'.'],
+        [0,_,0,12,_,0,7,_,7,10,_,12],[3,_,3,15,_,3,10,_,10,7,_,5],[-2,_,-2,10,_,-2,5,_,5,2,_,0],[-5,_,-5,7,_,-5,-1,_,-1,2,_,'.']],
+  lead:[[19,_,_,17,_,15,_,_,12,_,_,'.'],[15,_,_,17,_,19,_,_,_,22,_,_],[22,_,_,19,_,17,_,_,14,_,_,'.'],[19,_,_,_,_,_,'.',_,_,12,_,15],
+        [24,_,_,22,_,19,_,_,15,_,_,'.'],[22,_,_,24,_,27,_,_,_,_,_,'.'],[26,_,_,24,_,22,_,_,17,_,_,'.'],[23,_,_,_,_,_,23,_,23,23,_,'.']]};
+const wFq=(semi,oct)=>261.63*Math.pow(2,(MUSIC.key+semi)/12+oct),wSpb=()=>60/(144*MOD.tempo);
+function wChord(t,root,len,open,v){for(const q of[0,7,12])tone(AU.gt,{t,f:wFq(root+q,-1),len,attack:0.002,slide:0,wave:'sawtooth',vol:(open?0.5:0.42)*v,bright:open?0.75:0.3,echo:0})}
+function wStroke(d,side){if(!AU.ctx||!MOD.on||!MOD.musicOn||!MOD.mxWeight||!MOD.mxStroke||mTown)return;WM.deg=Math.max(0,Math.min(12,WM.deg+[1,-2,-1,2][d]));
+  const t=AU.ctx.currentTime;tone(AU.gl,{t,f:hz(WM.deg,side==='L'?-1:0),len:0.17,attack:0.002,slide:0,wave:'sawtooth',vol:0.42,bright:0.8,echo:0})}
+function wTick(c,dn,r){const now=c.currentTime,s=wSpb()/3;
+  if(!WM.on){WM.on=true;WM.out=false;WM.airAt=0;WM.step=Math.ceil(WM.step/12)*12;WM.next=now+0.05;WM.lvl=dn;AU.dl.delayTime.setTargetAtTime(0.28,now,0.3);AU.fb.gain.setTargetAtTime(0.35,now,0.3)}
+  WM.heavy=r.on&&r.state===3;
+  if(r.on){WM.airAt=0;if(WM.out){WM.out=false;WM.acc=Math.max(0.3,Math.min(1,(now-WM.airT0)/1.2));WM.step=Math.ceil(WM.step/12)*12;WM.next=now+0.01;WM.lvl=dn}}   // the landing is the downbeat
+  else{if(!WM.airAt){WM.airAt=now;WM.deg=5}
+    if(!WM.out&&now-WM.airAt>0.12){WM.out=true;WM.airT0=WM.airAt;WM.ans=0;                                                  // in the air: the band stops, one note hangs
+      if(WM.lvl>0)tone(AU.mg,{t:now,f:wFq(WM.roots[Math.floor(WM.step/12)%8]+12,-1),len:1.5,attack:0.03,slide:0,wave:'triangle',vol:0.13,bright:0.5,echo:0.9})}}
+  if(WM.out){WM.next=now;return}
+  if(WM.next<now-0.2)WM.next=now+0.05;
+  while(WM.next<now+0.1){const st=WM.step,p=st%12,bar=Math.floor(st/12),b8=bar%8,t=WM.next,root=WM.roots[b8],acc=WM.acc,hv=WM.heavy;WM.step++;WM.next+=s;
+    if(p===0){WM.lvl=dn;if(!acc)WM.ans=0}
+    const hurt=t<WM.hurtT,lvl=hurt?Math.min(1,WM.lvl):WM.lvl,sh=p%3!==1;
+    if(lvl===0){if(p===0)tone(AU.mg,{t,f:wFq(MUSIC.bars[b8].root,MOD.mxIdle?-1:-2),len:wSpb()*2,attack:0.01,slide:0,wave:'triangle',vol:0.3,bright:0.5,echo:0});WM.acc=0;continue}
+    const h=WM.hook[b8][p];
+    if(typeof h==='number'){let k=1;while(p+k<12&&WM.hook[b8][p+k]===_)k++;const len=s*k*0.9;                                        // the hook, in the bass
+      tone(AU.mg,{t,f:wFq(h,-1),len,attack:0.004,slide:0,wave:'triangle',vol:0.34,bright:0.6,echo:0});
+      tone(AU.gt,{t,f:wFq(h,-1),len,attack:0.003,slide:0,wave:'sawtooth',vol:0.3,bright:0.36,echo:0});
+      if(hv)tone(AU.mg,{t,f:wFq(h,-2),len,attack:0.004,slide:0,wave:'triangle',vol:0.3,bright:0.5,echo:0})}
+    if(p===0&&acc){tone(AU.mg,{t,f:150,len:0.12,attack:0.001,slide:-24,wave:'sine',vol:0.46,bright:0.5,echo:0});                    // the landing: everyone in on the one
+      tone(AU.mg,{t,noise:1,f:6000,len:0.35+0.5*acc,attack:0.001,slide:-4,vol:0.05+0.08*acc,bright:1,echo:0.2});if(lvl>=2)wChord(t,root,s*2.6,true,1)}
+    if(hurt){if(p===0)WM.acc=0;continue}
+    if(lvl===1){if(p===3||p===9)tone(AU.mg,{t,noise:1,f:8000,len:0.02,attack:0.001,slide:0,vol:0.035,bright:1,echo:0});
+      if(hv&&p%3===0)tone(AU.mg,{t,f:150,len:0.08,attack:0.001,slide:-24,wave:'sine',vol:0.26,bright:0.5,echo:0})}
+    else{const fill=(b8===3||b8===7)&&p>=9;
+      if((p===0&&!acc)||p===6||(hv&&p%3===0&&p!==0)||(p===11&&bar%2&&!fill))tone(AU.mg,{t,f:150,len:0.09,attack:0.001,slide:-24,wave:'sine',vol:0.42,bright:0.5,echo:0});   // kick
+      if(fill){if(p<11)tone(AU.mg,{t,noise:1,f:1700+500*(p-9),len:0.06,attack:0.001,slide:-6,vol:0.12+0.06*(p-9),bright:1,echo:0.05})}                                    // a short fill, then a gap before the one
+      else{if(p===3||p===9){tone(AU.mg,{t,noise:1,f:1900,len:0.1,attack:0.001,slide:-6,vol:0.18,bright:1,echo:0.1});
+          if(lvl>=3)tone(AU.mg,{t,noise:1,f:1200,len:0.05,attack:0.001,slide:0,vol:0.1,bright:1,echo:0.15})}                                                              // snare on 2 and 4; at a peak, hands too
+        if(sh)tone(AU.mg,{t,noise:1,f:8000,len:0.02,attack:0.001,slide:0,vol:p%3?0.03:0.05,bright:1,echo:0})}                                                             // the shuffle, on the hats
+      if(sh&&!fill){if(lvl>=3&&p===0){if(!acc)wChord(t,root,s*2.6,true,1)}else if(!(lvl>=3&&p===2)&&!(acc&&p<3))wChord(t,root,s*0.75,false,hv?1.15:1)}                    // the guitar: muted on the shuffle, open on the one at a peak
+      if(lvl>=3){const ld=WM.lead[b8][p];if(typeof ld==='number'){let k=1;while(p+k<12&&WM.lead[b8][p+k]===_)k++;const len=s*k*0.9;
+          tone(AU.gl,{t,f:wFq(ld,-1),len,attack:0.003,slide:0,wave:'sawtooth',vol:0.4,bright:0.8,echo:0});tone(AU.gl,{t,f:wFq(ld,0),len,attack:0.003,slide:0,wave:'sawtooth',vol:0.26,bright:0.8,echo:0})}}}   // the lead, in octaves
+    if(WM.ans>0&&MOD.mxAnswer&&(p===3||p===5)){WM.ans--;const v=WM.ansV;                                                                           // the answer to a clean landing: two shouts
+      for(const[q,dt]of[[12,1.004],[19,0.996],[24,1.003]])tone(AU.mg,{t,f:wFq(root+q,-1)*dt,len:s*1.3,attack:0.004,slide:0,wave:'square',vol:0.05*v,bright:0.8,echo:0.35});
+      tone(AU.mg,{t,noise:1,f:1300,len:0.05,attack:0.001,slide:0,vol:0.1*v,bright:1,echo:0.15})}
+    if(p===2)WM.acc=0}}
 function auTick(){
   const c=AU.ctx;if(!c)return;const D=sim.D,r=sim.r,pa=sim.pace(),I=D.I;swingNote();
   const mOn=MOD.on&&MOD.musicOn;AU.mg.gain.value=mOn?MOD.music*0.6:0;AU.ms.gain.value=mOn?1:0;AU.sg.gain.value=MOD.on?MOD.sfx:0;AU.ss.gain.value=MOD.on?1:0;AU.lp.frequency.value=500+Math.pow(Math.min(1,MOD.bright+MOD.lift*0.5*I),2)*9000;
@@ -2524,7 +2601,9 @@ function auTick(){
   const held=D.textHold&&D.stop&&D.stop.bar==='guard',wall=held&&sim.ents.find(e=>e.kind==='townwall');
   if(!held)mTown=false;else if(!mTown&&wall&&r.x>wall.x+20){mTown=true;if(MOD.mxFill)AU.fillBar=Math.floor(AU.step/16)+(AU.step%16?1:0);AU.townBar=Math.max(AU.fillBar,Math.floor(AU.step/16))+1}
   const tgt=mTown&&MOD.mxTown?'town':['idle','relax','build','peak'][dn];
-  if(!mOn){AU.next=c.currentTime+0.05;AU.sec=tgt;AU.dens=dn;AU.ks=MOD.mxDrive&&tgt==='peak'?2:0;return}
+  if(!mOn){AU.next=c.currentTime+0.05;AU.sec=tgt;AU.dens=dn;AU.ks=MOD.mxDrive&&tgt==='peak'?2:0;WM.on=false;return}
+  if(MOD.mxWeight&&tgt!=='town'){wTick(c,dn,r);AU.sec='idle';AU.dens=dn;AU.ks=0;AU.step=Math.ceil(AU.step/16)*16;AU.next=c.currentTime+0.05;return}   // build 115: outside towns, the weight music; the older music waits on a bar line
+  WM.on=false;
   if(AU.next<c.currentTime-0.2){const lost=Math.ceil((c.currentTime+0.05-AU.next)/(60/(MUSIC.bpm*MOD.tempo)/4));AU.step+=lost;AU.next+=lost*60/(MUSIC.bpm*MOD.tempo)/4}   // behind after a stall: skip ahead in time, keeping the bar lines where they were
   while(AU.next<c.currentTime+0.15){const st=AU.step,p=st%16,bar=Math.floor(st/16),t=AU.next;
     if(!MOD.mxBar||p===0){if(tgt!==AU.sec&&!(tgt==='town'&&bar<AU.townBar)){const was=AU.sec;AU.sec=tgt;
@@ -2577,11 +2656,11 @@ function auTick(){
 let sSh=-9,sBoss=0,sWins=0,sPopN=0,sHits=0,sFalls=0,sOn=true,sLoot=false,sUlt=false,sRush=false,sCombo=0,sPop=0,sCharge=0,sUps=0;
 function auEvents(r){
   if(r.hits<sHits||r.falls<sFalls||r.comboN<sCombo){sHits=r.hits;sFalls=r.falls;sCombo=r.comboN;sPop=r.popN;sUps=r.ups}
-  if(r.hits>sHits){sHits=r.hits;sfx('hit');buzz(40)}
+  if(r.hits>sHits){sHits=r.hits;sfx('hit');buzz(40);if(AU.ctx)WM.hurtT=AU.ctx.currentTime+4*wSpb()}
   if(r.falls>sFalls){sFalls=r.falls;sfx('fall');buzz(60)}
   if(sOn&&!r.on&&r.vy<-180)sfx('jump');sOn=r.on;
   if(r.popN!==sPop){sPop=r.popN;if(r.pop&&r.pop.n!==sPopN)sfx('trick',{n:r.pop.n-1});sPopN=r.pop?r.pop.n:0}
-  if(r.comboN!==sCombo){sCombo=r.comboN;if(r.combo){sfx(r.combo.grade?'rough':'land',{n:Math.min(6,r.combo.pts/400|0)});buzz(r.combo.grade?25:12)}}
+  if(r.comboN!==sCombo){sCombo=r.comboN;if(r.combo){if(r.on&&!r.combo.grade&&MOD.mxAnswer){WM.ans=2;WM.ansV=Math.max(0.4,Math.min(1,r.combo.pts/1500))}sfx(r.combo.grade?'rough':'land',{n:Math.min(6,r.combo.pts/400|0)});buzz(r.combo.grade?25:12)}}
   if(!!r.ult!==sUlt){sUlt=!!r.ult;if(sUlt)sfx('power')}
   if((r.rush>0)!==sRush){sRush=r.rush>0;if(sRush)sfx('rush')}
   const ln=!!(r.loot&&r.loot.done);if(ln&&!sLoot)sfx('loot',{n:r.loot.rar*2});sLoot=ln;
@@ -2605,7 +2684,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // points, best per minute, course bests) is not a setting and is kept until "Reset progress" in Tune (build 95) erases it. "Reset to defaults" in Tune puts every setting back mid-game.
 // BUILD is the one place the page keeps its build number (build 100): the Tune label and bug reports read it. tests/build1.js fails
 // if README.md disagrees or docs/builds has no note for it.
-const BUILD=114;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=115;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
@@ -2980,7 +3059,9 @@ const BELTS=[['WHITE','#ffffff',0],['YELLOW','#f2c230',5e3],['ORANGE','#ff8a1f',
 // kept is left where it was, untouched: Tune > 'Start from the beginning' off reads it and keeps it up to date again, as build 111 did.
 let SAVE={life:0,best:0,mins:0,courses:{},towns:{},told:{},story:0},keepSave=false;
 function loadSave(){try{const q=JSON.parse(localStorage.getItem('shapeRider.v1'));if(q&&q.life>=0)SAVE=Object.assign(SAVE,q)}catch(e){}if(!SAVE.courses||typeof SAVE.courses!=='object')SAVE.courses={};if(!SAVE.towns||typeof SAVE.towns!=='object')SAVE.towns={};if(!SAVE.told||typeof SAVE.told!=='object')SAVE.told={}}
-function setKeep(v){keepSave=v;if(v){loadSave();delete SAVE.course;beltWas=beltOf(SAVE.life);saveT=5}}
+function setKeep(v){keepSave=v;if(v){const was=SAVE;SAVE={life:0,best:0,mins:0,courses:{},towns:{},told:{},story:0};loadSave();                 // build 115: what this sitting earned is added to what was kept, not replaced by it
+    SAVE.life+=was.life||0;SAVE.mins=(SAVE.mins||0)+(was.mins||0);SAVE.best=Math.max(SAVE.best||0,was.best||0);for(const k in was.courses)if(!SAVE.courses[k]||!(SAVE.courses[k].best>=was.courses[k].best))SAVE.courses[k]=was.courses[k];Object.assign(SAVE.towns,was.towns);Object.assign(SAVE.told,was.told);SAVE.story=Math.max(SAVE.story||0,was.story||0);
+    delete SAVE.course;beltWas=beltOf(SAVE.life);saveT=5;courseRoll(null)}}
 openNotes();   // build 106: the opening is queued here, once the save is read, so that it is heard once per save
 delete SAVE.course;   // build 78: a best and its run per course; the single build 74 best is dropped (bought levels counted then)
 const beltOf=v=>{let i=0;while(i+1<BELTS.length&&v>=BELTS[i+1][2])i++;return i};
@@ -3053,7 +3134,7 @@ function draw(dt){
   viewW=viewWo+(pvw-viewWo)*camW;
   P.look=viewW*0.74+(sim.D.rest?70:320);                                    // the course only exists a little past the edge of the screen
   const sc=cw/viewW,vh=ch/sc,vhO=ch/(cw/viewWo);
-  let ty=r.y*0.65+sim.lookY(r.x+viewWo*0.3)*0.35-vhO*0.36;if(lootY!==null)ty=Math.min(ty,lootY-vhO*0.36);if(bossSky!==null)ty+=(Math.min(ty,bossSky-vhO*(bG?0.12:0.22))-ty)*bossK;camYo+=(ty-camYo)*0.08;
+  let ty=r.y*0.65+sim.lookY(r.x+viewWo*0.3)*0.35-vhO*0.36;if(lootY!==null)ty=Math.min(ty,lootY-vhO*0.36);if(bossSky!==null)ty+=(Math.min(ty,bossSky-vhO*Math.max(bG?0.12:0.22,(pwBox.b+16)/innerHeight))-ty)*bossK;camYo+=(ty-camYo)*0.08;
   if(r.y-camYo<vhO*0.2)camYo=r.y-vhO*0.2;else if(r.y-camYo>vhO*0.8)camYo=r.y-vhO*0.8;
   const ocx=r.x+viewWo*0.24,ocy=camYo+vhO/2;camX=ocx+(r.x+pox-ocx)*camW-viewW/2;camY=ocy+(r.y+poy-ocy)*camW-vh/2;
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=bgNow(dt);ctx.fillRect(0,0,cw,ch);if(showScene){if(bgMode==='field')drawField(dt,sc,cw,ch);else{drawScene(dt,sc,cw,ch);drawParticles(dt,cw,ch,sc)}}
@@ -3263,7 +3344,7 @@ function draw(dt){
   if(cb&&cage<1.3){                                                              // what you just landed, flashed for a second: icons, not sentences
     const wOf=it=>it.k==='shape'?32:it.n===1?30:50;let wd=16+60+(cb.ult?48:0);for(const it of cb.items)wd+=wOf(it);
     const pop=1+0.45*Math.max(0,1-cage/0.14),y0=72,hh=34,cy=y0+hh/2;let x=MX-wd/2+8;
-    ctx.save();ctx.translate(MX,cy);ctx.scale(pop,pop);ctx.translate(-MX,-cy);ctx.globalAlpha=Math.min(1,(1.3-cage)/0.3);
+    ctx.save();ctx.translate(topShift(wd*1.25,y0),0);ctx.translate(MX,cy);ctx.scale(pop,pop);ctx.translate(-MX,-cy);ctx.globalAlpha=Math.min(1,(1.3-cage)/0.3);
     ctx.fillStyle=cb.ult?C.ult:C.ink;ctx.beginPath();ctx.rect(MX-wd/2,y0,wd,hh);ctx.fill();ctx.textBaseline='middle';ctx.textAlign='left';
     if(cb.ult){ctx.fillStyle='#fff';ctx.font='700 12px '+FONT;ctx.fillText(sim.PNAME[cb.ult],x,cy+1);x+=48}
     for(const it of cb.items){
@@ -3275,7 +3356,7 @@ function draw(dt){
       x+=wOf(it)}
     ctx.fillStyle=cb.grade?C.coin:'#fff';ctx.font='700 14px '+FONT;ctx.textAlign='right';ctx.fillText('+'+cb.pts,MX+wd/2-8,cy+1);ctx.restore();
   }else if(r.msgT>0){ctx.globalAlpha=Math.min(1,r.msgT*2);const lost=r.time-r.lossT<1.6&&r.lossAmt>=0.005?'   \u2212\u00d7'+r.lossAmt.toFixed(2):'';ctx.fillStyle=lost||/hit|crash|rough|hard landing|fell|slipped|misfire|need|no room|recharging/.test(r.msg)?C.hot:C.ink;ctx.textAlign='center';ctx.textBaseline='top';
-    ctx.font='700 15px '+FONT;ctx.fillText(r.msg+lost,MX,68);ctx.globalAlpha=1}
+    ctx.font='700 15px '+FONT;ctx.fillText(r.msg+lost,MX+topShift(ctx.measureText(r.msg+lost).width,53),68);ctx.globalAlpha=1}
   // THE MIRROR'S ROUTINE, on the screen: its shapes appear one by one as it performs them, then wait, pulsing, with the score to beat
   {const e=sim.D.enc;if(e&&e.seq&&e.seq.length&&(e.st==='show'||e.st==='turn')){const n=e.seq.length,shown=e.st==='turn'?n:Math.min(n,Math.floor(e.stT/0.42)+1),bw=n*54+(e.st==='turn'?96:16),bx=W/2-bw/2,by=106,pu=e.st==='turn'?0.5+0.5*Math.sin(r.time*6):1;
     ctx.save();ctx.globalAlpha=0.88;ctx.fillStyle=C.ink;ctx.beginPath();ctx.rect(bx,by,bw,46);ctx.fill();ctx.globalAlpha=1;
@@ -3283,7 +3364,7 @@ function draw(dt){
     if(e.st==='turn'){ctx.fillStyle=C.coin;ctx.globalAlpha=0.6+0.4*pu;ctx.font='700 20px '+FONT;ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(String(e.target),bx+bw-10,by+24);ctx.globalAlpha=1}
     ctx.restore()}}
   const lo=r.loot;
-  if(lo){const colr=[C.paper,C.air,C.coin][lo.rar];ctx.save();ctx.translate(MX,64);                     // the box shakes, bursts, and names what was inside
+  if(lo){const colr=[C.paper,C.air,C.coin][lo.rar];ctx.save();ctx.translate(MX+topShift(lo.done?210:60,49),64);                     // the box shakes, bursts, and names what was inside
     if(!lo.done){ctx.translate(Math.sin(lo.t*38)*(2+lo.t*7),0);ctx.rotate(Math.sin(lo.t*31)*0.2);crate(15+lo.t*6,colr)}
     else{const a=lo.t-0.9,txt=lo.kind==='coins'?'+'+lo.amt+' coins':lo.kind==='tp'?'+'+lo.amt+' trick points':lo.kind==='rush'?'free RUSH':'FREE: '+lo.what;
       ctx.globalAlpha=Math.min(1,(lo.T-lo.t)/0.3);const pop=1+0.6*Math.max(0,1-a/0.18);ctx.scale(pop,pop);ctx.font='700 15px '+FONT;const w2=ctx.measureText(txt).width+26;
@@ -3308,6 +3389,7 @@ function frame(now){
   let n=0;while(acc>=STEP&&n<12){sim.step(inp,STEP);acc-=STEP;n++;inp.emits=[];inp.jump=false;inp.cut=false;inp.drag=0;inp.ult=0;inp.rush=false;inp.up=0;inp.buy=''}if(n===12)acc=0;
   if(n===0){queue.unshift(...inp.emits);jumpFlag=jumpFlag||inp.jump;cutFlag=cutFlag||inp.cut;dragAcc+=inp.drag;ultFlag=ultFlag||inp.ult;rushFlag=rushFlag||inp.rush;upFlag=upFlag||inp.up;buyFlag=buyFlag||inp.buy}
   if(sim.r.on&&sim.r.jbuf<=0&&!sim.r.onRail)airChain='';
+  if(!(pwBoxN++%20))pwMeasure();
   draw(dt);ultUI();auTick();requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
