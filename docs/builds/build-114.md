@@ -54,6 +54,10 @@ Whole quick list on the final code, builds 113 and 114 together. Results are in 
 - `tests/fork2.js` now checks the new rule: on top at a road from below, the rider keeps the low road; a jump over the crossing comes down on the upper road (3 seeds); with the switch off the rider is lifted as before. Course forks as the game deals them never use the road from below.
 - By hand in the page: torch and sword both floating; buttons 120 by 78 starting 465 px from the left on an 844 px screen; the defaults report no rings and no marks; the region lines in the terraces and the Reach; every new Tune entry changes and resets; `errors []`.
 
+## Medal marks
+
+`marks.js`, on builds 113 and 114 together, suggests gold one step higher for The Long Afternoon and The Longest Hour and one step lower for Second Thoughts (6 of 9 match; build 112 had 8 of 9). The courses' ground is unchanged. The scripted rider reaches a course in a different state than before, because the open ride and the forks before it changed. The marks are left as they are; if a course feels too easy or too hard for gold, say which.
+
 ## Not yet played
 
 All of it. The boss camera was changed by its numbers and has not been watched through a boss fight.
