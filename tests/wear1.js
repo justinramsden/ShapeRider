@@ -7,11 +7,14 @@ function ride(sim,secs,active){if(!sim.D.course)sim.D.courseT=1e9;const N=120*se
   for(let i=0;i<N;i++){const inp={heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0};
   if(active){inp.heavy=(i%240)<90;inp.holdMs=inp.heavy?200:0;if(i%150===0)inp.jump=true}sim.step(inp,1/120)}}
 // 1. the clock: 6 minutes a level by default (build 110: on the seconds of build 109 here, 'Weight clock' off; test 7 is the weight clock)
-{const sim=createSim(11,Object.assign({},DEF,{clockReal:true})),r=sim.r;r.lv=[0,3,2,1];r.life=[0,1,1,1];
-  ride(sim,5.8*60,true);ok(r.lv[1]===3&&r.lv[2]===2&&r.lv[3]===1,'nothing has worn at 5.8 minutes ('+r.lv.slice(1)+', life '+r.life[1].toFixed(2)+')');
-  ride(sim,0.4*60,true);ok(r.lv[1]===2&&r.lv[2]===1&&r.lv[3]===1,'FLOW 3>2 and MEGA 2>1 just after 6 minutes ('+r.lv.slice(1)+')');
-  ok(r.life[1]>0.9,'the level below starts with a full clock ('+r.life[1].toFixed(2)+')');
-  ride(sim,6.1*60,true);ok(r.lv[1]===1&&r.lv[2]===1,'FLOW is back to level 1 after 12 minutes, and level 1 never wears ('+r.lv.slice(1)+')');ok(r.wears===3,'three levels worn in all ('+r.wears+')')}
+// Build 112: a chest can hand the rider a level (true chance), which once made this check fail for a reason that is not wear. A ride in
+// which a chest gave one is thrown away and ridden again.
+for(let go=0;go<8;go++){const sim=createSim(11+go,Object.assign({},DEF,{clockReal:true})),r=sim.r,out=[];r.lv=[0,3,2,1];r.life=[0,1,1,1];
+  ride(sim,5.8*60,true);out.push([r.lv[1]===3&&r.lv[2]===2&&r.lv[3]===1,'nothing has worn at 5.8 minutes ('+r.lv.slice(1)+', life '+r.life[1].toFixed(2)+')']);
+  ride(sim,0.4*60,true);out.push([r.lv[1]===2&&r.lv[2]===1&&r.lv[3]===1,'FLOW 3>2 and MEGA 2>1 just after 6 minutes ('+r.lv.slice(1)+')']);
+  out.push([r.life[1]>0.9,'the level below starts with a full clock ('+r.life[1].toFixed(2)+')']);
+  ride(sim,6.1*60,true);out.push([r.lv[1]===1&&r.lv[2]===1,'FLOW is back to level 1 after 12 minutes, and level 1 never wears ('+r.lv.slice(1)+')']);out.push([r.wears===3,'three levels worn in all ('+r.wears+')']);
+  if(r.ups>0&&go<7)continue;for(const[c,m]of out)ok(c,m);break}
 // 2. the Tune setting changes the pace
 {const sim=createSim(12,Object.assign({},DEF,{wear:2,clockReal:true})),r=sim.r;r.lv=[0,1,1,4];ride(sim,2.1*60,true);ok(r.lv[3]===3,'at 2 minutes a level, RUSH 4>3 after 2.1 minutes ('+r.lv[3]+')')}
 // 3. buying a level starts its clock full

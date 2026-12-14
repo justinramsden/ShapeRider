@@ -49,10 +49,12 @@ ok(await p.evaluate(()=>SAVE.story===1),'and the save knows which musing is next
 await p.evaluate(()=>{window.letBoss=1;const D=sim.D;D.warned=1;D.warnT=sim.r.time;window.n0=tSeen.length;sim.told.push({key:'heraldT2',who:'herald',boss:'knot',text:'It is back. (test)'})});await p.waitForTimeout(300);
 const rep=await p.evaluate(()=>({panel:tSeen.length>window.n0||notes.some(n=>n.key==='s_heraldT2'),warned:sim.D.warned,msg:sim.r.msg}));
 ok(!rep.panel&&rep.warned===2&&rep.msg==='THE KNOT AHEAD','a boss met before: no panel, the banner "'+rep.msg+'", and the boss is let through');
-// a second visit to the page: the opening is not said again
-await p.evaluate(()=>{saveT=0});await p.waitForTimeout(500);
+// a second visit to the page. Build 112: the game starts from the beginning every time it is opened, so nothing is written and the opening is said again
+ok(await p.evaluate(()=>localStorage.getItem('shapeRider.v1')===null),'nothing was written to the phone');
+await p.evaluate(()=>{document.getElementById('c_fresh').click();saveT=0});await p.waitForTimeout(500);      // 'Start from the beginning' off: this sitting is kept, as build 111 kept every one
+ok(await p.evaluate(()=>keepSave&&!!localStorage.getItem('shapeRider.v1')),'switch off: the sitting is written down');
 const p2=await ctx.newPage();p2.on('pageerror',e=>errs.push(e.message));await p2.goto(file);await p2.waitForTimeout(800);
-ok(await p2.evaluate(()=>!noteUp&&!notes.some(n=>n.key==='o1')&&tipEl.hidden),'second visit: the opening is not said again');
-ok(await p2.evaluate(()=>{document.getElementById('c_quiet').click();const off=!quietTalk;openNotes();return off&&notes.some(n=>n.key==='o1')}),'switch off: the opening is said on every visit, as before');
+ok(await p2.evaluate(()=>!keepSave&&SAVE.life===0&&!SAVE.told.boss_knot&&!SAVE.story&&(!tipEl.hidden||notes.some(n=>n.key==='o1'))),'second visit: from the beginning, and the opening is said again');
+ok(await p2.evaluate(()=>{document.getElementById('c_fresh').click();return keepSave&&SAVE.told.o1===1&&SAVE.told.boss_knot===1&&SAVE.story>=1}),'switch off there: what was kept is read (the opening heard, the Knot announced, the next musing known)');
 console.log('panels shown:',JSON.stringify(await p.evaluate(()=>window.tSeen.map(s=>s.key+' ('+s.mode+')'))));
 console.log('errors',JSON.stringify(errs));if(errs.length)bad++;console.log(bad?'FAIL '+bad:'all passed');if(bad)process.exitCode=1;await b.close()})()
