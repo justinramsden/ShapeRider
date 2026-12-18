@@ -435,3 +435,120 @@ The leap on touch-down, the stroke lengths, four directions, and the six shapes 
 - A mirror made at the same instant, as a tier above a mirror made in the same flight.
 - A trick timed to the weight clock, once the music runs on it.
 - A shorter first stroke (under 28 px), if the log shows the first stroke is the slow one.
+
+## 18. Bosses, the sword, guards and progress (Justin, 18 Dec 2026)
+
+Defined in conversation on 18 Dec 2026. **Nothing here is built.** Justin's words are quoted; the rest is Claude's working-out, which he answered point by point. Parts he confirmed are marked Confirmed; parts he has not answered are marked Proposal. Every number is a guess until measured and played. He asked for no code until he has answered most of `docs/playtest-next.md` and says he is ready.
+
+### 18.1 What he asked for
+
+- "We need to add more and better bosses. I don't love any, the alien space ship works but it's not good enough."
+- On the Mirror: "it's easy to just doing high point tricks and defeat it easily. We should make this a procedurally generated boss that scales with the current players game! It should sometimes more demand imitating it to do one of three damage points. Maybe lots of points does partial damage so it takes a lot of random tricks and more than one MEGA to do a point of damage."
+- "I don't like the UFO Ark and will replace it with something better, I don't like the yellow ball weak points on long strings."
+- No AI inside the game: "I mean we will figure out how to write procedurally generated tracks and bosses that feel different but not unexpected."
+- "I want to change the side borders of the game to black instead of white." (Claude reads this as the bars either side of the play area on the phone; not confirmed.)
+
+### 18.2 Different but not unexpected (Proposal, from his words)
+
+- Each boss has a fixed skeleton that a player can learn to read.
+- A planner made of rules fills the skeleton from the rider's game: the Now, momentum, what is owned, and the shapes being traced.
+- Before anything is laid, every chance is checked to be reachable at the rider's speed with time to see it.
+- The track can be planned the same way: named formations, with rules for what may follow what, chosen by the rider's state.
+
+### 18.3 The Mirror
+
+Confirmed:
+
+- "It should suggest single tricks first to teach then 2 and 3 combo tricks." Inside one fight: heart 1 is one shape, heart 2 a combo of two, heart 3 a combo of three.
+- "Make this a repeat boss that scales with the player. It can get much harder, eventually perfect maybe, loss only means back to minimum speed."
+- Crashes do not heal it: "don't make crashes heal."
+- When it times out: "it should do something to slow player down a lot, throw mud in your eyes or toss a nuke. I like both, Splash of mud flying from boss to hero. or precision guided missile snimation that follows a drawn trajectory dotted line and always hits the hero and draws a relatively small mushroom cloud and slows the player to minimum".
+- The shapes it shows favour ones the rider has not used this sitting: "sure, but not strictly".
+- The sword does nothing in the copy fight.
+
+Proposal:
+
+| Meeting | What a copy must match | Hearts only a copy can break | Time to watch |
+|---|---|---|---|
+| 1st | The shapes, any order | 0 | Long |
+| 2nd | The shapes, in order | 1 | Long |
+| 3rd | In order, on the right thumb | 2 | Shorter |
+| Later | Longer combos, both thumbs at once | 2 | Shorter |
+| Last | A perfect copy, nothing else counts | 3 | Short |
+
+- Points chip an unsealed heart, which is sized from the rider's own best landing (about two and a half of them) so one MEGA never breaks one.
+- Watch time and heart size follow the Now and momentum.
+- Win: it returns a level harder. Lose: it returns at the same level. The ladder restarts each opening of the game.
+- Told without instructions: it draws each shape in the air as a thumb trail does and lights the same cells on the trick card; a crack on the heart grows with each landing; points visibly fall off a sealed heart.
+- Its patience is shown as a weight, a blob swelling above it that becomes what it throws.
+- Claude suggested ink in place of mud (the Mirror is an ink figure, and mud is earthy), with the ink for the Mirror and the missile for the boss below. Not answered.
+
+### 18.4 The boss that replaces the Ark (working name "the Seven"; the name is Justin's to give)
+
+His words: "Maybe jump on an enemy then an object and it fly's towards boss and if timed good it hits. Dodge by doing tricks, how could that work? The enemies gunner is so blow away by skill that he misses." "I'd like the bottom of the boss to look like a near perfect jump ramp when it dies, maybe shaped like the number 7, when it takes damage it could rotate and fall over creating a great ramp, doing tricks does a little advantage, knock him down three time for a chance to jump high enough to finish him. then 'finish him' mode is repeat the presented combo. It could be different every time but not random".
+
+Confirmed: five knockdowns without the sword, three with it ("5 without and 3 with is the basic idea").
+
+Proposal:
+
+- A tall ink figure shaped like a 7 on the Line ahead, rocking like a pendulum on the music's beat. The gunner sits in the top bar; only its shots are red.
+- The gunner's aim is a dotted line that follows the rider, and it fires on the beat with a visible charge. A plain ride or plain jump is hit. Each trick stroke in the air swings the aim wide; a repeated trick impresses it less each time.
+- It sends small enemies down the Line with a loose bead threaded on the Line behind each. Land on the enemy, bounce onto the bead, and the bead flies at the boss. It connects only when the 7 is rocking towards the rider. A dazed gunner rocks slower, which is the small advantage tricks give.
+- Knocked down, it tips over backwards: the long stroke is the incline and the short bar the lip. Ride up it and jump; it re-forms ahead, angrier.
+- After the last knockdown the finish is offered (18.5).
+- On timeout: the guided missile, and minimum speed.
+
+### 18.5 Finishers and the two endings
+
+His words: "think of something that can be either none violent or a bloody mess." "you need the sword but you also need to perform challenge combos to unlock Mortal Kombat style finishing moves, this is how we make them different every time, present them with only one rare chance to attempt them, rewarded with excessive graphical victory. short combo to kill a guard, three part combo to finish a boss."
+
+Confirmed:
+
+- A finisher needs the sword and a landed challenge combo, offered once.
+- A short combo for a guard, three parts for a boss.
+- "If I boss is defeated but not finished it is still beaten. There is at most a momentum or trick point bonus for finishing a boss."
+
+Proposal:
+
+- Without the sword the fight ends peacefully (the gunner lets go of its gun and drifts off); with it, the bloody mess.
+- The finisher's animation is built from the combo traced: each shape is a move (a Scoop an upward cut, a Hook a cut back, a Bowl a sweep underneath, an Orbit a full circle), so the sequence differs fight to fight with nothing drawn by hand.
+- Whether "rare" means the chance is not always offered, or only that there is one attempt, is not answered.
+
+### 18.6 The sword (Confirmed)
+
+- "it breaks after two finishing moves on anything, lets try that", then narrowed: "There could be un armored guards or bosses that never break your sword is the only difference with armor." So: two finishers on armoured enemies break it; unarmoured ones never do. Ordinary strikes no longer wear it.
+- It makes a boss fall in three knockdowns in place of five, in some fights, not in the Mirror's copy fight.
+- Proposal: only a landed finisher counts against the two; a notch on the floating sword shows one is left; armour must read at a glance.
+
+### 18.7 Guards (Confirmed)
+
+"there's no discount for getting past guards, only for running into one while carrying a sword and now I'm saying you also have to perform a challenge trick or else you just lose a lot of speed." And on the discount: "we don't want to encourage that too much."
+
+- No sword: running into a guard is an ordinary hit.
+- With the sword: a short challenge combo is shown once. Land it: the finisher, and 25% off at the shop. Miss it: no discount, and a lot of speed lost.
+- To watch when built: the ground before a wall must offer a jump to trace the combo in.
+
+### 18.8 Losing, and the size of the game
+
+- Asked whether "loss means back to minimum speed" is what losing is for the whole game: "pretty much".
+- "I'm currently thinking this could be a fairly short game, maybe it should have a short pause time so you often restart. The game may be very short, about an hour or two. How do we make the most exciting phone game from the beginning and on repeat. It needs to be different every time and action packed from beginning to end, either tricks, gold, of fast story or fast shopping, going faster, getting powerups."
+- These are his current thinking, not decisions. They bear on section 16.
+- Proposal: measure "action packed" as the longest stretch of a sitting with none of his six (tricks, gold, story, shopping, going faster, a power-up), in `tests/sitting/`, and tune against it.
+- Claude's reasoning, not measured: a game of an hour or two that restarts after a short pause means most players never reach the end.
+
+### 18.9 Progress shown in shops (Confirmed)
+
+"We need the game to show your progress and make it seem important. Some very brief progress bar showing how many courses/towns you've defeated and how many remain. It should be very brief, not interfere with action at all. Just show it during shops. Away from the shop buttons and thumb control areas." And: "beaten at gold only, part-filled for lesser medals".
+
+Proposal for its form:
+
+- Nine beads on a short line, one per town in order, along the top edge of the shop panel. No words or numbers. Shown only while a shop is open.
+- Hollow: not reached. Ringed: reached, course not beaten. Part-filled: bronze (a third) or silver (two thirds). Solid: gold. The town being visited pulses.
+- The first shop after a course is beaten, its bead fills with a small flash and a sound, once.
+
+### 18.10 Suggested order of building (Proposal)
+
+1. Black side borders and the progress line.
+2. The Mirror.
+3. The sword, guards and finishers together.
+4. The Seven.

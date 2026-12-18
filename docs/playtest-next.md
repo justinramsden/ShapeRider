@@ -84,4 +84,8 @@ These are in `docs/game-design.md` section 16, with what the measurements in `do
 - Whether anything at all is kept between sittings, and for how long ("more like 24 hours", not decided).
 - How long a sitting should be.
 
+On 18 Dec 2026 Justin leaned on three of these without deciding (`docs/game-design.md` section 18.8): losing is "pretty much" back to minimum speed, the game may be "about an hour or two", and the pause before a restart may be short.
+
+Still open from that conversation: ink or mud for the Mirror's attack, and which boss gets the missile; whether a finisher's chance is always offered to a sword-carrier; whether "side borders" means the bars either side of the play area.
+
 And from `docs/words-book.md`: whether the keepers' greetings of build 101 were your own wording.
