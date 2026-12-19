@@ -54,7 +54,7 @@ The game tells Justin's idea of time and gravity as a story, through a metaphor,
 | The rider chooses which way is down | Under the Line, the beads fall upward (build 108; the pendulums of build 103 swung over) | 108 |
 | Only now | The Line lets go behind the rider and forms just ahead | not built |
 | One Line, folded | Far lines joined by hairpins into one | not built |
-| No world pulse | Music clocked by landings and weight | 115, a first sketch outside towns; not yet heard |
+| No world pulse | Music clocked by landings and weight | 115, a first sketch outside towns. Heard by Justin on 19 Dec 2026 and rejected ("jarring and hard to follow"); to be taken out |
 
 ## Red
 

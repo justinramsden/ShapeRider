@@ -1,87 +1,46 @@
 # What to try next on the phone
 
-Written 14 Dec 2026 with build 115. This is the list of questions that only Justin's play can answer, gathered from the notes of every build that has not had an answer yet. It is ordered so that one ordinary sitting of 15 to 20 minutes covers most of it. Answer in any form; a word or two each is plenty.
+Updated 19 Dec 2026. Justin played build 116 and answered the list that came with builds 115 and 116. His answers, in his words, with what Claude checked, are in `docs/game-design.md` section 19. Nothing has been built since, so there is nothing new to try until build 117.
 
 Claude keeps this file current: an answered question comes off, and each new build adds its own.
 
-## Before you start
+## Still open from the last list
 
-Nothing to set. Every build starts from its defaults.
+Answers in words are enough. None of these needs a new sitting.
 
-## 1. The first minute: the music (build 115)
+1. (Was 27, asked badly.) When you sit down to play, about how many minutes do you go before you put the phone down? And what usually ends it: you got bored, you crashed, something interrupted you, or you had done what you came to do?
+2. (From 28.) When every stop had become the Pedlar: had you won gold on every course by then, as far as you know?
+3. (From 25.) The left thumb: were you trying to trace shapes with it in the air? The log shows 26 left-thumb traces and none read as a shape, and you did not notice the MIRROR bonus.
+4. (Was 26.) Starting from the beginning at every opening: "Still not decided on this."
+5. (From 17.) The boss camera is still jarring "sometimes". Which boss, or which moment, if you remember?
+6. (New.) Across all those playthroughs, what made you close and reopen the game each time?
 
-1. In the air the band stops and one note hangs. Held breath, or does the music keep breaking?
-2. Does the hit on landing feel like yours?
-3. Each stroke in the air plays a note. Pleasing, or busy?
-4. Riding calm, can you hear the bass line on the phone's own speaker?
-5. The two shouted notes after a clean landing. Fun, or too much by the tenth time?
-6. Does the guitar sound like a guitar at all?
+## Points to settle before or during the next builds
 
-To compare: Tune > "Music on the weight clock (sketch)" off is the old music.
+Each has Claude's reading in `docs/game-design.md` section 19; a yes or a correction is enough.
 
-### The note pad (build 116)
-
-Menu > Notes. This is for writing your own music; `docs/builds/build-116.md` says how the notes are written.
-
-- Can you type in the box on the phone, and does the phone's keyboard leave the line you are typing in view?
-- Press "hear hook", change one number, press it again. Did the change come through as you expected?
-- Is counting notes in semitones from the key note (like frets on one string) a way you can write in, or would you rather have note names?
-
-## 2. The first five minutes: towns and forks (builds 104, 106, 108, 109, 114)
-
-7. Do First Bead, The Decree and Long Bowl come in that order, each followed by its own course fork?
-8. Is the fork about 12 seconds after a stall soon enough to feel tied to the town, and not too sudden to choose?
-9. A fork where a road rises from below: you keep your own road, and a jump over the crossing takes the upper one. Is that what you pictured?
-10. The Pedlar's stop with the fire and no wall: a lone merchant, or just empty?
-11. Two shields for 700 coins in all. Does that make hits too cheap?
-
-## 3. Riding hard: momentum (builds 107, 108, 113)
-
-12. Build momentum past ×1.35 (the `×` beside the score). Freer, or out of control?
-13. At speed, do you get time to see each hazard? If not, which kind?
-14. Did the ground and colour change with momentum (long swells, a teal region)? Did you notice without being told?
-15. At very high speed the picture is smaller. Too small?
-16. Is the pace right when you ride normally? If slow, turn on Tune > "director readout" and say roughly what "effort" reads.
-
-## 4. Bosses (builds 114, 115)
-
-17. The camera when a boss comes: still jarring?
-18. The Ark: is all of it visible, clear of FLOW, MEGA and RUSH?
-19. Does a boss's first warning reach you in time?
-
-## 5. The screen (builds 105, 111, 114)
-
-20. The background you chose: still comfortable over a whole sitting?
-21. FLOW, MEGA and RUSH at the new size: right, or in the way? Words at the top now slide left of them.
-22. The torch floating behind the ball, and the sword beside it: out of the way of the rider during tricks?
-23. If you want to see the one background trial: Tune > Field by region > "Its own lines in each (test)".
-
-## 6. The thumbs (build 112)
-
-24. The two new half turns (Cup, Fold) and the circles (Orbit, Halo): natural to trace, or do you get them by accident?
-25. The same shape mirrored on both thumbs pays a MIRROR bonus. Worth doing?
-
-## 7. Starting over (build 112)
-
-26. Close the game fully and open it again. It starts from the beginning, white belt. Does that feel right, or does it sting?
-27. How long was your sitting before you stopped, and why did you stop?
-
-## 8. The towns further in (build 106)
-
-28. Do Stair and Metronome open about when they should? Is Lull reachable at all?
-29. After a gentle stretch the later towns are gone until you ride hard again. Fair, or a punishment?
-30. The gate marker in the corner (`▸ 1,000`): useful, or clutter?
-
-## When you finish
-
-Tune > **Copy settings**, and paste it to Claude. It carries your Now, the most momentum you reached, and a log of what your thumbs traced and how fast.
+- The weight music and the note pad: take them out of the game altogether (Claude's reading of "lets abandon ideas of generating music within the game"), or leave them in, switched off?
+- The Tune panel: is the split in section 19.9 right (41 off the panel, 10 kept because still open, the tools kept)?
+- Repeated tricks: when the game compares the last two jumps, do the same shapes in another order count as a different combo?
+- Momentum: is this right? The ground never brakes. Above about ×1.5 more hazards come, every one avoidable, and hitting one is what slows.
+- Speakers only in towns: does the Wayfarer's opening line at the very start stay?
+- Which recent ideas go to the Pedlar's stop?
+- From 18 Dec 2026: ink or mud for the Mirror's attack, and which boss gets the missile; whether a finisher's chance is always offered to a sword-carrier; whether "side borders" means the bars either side of the play area.
 
 ## Decisions waiting on you, not on play
 
 These are in `docs/game-design.md` section 16, with what the measurements in `docs/sitting-report.md` add:
 
-- What the end asks for, and what losing is. The game has neither today.
+- What the end asks for, and what losing is. The game has neither today. On 19 Dec 2026 you most likely reached the only end it has (every course gold, then nothing but the Pedlar), and the game did not mark it.
 - Whether anything at all is kept between sittings, and for how long ("more like 24 hours", not decided).
 - How long a sitting should be.
 
+On 18 Dec 2026 you leaned on three of these without deciding (section 18.8): losing is "pretty much" back to minimum speed, the game may be "about an hour or two", and the pause before a restart may be short.
+
 And from `docs/words-book.md`: whether the keepers' greetings of build 101 were your own wording.
+
+## When you next play
+
+Tune > **Copy settings**, and paste it to Claude. It carries your Now, the most momentum you reached, and a log of what your thumbs traced and how fast.
+
+Until the tester's log is built (section 19.1), the report covers only the opening it is pressed in. To report a whole evening, press it before closing the game each time, or say in words what happened.
