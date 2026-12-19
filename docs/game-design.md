@@ -446,7 +446,7 @@ Defined in conversation on 18 Dec 2026. **Nothing here is built.** Justin's word
 - On the Mirror: "it's easy to just doing high point tricks and defeat it easily. We should make this a procedurally generated boss that scales with the current players game! It should sometimes more demand imitating it to do one of three damage points. Maybe lots of points does partial damage so it takes a lot of random tricks and more than one MEGA to do a point of damage."
 - "I don't like the UFO Ark and will replace it with something better, I don't like the yellow ball weak points on long strings."
 - No AI inside the game: "I mean we will figure out how to write procedurally generated tracks and bosses that feel different but not unexpected."
-- "I want to change the side borders of the game to black instead of white." (Claude reads this as the bars either side of the play area on the phone; not confirmed.)
+- "I want to change the side borders of the game to black instead of white." (Claude reads this as the bars either side of the play area on the phone; not confirmed.) **Built in build 117** on that reading: the page behind the picture is black. On an iPhone those bars take the page's background colour (checked in WebKit's source, where the colour is the `body`'s laid over the `html`'s); that his are those bars is still the guess, and only his phone can show it.
 
 ### 18.2 Different but not unexpected (Proposal, from his words)
 
@@ -579,6 +579,8 @@ What it shows, for that one opening:
 
 Proposal: a tester's log that outlives closing the game, so that Copy settings can report every opening since the build arrived (how long each lasted, the best Now, the medals won, how it ended). It is a tool, like kept sound edits, and is not progress.
 
+**Built in build 117.** A run is an opening, a Restart or a Reset progress. Each leaves one line: when, the build, the view, how long it lasted and how much of that was played, the best Now, the most momentum, style, coins, belt, towns, courses and golds, bosses beaten of those met, falls, hits, how it ended and where the rider was. The last 40 are kept on the device (`shapeRider.log`) and Copy settings copies them after the report. Nothing in the game reads it, Reset progress leaves it alone, and a new build does not clear it. `tests/log1.js`.
+
 ### 19.2 The music (questions 1 to 6, and the note pad)
 
 - 1 (the band stops in the air and one note hangs): "the music is jarring and hard to follow when its effected by big air jumps."
@@ -591,9 +593,9 @@ Proposal: a tester's log that outlives closing the game, so that Copy settings c
 
 What follows:
 
-- The music of build 114 is to be the default again. Asked for; not yet done.
+- The music of build 114 is the default again. **Built in build 117.**
 - The weight-clock music as built in 115 was heard and rejected. The idea behind it (`docs/time-and-gravity.md` section 5 item 3, `docs/world-concept.md` "No world pulse") should not be tried again in this form: music that stops and restarts with every jump is hard to follow for a rider who is in the air much of the time.
-- Claude reads "generating music within the game" as writing music inside the game, the note pad. The older music is also made by the game from notes, and he likes it. Proposal: take the weight music and the note pad out of the file altogether, with their tests and their words, since nothing else depends on them. To be confirmed.
+- Claude reads "generating music within the game" as writing music inside the game, the note pad. The older music is also made by the game from notes, and he likes it. Proposal: take the weight music and the note pad out of the file altogether, with their tests and their words, since nothing else depends on them. Confirmed (19 Dec 2026: "music: that's correct") and **built in build 117**: both are out, and the sound code is letter for letter that of build 114. `tests/sound1.js` checks that the music keeps its count in the air as on the Line.
 - How he will write his own music, now that the pad is dropped, is open.
 
 ### 19.3 Towns, forks and prices (questions 7 to 11)
@@ -606,7 +608,15 @@ What follows:
 
 Checked: the fork is dealt no sooner than 8 seconds after the shop closes (`FORK_SOON`), and then when the ground allows.
 
-Proposal for the dotted line: drawn only on the approach to a fork. While the rider is on the ground it runs ahead along the road they will stay on. Once they jump it is the arc of the flight and ends where they will land, so which road they are about to take can be seen before it is taken. The orange must stay clearly apart from the red of hazards. It goes behind one Tune switch, on, so that he can compare.
+**Build 117:** the course is due 3 seconds after the shop closes, not 8. Measured with the scripted riders (`tests/soon1.js`): the foot of the climb is reached 8 to 10 seconds after leaving at the middle (it was 15), never inside 5, and the road is chosen at about 14 to 16 (it was 19 to 21). Due after 5 or after 4 both measured 12 to the climb, so 3 was the first step that changed much. The number is Claude's guess and is not played.
+
+**Built in build 117** (Tune, `Dotted path at a fork`, on; not yet played). From 3 seconds before the branch point, by time at the rider's speed, until the game has chosen the road, small orange dots show where the rider is going as things stand. On the ground they run ahead along the road the rider stays on. In the air they are the arc of the flight, down to where it lands and on along that road; heavy and float move the arc at once. The dots stand still in the world, fade in and out, and are drawn under the Line, the coins, the hazards and the rider. The orange is `#f5821f` at six tenths strength: 36 degrees of hue from the hazard red, and paler.
+
+How it knows: the page keeps a copy of the simulation's rules of motion (`fpTrace`) and rides ahead by them; the simulation is untouched. `tests/path1.js` rides 720 forks and compares: in the run for the build note a road was foretold for 704 of 717, and it was the road taken in 704 of 704. Where it cannot tell (a loop or drop on the way, a gap, a creature or loot box near the flight, a leap after a trick landing, a power or a rail) it shows nothing. The copy is a standing cost: a change to how the rider rides, leaps, flies, lands or is put on a road must be made in both places.
+
+A limit, measured on the page at 712 by 375: the track is laid only a little past the edge of the screen, so at momentum ×1 a fork exists 2.8 to 4.6 seconds before its branch point, and at about 1,500 px a second only 0.5 to 1.6 seconds before it. The line cannot come up before the fork does. This belongs with 19.4 (question 15) and the speed-band work.
+
+The colour, the strength, the size of the dots and the 3 seconds are Claude's choices.
 
 Which recent ideas go to the Pedlar's stop is not said.
 
@@ -664,6 +674,8 @@ Checked by measurement, in answer to his question (a desktop browser set to phon
 
 Proposal: the row must not run under the buttons at any width. Since build 112 "best" is only the best of this opening, so it can leave the riding screen and be shown in the shop beside the progress line.
 
+**Built in build 117:** `best` is off the riding row. While a shop is open it is shown under the row, at the left, until the progress line of build 118 takes it in. The rest of the row can still reach the buttons with very large numbers; that is for build 118, when the row is redone.
+
 ### 19.7 The thumbs (questions 24 and 25)
 
 - 24 (the new shapes: natural, or by accident): "I can mash the right thumb and score tricks about half or a third of the movements, you do have to lift your thumb every time so it isn't totally mindless and it feels like you could get way better at it, you can practice the same combo and keep doing over and over, does the point reduction apply to repeating the same tricks as your last jump? can we remember two back, so you need to master at least 3 linked combo tricks to score perfect points fast."
@@ -698,7 +710,7 @@ Proposal:
 - The next town's mark shown where he will see it: under the next bead of the progress line in the shop (18.9), and a brief signal on the Line at the moment the Now crosses it. The small marker in the corner goes.
 - When the last course is beaten, the game says so. What it says and does is the open decision of section 16.
 
-### 19.9 The Tune panel (Proposal; he asked to "remove any tuning options that I don't likely need anymore")
+### 19.9 The Tune panel (Confirmed 19 Dec 2026: "Tune Panel: removing a lot of things is correct"; built in build 117 but for two)
 
 The panel has 49 switches, 11 choices and 17 sliders. Claude's split, for him to change:
 
@@ -717,9 +729,11 @@ The panel has 49 switches, 11 choices and 17 sliders. Claude's split, for him to
 
 How: take the switches off the panel first, with the game fixed at today's settings. Clear out the unused code behind them in a later, quiet build with the whole check list, because deleting code paths is where accidents happen. The weight music and the note pad are the exception: they are recent, stand alone, and can go at once.
 
-### 19.10 Suggested order of building (Proposal; replaces 18.10)
+**Built in build 117:** 39 of the 41 are off the panel: the weight music's three with their code, and 36 with their values fixed where they were. `Speakers wait for calm` and `Show next town's gate` stay until build 118 builds what replaces them. One switch was added, `Dotted path at a fork` (19.3). The panel now has 17 switches, 5 choices and 17 sliders, and `tests/tune1.js` holds the list: it fails if a control is added or lost without the list being changed, if a control is not named by Copy settings when changed, or if Reset to defaults does not put it back. The code behind the 36 is still in the file.
 
-1. **Build 117, set back and clear out.** The older music as the default, with the weight music and the note pad gone. The Tune panel cut down (19.9). Black side borders. "best" off the riding row. The fork sooner after a shop, with the dotted path on the approach. The tester's log across openings.
+### 19.10 Suggested order of building (he said "Start editing code" on 19 Dec 2026; replaces 18.10)
+
+1. **Build 117, set back and clear out. Built 19 Dec 2026** (`docs/builds/build-117.md`). The older music as the default, with the weight music and the note pad gone. The Tune panel cut down (19.9). Black side borders. "best" off the riding row. The fork sooner after a shop, with the dotted path on the approach. The tester's log across openings.
 2. **Build 118, towns and scoring.** The progress line in shops. Marks much higher and clearly shown. Speakers only in towns. The repeat rule by jumps. All of it measured again, since the numbers move together.
 3. **Build 119, the Mirror** (18.3).
 4. **Build 120, the sword, guards and finishers** (18.5 to 18.7).
