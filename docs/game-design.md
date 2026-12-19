@@ -299,7 +299,7 @@ Justin, 12 Dec 2026: "Miss Murder by AFI, is a sort of style i could write and p
 1. The Director follows effort, with jump tricks leading. The display wording choices of section 9 go in the same build, since they are small. **Built in build 107 (12 Dec 2026), not yet played.**
 2. The weight clock. **Built in build 110 (13 Dec 2026). Played: "working"; kept for now, with a watch on what it does to play.**
 3. The story program, "more", and all words in one block.
-4. A first music sketch in the new style, on the weight clock. **Built in build 115 (14 Dec 2026), ahead of item 3 because Justin picked it; not yet heard by anyone.**
+4. A first music sketch in the new style, on the weight clock. **Built in build 115 (14 Dec 2026), ahead of item 3 because Justin picked it. Heard by him on 19 Dec 2026 and rejected (section 19.2); the older music is to be the default again.**
 5. Only now on the Line.
 6. Content.
 
@@ -552,3 +552,176 @@ Proposal for its form:
 2. The Mirror.
 3. The sword, guards and finishers together.
 4. The Seven.
+
+## 19. Justin's play of build 116, and his answers (19 Dec 2026)
+
+Justin played build 116 on his phone many times and answered the list in `docs/playtest-next.md`. **Nothing in this section is built.** His words are quoted as he wrote them. "Checked" marks a fact Claude verified in the code or by measurement on 19 Dec 2026. "Proposal" marks Claude's working-out, which he has not answered. He had asked (18 Dec 2026) for no code until he had answered most of the list and said he was ready when asked. He has now answered most of it. He was asked on 19 Dec 2026, and code waits on his word.
+
+### 19.1 The report covers one opening only
+
+"I played many times before I closed and reopened and reset the game many times. If the following report contains only stuff about the most recent playthrough it does not reflect my actual experience."
+
+It does contain only the most recent. Since build 112 nothing is kept between openings, so Copy settings can only know the opening it was pressed in.
+
+```
+build 116, view 712x375, visible 712x375 at 0,0 scale 1, scrolled 0,0, home screen app, changed from defaults: sound.mxWeight, music notes edited | challenge 1, cycle 1, gravity 1400, heavy 1.9, spring 620, hold 1, spin 7, float 0.45, rail 1 | belt BLUE, belt points 83464, minutes played 7.8, best per minute 20026, sound {"on":true,"musicOn":true,"music":0.5,"sfx":0.7,"tempo":1,"bright":0.8,"soft":0,"echo":0.25,"lift":0.3,"mxIdle":true,"mxTown":true,"mxFill":true,"mxDrive":true,"mxBar":true,"mxBowl":true,"mxPend":true,"mxWeight":false,"mxStroke":true,"mxAnswer":true} | skill 1.00, coins 155, style 83449, falls 0, hits 2, ultras 17, rushes 7, loot 1, yo-yos 0 (0 points), forks 4, boosts 3/3, grind tricks 9, levels 1/1/2, time 1169s | momentum x1.41, most x1.52 | thumbs in the air: L scribble 26 (61 ms a stroke), R Bowl 34 (62 ms a stroke), R Cup 7 (68 ms a stroke), R Flick 53 (88 ms a stroke), R Fold 7 (80 ms a stroke), R Halo 6 (88 ms a stroke), R Hook 19 (88 ms a stroke), R Kick 25 (88 ms a stroke), R Orbit 42 (73 ms a stroke), R Scoop 63 (54 ms a stroke), R Wrap 9 (80 ms a stroke), R scribble 38 (92 ms a stroke)
+```
+
+What it shows, for that one opening:
+
+- His phone's view is 712 by 375.
+- Best per minute 20,026. The scripted "skilled" rider of `docs/sitting-report.md` reaches about 4,000. The scripts understate a real player by about five times, so any mark set from them is low for him.
+- Momentum ×1.41 when copied and ×1.52 at most. The scripts are above ×1.4 for 0.4% of a sitting. He does reach the ground that momentum opens.
+- The weight music was off and the music notes had been edited.
+- Right thumb in the air: 303 traces, of which 38 (about one in eight) were read as no shape. Most used: Scoop 63, Flick 53, Orbit 42, Bowl 34, Kick 25, Hook 19. Least: Wrap 9, Cup 7, Fold 7, Halo 6.
+- Left thumb in the air: 26 traces of two strokes or more, and none was read as a shape. Whether he was trying shapes with it is not known.
+- Checked: the two clocks in the report count different things. "time 1169s" is the game's clock since that opening, 19.5 minutes, and it runs through shops and panels. "minutes played 7.8" counts only minutes with a thumb on the screen in the last five seconds and no panel open. So about 12 minutes of that opening went on panels and pauses. Most likely the note pad; that is an inference.
+
+Proposal: a tester's log that outlives closing the game, so that Copy settings can report every opening since the build arrived (how long each lasted, the best Now, the medals won, how it ended). It is a tool, like kept sound edits, and is not progress.
+
+### 19.2 The music (questions 1 to 6, and the note pad)
+
+- 1 (the band stops in the air and one note hangs): "the music is jarring and hard to follow when its effected by big air jumps."
+- 2 (the hit on landing): "landing hits but is part of the jarring feeling."
+- 3 (each stroke plays a note): "didn't notice that, just listened for it, the music is too weird to judge anything."
+- 4 (the bass line on the phone's speaker): "ya, easy to hear unless your grabbing lots of coins or likely some other sound effects."
+- 5 (the shouted notes after a clean landing): "don't like the current music"
+- 6 (does the guitar sound like a guitar): "yes like a old video game trying to make a guitar sound."
+- The note pad: "The note pad works, it's difficult to use on my phone and not a fun way to write music, lets abandon ideas of generating music within the game. The previous music was pretty good most of the time, set the defaults back to the earlier build and remove any tuning options that I don't likely need anymore."
+
+What follows:
+
+- The music of build 114 is to be the default again. Asked for; not yet done.
+- The weight-clock music as built in 115 was heard and rejected. The idea behind it (`docs/time-and-gravity.md` section 5 item 3, `docs/world-concept.md` "No world pulse") should not be tried again in this form: music that stops and restarts with every jump is hard to follow for a rider who is in the air much of the time.
+- Claude reads "generating music within the game" as writing music inside the game, the note pad. The older music is also made by the game from notes, and he likes it. Proposal: take the weight music and the note pad out of the file altogether, with their tests and their words, since nothing else depends on them. To be confirmed.
+- How he will write his own music, now that the pad is dropped, is open.
+
+### 19.3 Towns, forks and prices (questions 7 to 11)
+
+- 7 (First Bead, The Decree and Long Bowl in order, each followed by its fork): "yes"
+- 8 (the fork about 12 seconds after a stall): "It may be too long"
+- 9 (a road rising from below: you keep your own, and a jump takes the upper one): "Ya, I don't love it yet, try this: project your path with a faint orange dotted line showing your current trajectory on approach to the track fork."
+- 10 (the Pedlar's stop with the fire and no wall): "We will add something to this part from recent ideas"
+- 11 (two shields for 700 coins in all): "i like these prices for now"
+
+Checked: the fork is dealt no sooner than 8 seconds after the shop closes (`FORK_SOON`), and then when the ground allows.
+
+Proposal for the dotted line: drawn only on the approach to a fork. While the rider is on the ground it runs ahead along the road they will stay on. Once they jump it is the arc of the flight and ends where they will land, so which road they are about to take can be seen before it is taken. The orange must stay clearly apart from the red of hazards. It goes behind one Tune switch, on, so that he can compare.
+
+Which recent ideas go to the Pedlar's stop is not said.
+
+### 19.4 Momentum and speed (questions 12 to 16)
+
+- 12 (momentum past ×1.35: freer, or out of control): "upto that speed is fun."
+- 13 (time to see each hazard at speed): "Spikes are sometimes hard to react to but its about right speed"
+- 14 (did the ground and colour change with momentum): "I didn't notice that was the cause. Is that the only thing that currently changes the colour of the track? we should change the colour and look of the track a lot and craft some more unique and interesting track shapes, build a feeling of advancing to new lands/levels."
+- 15 (the picture is smaller at very high speed): "Over 1.5 or 1.7 something around there, it gets crazy fast, we need to add more hazards that slow at high speed, but we must keep everything possible to avoid if your paying attention and careful and react fast. We should develop the speed bands further, it's working and could be improved a lot."
+- 16 (is the pace right when riding normally): "yes lower speed feel right."
+
+Checked, in answer to his question: no, momentum is not the only thing. The Line's colour and the paper's colour come from the region the rider is in (`LOCS`). Five regions are dealt from a shuffled deck, each a minute or two long: meadow (dark ink), dunes (brown on sand), peaks (indigo), terraces (green) and hollows (purple). A sixth, the Reach (teal), is the only one opened by momentum, at ×1.4. A course has its own bolder line on warm paper, and a rail has its own colour. So the colour changes often, but by shuffle, and it says nothing about how far the rider has come.
+
+How this sits with his rule of 14 Dec 2026 ("Add faster tracks to high momentum, don't try to slow them down, give them enough time to react to hazards"). Read together: the ground still never brakes a rider. Above about ×1.5 more hazards appear, every one of them avoidable by a careful rider who reacts fast, and it is hitting one that slows. To be confirmed.
+
+Proposal: lands that come in an order, not from a shuffle. Each land has its own line colour and width, its own paper, its own marks threaded on the Line and its own track shapes. A new land opens as progress is made (the same progress the line in shops shows, 18.9), so that reaching one is an arrival.
+
+### 19.5 Bosses and speakers (questions 17 to 19)
+
+- 17 (the camera when a boss comes: still jarring): "sometimes"
+- 18 (the Ark: is all of it visible): "I think so, i fought it at least once, it doesn't show up in the first 20 -30 minutes, ark is UFO right?"
+- 19 (does a boss's first warning reach you in time): "way too early unless that's the point, I don't want to be slowed down by an NPC unless there's another reason for it, put them in towns, before or after teh shop."
+
+Checked: yes, the Ark is the ship with the three gold hearts. Bosses come in a fixed order, the Knot, then the Mirror, then the Ark, with a long gap after each, so the Ark is the third one met. That fits 20 to 30 minutes.
+
+Checked: a boss's first warning is a panel from the Herald, shown at a calm moment. While any panel is up the game holds the rider in a resting state, and the boss is not dealt until the panel has been read.
+
+What follows (his rule; not yet built): no speaker holds or slows the rider on the open Line. Speakers talk in towns, before or after the shop.
+
+Proposal: on the Line a boss is announced only by the banner that a second meeting already uses (`THE KNOT AHEAD`), which holds nothing. The Herald's warnings and rumours and the Wayfarer's musings are said at a town stop, one at most per stop. Whether the Wayfarer's opening line at the very start stays is not answered.
+
+### 19.6 The screen (questions 20 to 23)
+
+- 20 (the background over a whole sitting): "current is ok, we need to work on this more at some point"
+- 21 (FLOW, MEGA and RUSH at the new size): "I like this size but it blocks the "t" in best on my phone, would larger phones not block that letter?"
+- 22 (the torch and the sword floating by the ball): "It's not bad, leave it for now"
+- 23 (the background trial): "i played around with back grounds, it hurts my head"
+
+Checked by measurement, in answer to his question (a desktop browser set to phone sizes; a phone's own font moves the numbers a little). With numbers like his (155 coins, 2,500 trick points, a Now of 9,000, best 20,026) the words `best 20,026` end 371 px from the left edge:
+
+| Screen width | Button size | FLOW starts at | `best 20,026` |
+| --- | --- | --- | --- |
+| 667 | ×1.15 | 330 px | under FLOW by 45 px |
+| 700 | ×1.15 | 363 px | under by 12 px |
+| 712 (his phone) | ×1.3 | 333 px | under by 42 px |
+| 740 | ×1.3 | 361 px | under by 14 px |
+| 780 | ×1.3 | 401 px | clear by 26 px |
+| 812 | ×1.3 | 433 px | clear by 58 px |
+| 844 | ×1.3 | 465 px | clear by 90 px |
+| 932 | ×1.3 | 553 px | clear by 178 px |
+
+- So yes: on phones about 780 wide and over, the letter is not blocked.
+- His phone, at 712, is just over the 700 line where the buttons take their largest size.
+- The row grows with the numbers. With 1,550 coins, 25,000 trick points and a Now of 19,000 it is 23 px longer, and only just clears at 780.
+
+Proposal: the row must not run under the buttons at any width. Since build 112 "best" is only the best of this opening, so it can leave the riding screen and be shown in the shop beside the progress line.
+
+### 19.7 The thumbs (questions 24 and 25)
+
+- 24 (the new shapes: natural, or by accident): "I can mash the right thumb and score tricks about half or a third of the movements, you do have to lift your thumb every time so it isn't totally mindless and it feels like you could get way better at it, you can practice the same combo and keep doing over and over, does the point reduction apply to repeating the same tricks as your last jump? can we remember two back, so you need to master at least 3 linked combo tricks to score perfect points fast."
+- 25 (the MIRROR bonus for both thumbs): "didn't notice"
+
+Checked, in answer to his question: yes, but shape by shape, not jump by jump.
+
+- The game remembers the last six shapes traced, each thumb's apart (`r.recent`).
+- A shape is worth its full points the first time it is among those six, then 50%, 25%, 10%, 5%, and then nothing (`DEC`).
+- Repeating one three-shape combo every jump pays 100%, then 50%, then 25% from then on.
+- Spins, rolls, time in the air and the two-hands bonus are never reduced.
+- Nothing on screen shows the reduction. The flash after a landing lists each shape at its full worth.
+- Six shapes is two jumps of three. So full points on every three-shape jump today needs nine different shapes in rotation, out of the ten the right thumb has. That is a much harder ask than his, and nobody is told of it.
+
+Proposal (his idea, worked out): compare jumps, not shapes. The game remembers the combos of the last two jumps. A jump whose combo matches either of them pays less. A rotation of three different combos always pays in full, and the three may share shapes. Open: whether the same shapes in another order count as a different combo. This changes every score in the game, so the towns' marks, the courses' medals and the powers' own trick plans all have to be measured again with it.
+
+### 19.8 Starting over, and the towns further in (questions 26 to 30)
+
+- 26 (starting from the beginning at each opening): "Still not decided on this"
+- 27 (how long was your sitting, and why did you stop): "What?" The question was unclear. It is asked again in plainer words in `docs/playtest-next.md`.
+- 28 (do the later towns open when they should; is Lull reachable): "I don't remember the town names but I think i saw them all and got to the point where no matter how high your Now or coins was all I'd see is the Peddler."
+- 29 (after a gentle stretch the later towns are gone until you ride hard again): "the requirements should be much higher and we should communicate this more clearly."
+- 30 (the gate marker `▸ 1,000` in the corner): "I didn't really notice, maybe we should change something a little."
+
+Checked: the six later towns ask for a Now of 1,000, 2,000, 3,000, 4,500, 6,000 and 8,000 (`TOWN_NEED`); the first three ask for nothing. His best was 20,026. A town whose course has a gold medal is gone, and when no town is left every stop is the Pedlar. `docs/sitting-report.md` found the same in 3 of 12 scripted sittings, at minutes 46 to 59.
+
+So what he describes is most likely the game running out: gold on every course, and then nothing but the Pedlar. Not confirmed, because the report does not list medals. If so, he reached the nearest thing the game has to an end, and the game did not mark it in any way. This bears on section 16.
+
+Proposal:
+
+- Marks several times higher, set against his own play and not the scripts'.
+- The next town's mark shown where he will see it: under the next bead of the progress line in the shop (18.9), and a brief signal on the Line at the moment the Now crosses it. The small marker in the corner goes.
+- When the last course is beaten, the game says so. What it says and does is the open decision of section 16.
+
+### 19.9 The Tune panel (Proposal; he asked to "remove any tuning options that I don't likely need anymore")
+
+The panel has 49 switches, 11 choices and 17 sliders. Claude's split, for him to change:
+
+**Take off the panel, fixed as they are today, because his answers settle them (41):**
+
+- Music (10): the weight music's three (`Music on the weight clock (sketch)`, `Trick strokes play notes`, `The band answers a landing`), which go with the weight music itself; and the seven trials of the older music, all left on (`Idle line octave up`, `Town music`, `Wall drum fill`, `Driving music`, `Change on bar lines`, `Each town's own music`, `Pendulum bass note`).
+- Background (6): `Gentle field`, `Field grows with tricks`, `Rings`, `Field lines`, `Field marks`, `Field by region`. His chosen background of 14 Dec 2026 stays; the trials are the ones that hurt.
+- The Director (5): `Director follows effort`, `Livelier calm (build 108)`, `Shorter plain runs`, `Eases off after long tension`, `Offers more after a lull`.
+- Towns (14): `Towns open by score`, `Towns in price order`, `Courses wait in line`, `Quick course fork`, `Towns hang three coins`, `Town name at wall`, `Town header in shop`, `Course line after shop`, `Town keepers`, `Shield always in stock`, `Cheaper shields (200, 500)`, `The count`, and, when what replaces them is built, `Speakers wait for calm` and `Show next town's gate`.
+- Momentum (3): `Momentum is not braked`, `Momentum opens faster ground`, `Room and sight for hazards at speed`.
+- Thumbs and screen (3): `More shapes (Cup, Fold, circles)`, `Sword and torch float beside the ball`, `Power buttons`.
+
+**Keep, because the question is still open (10):** `Start from the beginning` (26, undecided), `Jump to take a road from below` (9, not loved yet), `Pedlar rides alone` (10), `Boss camera` (17, "sometimes"), `Mirror bonus` (25, not noticed); and five that are under watch or that he has not been asked about: `Weight clock`, `Weight runs the clocks`, `Heavy on the clock`, `Pendulum rod`, `Long low gravity`.
+
+**Keep, because they are tools:** `Trick card`, `Director readout`, `Story text`, `Sound`, `Music`, `Scenery`, `Background`, `Next town`, `Buttons`, every slider, and the buttons at the bottom.
+
+How: take the switches off the panel first, with the game fixed at today's settings. Clear out the unused code behind them in a later, quiet build with the whole check list, because deleting code paths is where accidents happen. The weight music and the note pad are the exception: they are recent, stand alone, and can go at once.
+
+### 19.10 Suggested order of building (Proposal; replaces 18.10)
+
+1. **Build 117, set back and clear out.** The older music as the default, with the weight music and the note pad gone. The Tune panel cut down (19.9). Black side borders. "best" off the riding row. The fork sooner after a shop, with the dotted path on the approach. The tester's log across openings.
+2. **Build 118, towns and scoring.** The progress line in shops. Marks much higher and clearly shown. Speakers only in towns. The repeat rule by jumps. All of it measured again, since the numbers move together.
+3. **Build 119, the Mirror** (18.3).
+4. **Build 120, the sword, guards and finishers** (18.5 to 18.7).
+5. **Build 121, the boss that replaces the Ark** (18.4).
+6. **After that:** lands in an order, with their own colours, looks and track shapes; the speed bands, with more hazards at high speed that can all be avoided.
