@@ -3,8 +3,10 @@
 // leaving the town: when its course fork is dealt, when the rider reaches the foot of the climb before it, and when the road is chosen;
 // then, for riders who stay on top, how long until the same fork is offered again; and what the fork waited for when it was late.
 // Shown for the build 104 rules and with the Tune switch 'Quick course fork' off (the old timing).
-// Checks, build 104 rules: no falls; the climb is never reached sooner than 8 seconds after leaving; the middle rider reaches it within
-// 22 seconds and 9 in 10 within 40; a fork not taken is not offered again within 40 seconds. node tests/soon1.js
+// Checks, build 104 rules: no falls; the climb is never reached sooner than 4 seconds after leaving; the middle rider reaches it within
+// 13 seconds and 9 in 10 within 40; a fork not taken is not offered again within 40 seconds. node tests/soon1.js
+// Build 117: the course is due 3 seconds after leaving, not 8 (Justin: "It may be too long"), so the marks moved: they were 8 and 22.
+// Measured then: soonest 5.5, middle 8.7, 9 in 10 by 22.4.
 const fs=require('fs');const t5=fs.readFileSync(__dirname+'/test5.js','utf8').split('function run(')[0];
 const {createSim,DEF,lcg,bots}=new Function('require','process',t5+';return{createSim,DEF,lcg,bots}')(require,process);
 let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('   FAILED:',m)}};
@@ -31,6 +33,6 @@ for(const[name,P]of[['build 104 rules',{}],["'Quick course fork' off",{forkSlow:
   if(!low)console.log('   offered again after '+(a.again.length?st(a.again):'never'));
   console.log('   seconds waited past 9, by cause: '+Object.entries(q.why).sort((x,y)=>y[1]-x[1]).map(([k,v])=>k+' '+v.toFixed(0)).join(', '));
   ok(!q.falls,name+': falls '+q.falls);
-  if(!P.forkSlow){ok(at(a.foot,0)>=8,'the climb reached sooner than 8 s after leaving ('+at(a.foot,0).toFixed(1)+')');ok(at(a.foot,0.5)<=22,'median to the climb over 22 s ('+at(a.foot,0.5).toFixed(1)+')');ok(at(a.foot,0.9)<=40,'9 in 10 to the climb over 40 s ('+at(a.foot,0.9).toFixed(1)+')');
+  if(!P.forkSlow){ok(at(a.foot,0)>=4,'the climb reached sooner than 4 s after leaving ('+at(a.foot,0).toFixed(1)+')');ok(at(a.foot,0.5)<=13,'median to the climb over 13 s ('+at(a.foot,0.5).toFixed(1)+')');ok(at(a.foot,0.9)<=40,'9 in 10 to the climb over 40 s ('+at(a.foot,0.9).toFixed(1)+')');
     ok(q.never<=q.stops*0.1,'more than 1 town in 10 got no fork before the next');if(!low)ok(a.again.length&&at(a.again,0)>=40-1/120-1e-6,'a fork not taken offered again inside 40 s')}}   // build 109: less a millionth, because times here are sums of 1/120 s steps and 40 s came out as 39.99999999996 about one run in fifteen
 console.log(bad?bad+' FAILED':'all passed');process.exit(bad?1:0);   // build 113: and less one step (1/120 s): this test notes the road chosen one step after the game does, and the next fork can now come the instant it is allowed

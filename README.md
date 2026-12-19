@@ -1,4 +1,4 @@
-# Shape Rider Touch — build 116
+# Shape Rider Touch — build 117
 
 A phone-first, landscape, two-thumb freestyle trick game. One self-contained file: open `index.html` in a browser.
 
@@ -42,8 +42,10 @@ node tests/fork2.js
 node tests/wear1.js
 node tests/marks.js     # medal marks: gold = 1.35 x a scripted rider playing by the real rules (build 99)
 node tests/coins1.js    # build 93: coins earned per minute, and what the shop charges
-node tests/music1.js    # build 115: the weight music on the real page (needs Playwright): the band stops in the air, a landing is the first beat, each switch does what it says
-node tests/notes1.js    # build 116: the music note pad on the real page (needs Playwright): typed notes are the notes heard, a bad line is named and nothing changes, kept until the next build
+node tests/sound1.js    # build 117: the weight music and the note pad are gone, the sound defaults are build 114's, and the music keeps its count in the air as on the Line (needs Playwright)
+node tests/tune1.js     # build 117: the Tune panel holds exactly the controls listed, each is named by Copy settings and put back by Reset to defaults, and what left the panel is fixed where it was (needs Playwright)
+node tests/log1.js      # build 117: the tester's log: a line a run, kept across closings, the last 40, copied by Copy settings; the game itself still starts from the beginning (needs Playwright)
+node tests/path1.js     # build 117: the dotted path at a fork: hundreds of forks ridden, and the road it foretold is the road taken; also the guard on fpTrace's copy of the simulation's rules of motion (needs Playwright)
 node tests/rumour1.js   # build 116: a rumour of a town whose mark the rider has already met is dropped, not shown (needs Playwright)
 node tests/mo1.js       # build 113: momentum is not braked and opens faster ground; hazards get room by time; nothing changes at x1 or in a course
 node tests/shape1.js    # build 112: the two new half turns, the circles and the mirror bonus; the six read and pay as before

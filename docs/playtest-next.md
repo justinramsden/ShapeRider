@@ -1,8 +1,20 @@
 # What to try next on the phone
 
-Updated 19 Dec 2026. Justin played build 116 and answered the list that came with builds 115 and 116. His answers, in his words, with what Claude checked, are in `docs/game-design.md` section 19. Nothing has been built since, so there is nothing new to try until build 117.
+Updated 19 Dec 2026 for build 117. Justin played build 116 and answered the list that came with builds 115 and 116; his answers, in his words, with what Claude checked, are in `docs/game-design.md` section 19. He then said "Start editing code", and build 117 is the first step of the order in section 19.10.
 
 Claude keeps this file current: an answered question comes off, and each new build adds its own.
+
+## Build 117: look at these first
+
+None of build 117 has been played. The first one could not be checked at all without your phone.
+
+1. **The side borders.** Are the bars either side of the play area black now? If they are still white, say what phone it is and whether you open the game from the home screen icon or in the browser: the change assumes those bars are what a phone leaves bare beside the page.
+2. **The music.** It is the music of build 114 again, and the weight music and the note pad are gone. Is it as you remember it, and is it steady through big air?
+3. **The Tune panel.** It is down from 49 switches to 17 and from 11 choices to 5. Is anything gone that you wanted to keep? Is anything still there that you will never use?
+4. **The dotted path at a fork** (Tune: `Dotted path at a fork`, on). Can you see it without looking for it? Does it show the road you are on, or the road this jump will land on, early enough to change your mind? **Does it ever show a road you did not end up on?** It is built to go out rather than guess, so a wrong road is a fault to report. Is its orange clearly not a hazard, and never mistaken for coins? Too faint, or too strong? At high momentum the fork itself comes into being late (about a second ahead at the fastest), so the path does too: is that where it fails you?
+5. **The fork after a shop.** It is due 3 seconds after you ride on, not 8, so the climb comes at 8 to 10 seconds where it was about 15. Soon enough to feel tied to the town? Too sudden to choose?
+6. **`best`.** It has left the riding row and shows under the coin row while a shop is open. Do you miss it while riding?
+7. **Copy settings.** It now carries a line for each run, kept across closing the game (the last 40). Play as you normally do, closing and reopening as you like, and press it once at the end.
 
 ## Still open from the last list
 
@@ -19,13 +31,11 @@ Answers in words are enough. None of these needs a new sitting.
 
 Each has Claude's reading in `docs/game-design.md` section 19; a yes or a correction is enough.
 
-- The weight music and the note pad: take them out of the game altogether (Claude's reading of "lets abandon ideas of generating music within the game"), or leave them in, switched off?
-- The Tune panel: is the split in section 19.9 right (41 off the panel, 10 kept because still open, the tools kept)?
 - Repeated tricks: when the game compares the last two jumps, do the same shapes in another order count as a different combo?
 - Momentum: is this right? The ground never brakes. Above about ×1.5 more hazards come, every one avoidable, and hitting one is what slows.
 - Speakers only in towns: does the Wayfarer's opening line at the very start stay?
 - Which recent ideas go to the Pedlar's stop?
-- From 18 Dec 2026: ink or mud for the Mirror's attack, and which boss gets the missile; whether a finisher's chance is always offered to a sword-carrier; whether "side borders" means the bars either side of the play area.
+- From 18 Dec 2026: ink or mud for the Mirror's attack, and which boss gets the missile; whether a finisher's chance is always offered to a sword-carrier.
 
 ## Decisions waiting on you, not on play
 
@@ -41,6 +51,4 @@ And from `docs/words-book.md`: whether the keepers' greetings of build 101 were 
 
 ## When you next play
 
-Tune > **Copy settings**, and paste it to Claude. It carries your Now, the most momentum you reached, and a log of what your thumbs traced and how fast.
-
-Until the tester's log is built (section 19.1), the report covers only the opening it is pressed in. To report a whole evening, press it before closing the game each time, or say in words what happened.
+Tune > **Copy settings**, and paste it to Claude. It carries your Now, the most momentum you reached, a log of what your thumbs traced and how fast, and from build 117 one line for each of your last 40 runs: when it was, how long it lasted, the best Now, towns, courses and golds, bosses, how it ended and where you were. One press at the end of an evening is enough.

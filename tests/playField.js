@@ -36,8 +36,8 @@ await p.evaluate(()=>{fleck=null});const fpsField=await fps();
 // 1 again: the old Lines still draw
 await p.evaluate(()=>{const s=document.getElementById('c_bg');s.value='lines';s.dispatchEvent(new Event('change'))});await p.waitForTimeout(1500);
 const lines=await p.evaluate(()=>bgMode==='lines'&&!!scene),fpsLines=await fps();if(!lines)bad.push('the Lines background did not draw');
-const reset=await p.evaluate(()=>{fieldRest=0.7;document.getElementById('c_fgrow').click();document.getElementById('c_fclock').click();const ch=settingsChanged().filter(x=>/field|background|clocks/.test(x)).length;resetDefaults();
-  return ch===4&&bgMode==='field'&&fieldRest===0.15&&fieldGrow&&fieldClock&&document.getElementById('c_bg').value==='field'&&!settingsChanged().some(x=>/field|background|clocks/.test(x))});
+const reset=await p.evaluate(()=>{fieldRest=0.7;document.getElementById('c_fclock').click();const ch=settingsChanged().filter(x=>/field|background|clocks/.test(x)).length;resetDefaults();   // build 117: 'Field grows with tricks' left the panel, so three are changed here, not four
+  return ch===3&&bgMode==='field'&&fieldRest===0.15&&fieldGrow&&fieldClock&&document.getElementById('c_bg').value==='field'&&!settingsChanged().some(x=>/field|background|clocks/.test(x))});
 if(!reset)bad.push('Reset to defaults did not put the field settings back');
 if(p.errs.length)bad.push('page errors: '+JSON.stringify(p.errs.slice(0,2)));await p.close();
 // 5: reduced motion

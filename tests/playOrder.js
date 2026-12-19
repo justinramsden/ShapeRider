@@ -13,7 +13,7 @@ async function game(n){const b=await chromium.launch(),p=await b.newPage({viewpo
   const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   await p.goto(file);await p.waitForTimeout(700);await p.locator('#tip').tap();await p.waitForTimeout(300);
   await p.evaluate(([LOW,OLD])=>{begin();
-    if(OLD)for(const id of['c_torder','c_cline','c_qfork']){const c=document.getElementById(id);if(c&&c.checked){c.checked=false;c.dispatchEvent(new Event('change'))}}
+    if(OLD){P.townDear=true;P.courseOne=true;P.forkSlow=true}   // build 117: 'Towns in price order', 'Courses wait in line' and 'Quick course fork' left the Tune panel, so the old rules are set directly
     const L=window.LOG=[],S={shop:0,left:-1,leftTown:'',fork:null,foot:false,cn:0,id:0,hop:0};
     const say=(k,o)=>L.push(Object.assign({k,t:+sim.r.time.toFixed(1)},o));
     setInterval(()=>{const r=sim.r,D=sim.D,pc=sim.pieces[r.pi]||{},now=performance.now(),shopUp=!!(noteUp&&noteUp.kind==='shop'&&!tipEl.hidden);

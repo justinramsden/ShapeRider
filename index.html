@@ -3,16 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#000000">
 <title>Shape Rider Touch</title>
 <meta name="claude:search" content="A phone-first, landscape freestyle trick game played with two thumbs. A round rider rolls one endless Line through an abstract field where weight is the only clock, jumping, flipping and tracing trick shapes for points. Powers, towns with their keepers, guards and bosses appear along the way. An endless runner and trick-scoring game in the spirit of skate and snowboard games.">
 <style>
 /* Cold snow field, navy ink line. One colour per idea: heavy indigo, air teal, rail amber, coins gold, danger red. The whole screen is the control surface; only the ultimates are buttons. */
 :root{--snow:#e7edf1;--ink:#12222e;--mute:#6f818d;--hot:#d7263d;--air:#1b8a9e;--panel:#f6f9fb;color-scheme:light;
 --body:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;background:var(--snow);color:var(--ink);font:13px/1.4 var(--body);overflow:hidden;overscroll-behavior:none;
+/* Build 117 (Justin: "i want to change the side borders of the game to black instead of white"): the page behind the picture is black, so whatever a phone
+   leaves bare beside the play area is black. The picture itself keeps its snow (#cv). */
+html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;background:#000;color:var(--ink);font:13px/1.4 var(--body);overflow:hidden;overscroll-behavior:none;
 -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cv{background:var(--snow)}
 button{font:inherit;color:inherit}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--air);outline-offset:2px}
 </style>
@@ -81,7 +85,6 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 #tip .ed .col{display:grid;gap:4px;flex:1}
 #tip .ed button{min-height:29px;min-width:96px;padding:2px 4px;background:transparent;color:var(--ink)}
 #tip .ed button.hot{background:#f2c230;color:var(--ink)}
-#tip textarea{font:10px/1.4 ui-monospace,Menlo,Consolas,monospace;width:208px;height:168px;box-sizing:border-box;resize:none;border:2px solid var(--ink);border-radius:6px;background:rgba(255,255,255,.7);color:var(--ink);padding:4px 5px;white-space:pre;overflow:auto;-webkit-user-select:text;user-select:text;touch-action:auto}
 #tip .pad{position:relative;width:160px;height:auto;min-height:150px;border:2px solid var(--ink);border-radius:8px;background:rgba(18,32,44,.06);touch-action:none;cursor:crosshair;flex:none}
 #tip .pad i{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#f2c230;border:2px solid var(--ink);pointer-events:none}
 #tip .pad u{position:absolute;font-size:10px;font-weight:400;opacity:.75;text-decoration:none;pointer-events:none}
@@ -125,57 +128,19 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
     <label class="chk"><input id="c_mus" type="checkbox" checked> Music</label>
     <label class="chk"><input id="c_scene" type="checkbox" checked> Scenery</label>
     <label class="chk">Background <select id="c_bg"><option value="field">Field</option><option value="lines">Lines (build 63)</option></select></label>
-    <label class="chk"><input id="c_fgentle" type="checkbox" checked> Gentle field</label>
-    <label class="chk"><input id="c_fgrow" type="checkbox" checked> Field grows with tricks</label>
     <label class="chk"><input id="c_fclock" type="checkbox" checked> Weight runs the clocks</label>
-    <label class="chk">Rings <select id="c_frings"><option value="off">Off</option><option value="slow">Slow, quicker when the lines are quiet</option><option value="b108">Build 108</option><option value="still">Still</option></select></label>
-    <label class="chk">Field lines <select id="c_flines"><option value="0.15">Slow</option><option value="0.5">Build 110</option><option value="0.06">Very slow</option><option value="0">Still</option></select></label>
-    <label class="chk">Field marks <select id="c_fmarks"><option value="none">None</option><option value="beads">Beads on the lines</option><option value="pend">Pendulums (build 103)</option></select></label>
-    <label class="chk">Field by region <select id="c_floc"><option value="0">The same everywhere</option><option value="1">Its own lines in each (test)</option></select></label>
     <label class="chk">Boss camera <select id="c_bcam"><option value="gentle">Gentle</option><option value="b113">Build 113</option></select></label>
-    <label class="chk">Power buttons <select id="c_pwsize"><option value="1.3">Large</option><option value="1">Build 113</option><option value="1.15">Between</option><option value="1.45">Larger</option></select></label>
-    <label class="chk"><input id="c_mx_idle" type="checkbox" checked> Idle line octave up</label>
-    <label class="chk"><input id="c_mx_town" type="checkbox" checked> Town music</label>
-    <label class="chk"><input id="c_mx_fill" type="checkbox" checked> Wall drum fill</label>
-    <label class="chk"><input id="c_mx_drive" type="checkbox" checked> Driving music</label>
-    <label class="chk"><input id="c_mx_bar" type="checkbox" checked> Change on bar lines</label>
-    <label class="chk"><input id="c_mx_weight" type="checkbox" checked> Music on the weight clock (sketch)</label>
-    <label class="chk"><input id="c_mx_stroke" type="checkbox" checked> Trick strokes play notes</label>
-    <label class="chk"><input id="c_mx_answer" type="checkbox" checked> The band answers a landing</label>
     <label class="chk">Next town <select id="c_town"><option value="">as dealt</option></select></label>
-    <label class="chk"><input id="c_deff" type="checkbox" checked> Director follows effort</label>
-    <label class="chk"><input id="c_pace" type="checkbox" checked> Livelier calm (build 108)</label>
-    <label class="chk"><input id="c_plain" type="checkbox" checked> Shorter plain runs</label>
-    <label class="chk"><input id="c_dtense" type="checkbox" checked> Eases off after long tension</label>
-    <label class="chk"><input id="c_dlull" type="checkbox" checked> Offers more after a lull</label>
-    <label class="chk">The count <select id="c_rate"><option value="0">NOW 4,200</option><option value="1">4,200/"min"</option><option value="2">4,200/min (build 106)</option></select></label>
-    <label class="chk"><input id="c_tscore" type="checkbox" checked> Towns open by score</label>
     <label class="chk"><input id="c_tgate" type="checkbox" checked> Show next town's gate</label>
     <label class="chk"><input id="c_quiet" type="checkbox" checked> Speakers wait for calm</label>
-    <label class="chk"><input id="c_torder" type="checkbox" checked> Towns in price order</label>
-    <label class="chk"><input id="c_cline" type="checkbox" checked> Courses wait in line</label>
-    <label class="chk"><input id="c_qfork" type="checkbox" checked> Quick course fork</label>
-    <label class="chk"><input id="c_threes" type="checkbox"> Towns hang three coins</label>
-    <label class="chk"><input id="c_tname" type="checkbox" checked> Town name at wall</label>
-    <label class="chk"><input id="c_thead" type="checkbox" checked> Town header in shop</label>
-    <label class="chk"><input id="c_tline" type="checkbox" checked> Course line after shop</label>
-    <label class="chk"><input id="c_keep" type="checkbox" checked> Town keepers</label>
     <label class="chk"><input id="c_pedlar" type="checkbox" checked> Pedlar rides alone</label>
-    <label class="chk"><input id="c_shield" type="checkbox" checked> Shield always in stock</label>
-    <label class="chk"><input id="c_sprice" type="checkbox" checked> Cheaper shields (200, 500)</label>
     <label class="chk"><input id="c_wclock" type="checkbox" checked> Weight clock</label>
     <label class="chk"><input id="c_fresh" type="checkbox" checked> Start from the beginning</label>
     <label class="chk"><input id="c_fjump" type="checkbox" checked> Jump to take a road from below</label>
-    <label class="chk"><input id="c_mobrake" type="checkbox" checked> Momentum is not braked</label>
-    <label class="chk"><input id="c_mofast" type="checkbox" checked> Momentum opens faster ground</label>
-    <label class="chk"><input id="c_lead" type="checkbox" checked> Room and sight for hazards at speed</label>
-    <label class="chk"><input id="c_shapes" type="checkbox" checked> More shapes (Cup, Fold, circles)</label>
+    <label class="chk"><input id="c_fpath" type="checkbox" checked> Dotted path at a fork</label>
     <label class="chk"><input id="c_mirror" type="checkbox" checked> Mirror bonus</label>
     <label class="chk">Heavy on the clock <select id="c_wheavy"><option value="1.5">Half as fast again</option><option value="1">No faster</option><option value="1.25">A quarter faster</option><option value="1.9">Nearly double</option></select></label>
-    <label class="chk"><input id="c_sfloat" type="checkbox" checked> Sword and torch float beside the ball</label>
     <label class="chk"><input id="c_lowg" type="checkbox" checked> Long low gravity</label>
-    <label class="chk"><input id="c_mx_bowl" type="checkbox" checked> Each town's own music</label>
-    <label class="chk"><input id="c_mx_pend" type="checkbox" checked> Pendulum bass note</label>
     <label class="chk"><input id="c_rod" type="checkbox" checked> Pendulum rod</label>
     <label>Challenge <output id="o_challenge"></output><input id="s_challenge" type="range" min="0.4" max="1.6" step="0.05"></label>
     <label>Upgrade life, minutes <output id="o_wear"></output><input id="s_wear" type="range" min="2" max="20" step="1"></label>
@@ -1137,11 +1102,13 @@ function createSim(seed,P,packs){
   // takes that course out of the line, the high road leaves it at the front; a course won at gold leaves the line.
   // P.courseOne (Tune: 'Courses wait in line' off) keeps only the latest town's course, as before.
   // The fork comes SOON after the town: the course is due FORK_SOON seconds after leaving and the dealer then deals the fork as its
-  // next card once that is safe (see next()), so the rider reaches the climb about 15 seconds after the shop closes. Not taken, it is
+  // next card once that is safe (see next()), so the rider reaches the climb about 9 seconds after the shop closes. Not taken, it is
   // due again FORK_AGAIN seconds on; so is the next in line once a course has been ridden. P.forkSlow (Tune: 'Quick course fork' off)
   // gives the old timing: due after 10 seconds but the fork must win the draw, and due again 50 seconds after a fork not taken (then it must win the draw again).
-  const FORK_SOON=8,FORK_AGAIN=40;
-  // Build 109: the eight seconds now follow every stop. townLeft only set them when the town left behind put a course of its own in line, so
+  // Build 117 (Justin, of the fork about 12 seconds after a stall: "It may be too long"): due after 3 seconds, not 8. Measured with the scripted riders
+  // (tests/soon1.js), the climb is reached 9 seconds after leaving at the middle, not 15, and never inside 5; 5 and 4 seconds both gave 12.
+  const FORK_SOON=3,FORK_AGAIN=40;
+  // Build 109: the wait (eight seconds then) now follows every stop. townLeft only set them when the town left behind put a course of its own in line, so
   // after the Pedlar's stop, or a town whose course is already gold, a course still owed from an earlier town could fork about two seconds
   // after the shop closed (tests/soon1.js caught it about one run in ten). The line in hold() below sets the same floor for any hold that ends.
   function townLeft(tk){const k=COURSES.findIndex(c=>c.town===tk);if(k<0||D.course||D.courseGold[COURSES[k].id]||!D.townSeen[tk])return;
@@ -2022,14 +1989,14 @@ function pin(){if(window.scrollY||window.scrollX||document.documentElement.scrol
 addEventListener('scroll',pin,{passive:true});addEventListener('orientationchange',()=>{setTimeout(pin,60);setTimeout(()=>{pin();resize()},400)});
 if(window.visualViewport){visualViewport.addEventListener('resize',()=>{pin();resize()});visualViewport.addEventListener('scroll',pin)}
 function viewInfo(){const v=window.visualViewport;return'view '+innerWidth+'x'+innerHeight+(v?', visible '+Math.round(v.width)+'x'+Math.round(v.height)+' at '+Math.round(v.offsetLeft)+','+Math.round(v.offsetTop)+' scale '+(+v.scale.toFixed(2)):'')+', scrolled '+Math.round(window.scrollX)+','+Math.round(window.scrollY)+(navigator.standalone?', home screen app':'')}
-function reset(){seed=(seed*31+11)%100000;sim=createSim(seed,P,SHAPE_PACKS);courseRoll(null);startIdx=0;camYo=sim.r.y-300;camW=0;pox=300;poy=0;echo.length=0;airChain='';fx.length=0;wfx.length=0;glyphs.length=0;scene=null;parts=null;seenPop=0;seenCombo=0;upsWas=0;if(noteUp||noteHold){noteHold=true;sim.hold(true)}}
+function reset(){const why=logWhy||'restart';logWhy='';logEnd(why);seed=(seed*31+11)%100000;sim=createSim(seed,P,SHAPE_PACKS);courseRoll(null);startIdx=0;camYo=sim.r.y-300;camW=0;pox=300;poy=0;echo.length=0;airChain='';fx.length=0;wfx.length=0;glyphs.length=0;scene=null;parts=null;seenPop=0;seenCombo=0;upsWas=0;if(noteUp||noteHold){noteHold=true;sim.hold(true)}if(started)logStart(why==='restart'?'restarted':'progress reset')}
 
 // ---- input: every touch is either a hold or a stroke, read from the direction of motion ----
 const LEASH=28,FOLLOW=16,ARROW=['→','↓','←','↑'],LET='RDLU';
 const wrap=a=>((a+180)%360+360)%360-180;
 const touches=new Map(),queue=[],echo=[];let cutFlag=false,jumpFlag=false,rushFlag=false,ultFlag=0,upFlag=0,buyFlag='',dragAcc=0,shown={chain:'',at:0},airChain='',started=false;
 const inp={heavy:false,holdMs:0,flat:false,hang:false,rheld:false,rd:-1,emits:[],jump:false,drag:0,ult:0,rush:false,up:0};
-function begin(){if(!started){started=true;document.getElementById('hint').hidden=true}}
+function begin(){if(!started){started=true;document.getElementById('hint').hidden=true;logStart('opened')}}
 // Build 112: what the thumbs really do. For every touch that drew two strokes or more in the air: which shape it came to, and how long each stroke
 // after the first took. Tune > Copy settings reports it, so the shapes can be judged by numbers from real thumbs as well as by feel.
 let seeFar=true,moTop=1;const SEE_FAR=2;
@@ -2039,7 +2006,6 @@ const thumbText=()=>Object.keys(thumbLog).sort().map(k=>{const o=thumbLog[k];ret
 function emit(t,d){t.stroke=true;t.le=performance.now();t.d=d;t.chain+=LET[d];queue.push({d,id:t.id,chain:t.chain,side:t.side});
   if(!t.ts){t.ts=[];t.air=!sim.r.on||(sim.r.onRail&&t.side==='R')}t.ts.push(t.le);
   if(t.x)burst(t.x,t.y,5+Math.round(9*heat),300,d*Math.PI/2,0.9,'k'+mode());
-  if(!sim.r.on)wStroke(d,t.side);
   if(t.side==='R'){shown={chain:t.chain,at:performance.now()};if(!sim.r.on||sim.r.jbuf>0||sim.r.onRail)airChain=t.chain}}
 function tdown(id,x,y){begin();ptTouch(x,y);const side=x<innerWidth/2?'L':'R';
   for(const[k,q]of touches)if(q.side===side&&k!==id){thumbNote(q);touches.delete(k)}        // one thumb a side. A touch whose lift was never reported (it happens on phones) must not linger: a stuck one held the ball flat on every jump
@@ -2275,11 +2241,11 @@ function shopTick(){const r=sim.r,now=performance.now();
   if(started&&r.time>25&&!shopQueued&&!(noteUp&&noteUp.kind==='shop')&&now-shopT>100000&&shopCan()){shopQueued=true;notes.push({key:'shop',kind:'shop',text:'',btn:null})}
   if(noteUp&&noteUp.kind==='shop'){if(shopSig!==r.coins+'|'+sim.shop().map(o=>o.key).join()+'|'+r.lv.join()+'|'+shopLine)shopDraw()}}
 function shopClose(){shopT=performance.now();shopQueued=false;if(shopFear){sim.fearDone();shopFear=false}const tk=shopTown;shopTown='';noteAck();afterShop(tk)}
-function noteAck(){if(!noteUp)return;if(noteUp.who==='herald'&&!isRumour(noteUp)&&sim.D.warned===1)sim.D.warned=2;noteUp=null;noteT=performance.now();tipEl.hidden=true;tipEl.style.bottom='';tipEl.style.top='';WM.aud=0;if(tipBtn){tipBtn.classList.remove('nudge');tipBtn=null}
+function noteAck(){if(!noteUp)return;if(noteUp.who==='herald'&&!isRumour(noteUp)&&sim.D.warned===1)sim.D.warned=2;noteUp=null;noteT=performance.now();tipEl.hidden=true;tipEl.style.bottom='';if(tipBtn){tipBtn.classList.remove('nudge');tipBtn=null}
   if(!(notes[0]&&notes[0].kind==='open')){noteHold=false;sim.hold(false)}}
-tipEl.addEventListener('pointerdown',e=>{if(e.target.tagName==='TEXTAREA'){e.stopPropagation();return}e.preventDefault();e.stopPropagation();sim.D.lastInput=sim.r.time;   // build 86: a tap on the shop or a speaker counts as a touch, so shopping or reading never drops the game into the pause
+tipEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sim.D.lastInput=sim.r.time;   // build 86: a tap on the shop or a speaker counts as a touch, so shopping or reading never drops the game into the pause
   
-  if(noteUp&&(noteUp.kind==='menu'||noteUp.kind==='sound'||noteUp.kind==='notes')){panelTap(e);return}
+  if(noteUp&&(noteUp.kind==='menu'||noteUp.kind==='sound')){panelTap(e);return}
   if(noteUp&&noteUp.kind==='shop'){shopTouch=performance.now();const b=e.target.closest('button');if(!b)return;if(b.dataset.go)shopClose();else shopTap(b);return}
   noteAck()});
 document.getElementById('c_tut').addEventListener('change',e=>{tutorial=e.target.checked;
@@ -2297,7 +2263,7 @@ function keyDir(d,on){
 }
 const KEYS={ArrowRight:0,ArrowDown:1,ArrowLeft:2,ArrowUp:3},LKEYS={KeyD:0,KeyS:1,KeyA:2,KeyW:3};
 addEventListener('keydown',e=>{
-  if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.repeat)return;
+  if(/INPUT/.test(e.target.tagName)||e.repeat)return;
   if(e.code==='ShiftLeft'||e.code==='KeyZ')keyHold(true);else if(e.code==='Space'){keyJump();e.preventDefault()}
   else if(e.code in LKEYS)keyLeft(LKEYS[e.code]);else if(e.code==='Digit1')ultFlag=1;else if(e.code==='Digit2')ultFlag=2;else if(e.code==='Digit3'||e.code==='KeyE')rushFlag=true;else if(e.code==='Digit4')upFlag=1;else if(e.code==='Digit5')upFlag=2;else if(e.code==='Digit6')upFlag=3;
   else if(e.code in KEYS){keyDir(KEYS[e.code],true);e.preventDefault()}});
@@ -2332,14 +2298,13 @@ document.getElementById('c_card').addEventListener('change',e=>showCard=e.target
 document.getElementById('c_dir').addEventListener('change',e=>showDir=e.target.checked);
 document.getElementById('c_scene').addEventListener('change',e=>{showScene=e.target.checked;scene=null;parts=null;FLD=null});
 document.getElementById('c_bg').addEventListener('change',e=>{bgMode=e.target.value;scene=null;parts=null;FLD=null});   // build 103: the Field, or the Lines of build 63
-document.getElementById('c_rate').addEventListener('change',e=>{P.rateWord=+e.target.value});document.getElementById('c_fmarks').addEventListener('change',e=>{fieldMarks=e.target.value});document.getElementById('c_frings').addEventListener('change',e=>{fieldRings=e.target.value});document.getElementById('c_floc').addEventListener('change',e=>{fieldByLoc=e.target.value==='1'});document.getElementById('c_bcam').addEventListener('change',e=>{bossCam=e.target.value});document.getElementById('c_pwsize').addEventListener('change',e=>setPw(+e.target.value));document.getElementById('c_flines').addEventListener('change',e=>{fieldPar=+e.target.value});document.getElementById('c_wheavy').addEventListener('change',e=>{P.clockHeavy=+e.target.value});   // build 107: what the count in the corner is called
+document.getElementById('c_bcam').addEventListener('change',e=>{bossCam=e.target.value});document.getElementById('c_wheavy').addEventListener('change',e=>{P.clockHeavy=+e.target.value});
 addEventListener('load',()=>{const sl=document.getElementById('s_field'),o=document.getElementById('o_field');sl.value=fieldRest;o.textContent=fieldRest;sl.addEventListener('input',()=>{fieldRest=+sl.value;o.textContent=sl.value})});
 {const el=document.getElementById('c_town');for(const k in sim.towns){const o=document.createElement('option');o.value=k;o.textContent=sim.towns[k].name.charAt(0)+sim.towns[k].name.slice(1).toLowerCase();el.appendChild(o)}
-  el.addEventListener('change',e=>{P.town=e.target.value});document.getElementById('c_threes').addEventListener('change',e=>{P.threes=e.target.checked})}   // builds 89/90, a test aid: the next town, and every one after, is the one chosen
+  el.addEventListener('change',e=>{P.town=e.target.value})}   // builds 89/90, a test aid: the next town, and every one after, is the one chosen
 document.getElementById('c_rod').addEventListener('change',e=>{showRod=e.target.checked});
-for(const[id,f]of[['c_tname',v=>showTName=v],['c_thead',v=>showTHead=v],['c_tline',v=>showTLine=v],['c_keep',v=>keepersOn=v],['c_lowg',v=>{P.lowgShort=!v}],['c_deff',v=>{P.effortOff=!v}],['c_pace',v=>{P.eff107=!v}],['c_plain',v=>{P.longPlain=!v}],['c_pedlar',v=>{P.pedlarWall=!v}],['c_shield',v=>shieldAlways=v],['c_sprice',v=>{P.shieldDear=!v}],['c_wclock',v=>{P.clockReal=!v}],['c_fresh',v=>setKeep(!v)],['c_fjump',v=>{P.forkLift=!v}],['c_mobrake',v=>{P.moBrake=!v}],['c_mofast',v=>{P.moFlat=!v}],['c_lead',v=>{P.leadFixed=!v;seeFar=v}],['c_shapes',v=>{P.shapes6=!v}],['c_mirror',v=>{P.mirrorOff=!v}],['c_sfloat',v=>swordFloat=v],['c_dtense',v=>{P.tenseOff=!v}],['c_dlull',v=>{P.lullOff=!v}],['c_tscore',v=>{P.townCoins=!v}],['c_tgate',v=>showGate=v],['c_quiet',v=>quietTalk=v],['c_torder',v=>{P.townDear=!v}],['c_cline',v=>{P.courseOne=!v}],['c_qfork',v=>{P.forkSlow=!v}],['c_fgentle',v=>fieldGentle=v],['c_fgrow',v=>fieldGrow=v],['c_fclock',v=>fieldClock=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
+for(const[id,f]of[['c_lowg',v=>{P.lowgShort=!v}],['c_pedlar',v=>{P.pedlarWall=!v}],['c_wclock',v=>{P.clockReal=!v}],['c_fresh',v=>setKeep(!v)],['c_fjump',v=>{P.forkLift=!v}],['c_fpath',v=>forkPath=v],['c_mirror',v=>{P.mirrorOff=!v}],['c_tgate',v=>showGate=v],['c_quiet',v=>quietTalk=v],['c_fclock',v=>fieldClock=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
 addEventListener('load',()=>{document.getElementById('c_snd').addEventListener('change',e=>{MOD.on=e.target.checked});document.getElementById('c_mus').addEventListener('change',e=>{MOD.musicOn=e.target.checked});
-  for(const[k,id]of MX)document.getElementById(id).addEventListener('change',e=>{MOD[k]=e.target.checked});
   for(const k of['music','sfx','tempo','bright','soft','echo']){const sl=document.getElementById('s_m_'+k),o=document.getElementById('o_m_'+k);sl.value=MOD[k];o.textContent=MOD[k];sl.addEventListener('input',()=>{MOD[k]=+sl.value;o.textContent=sl.value})}});
 document.getElementById('b_restart').onclick=reset;
 // RESET PROGRESS (build 95). Forgets everything kept between games: every course best and medal (so beaten courses and their towns come
@@ -2347,7 +2312,7 @@ document.getElementById('b_restart').onclick=reset;
 // the button for four seconds ('Tap again to erase'), the second does it and restarts the run. A page here cannot ask with a dialog.
 {const b=document.getElementById('b_wipe');let armed=0,tm=0;const idle=()=>{armed=0;b.textContent='Reset progress';b.style.background=''};
   b.onclick=()=>{clearTimeout(tm);if(!armed){armed=1;b.textContent='Tap again to erase';b.style.background='var(--gold,#f2c230)';tm=setTimeout(idle,4000);return}
-    SAVE={life:0,best:0,mins:0,courses:{},towns:{},told:{},story:0};storyI=0;for(const k in tipped)delete tipped[k];bk.fill(0);rate=0;hScore=0;hT=0;beltWas=0;beltFlash=null;courseShow=null;ghostRec=null;saveT=0;
+    logEnd('reset progress');logWhy='reset progress';SAVE={life:0,best:0,mins:0,courses:{},towns:{},told:{},story:0};storyI=0;for(const k in tipped)delete tipped[k];bk.fill(0);rate=0;hScore=0;hT=0;beltWas=0;beltFlash=null;courseShow=null;ghostRec=null;saveT=0;
     if(keepSave)try{localStorage.removeItem('shapeRider.v1')}catch(_){}          // build 112: with the game starting from the beginning, the old stored save is nobody's to erase
     reset();armed=0;b.style.background='';b.textContent='Progress erased';tm=setTimeout(idle,1600)}}
 // ---- the test bench ----
@@ -2371,11 +2336,30 @@ document.getElementById('b_bench').onclick=function(){
     out.push((f.length?'FAIL  ':'pass  ')+name+' ('+sim.cards[name].kind+')'+(f.length?': '+f.join(', '):'')+(b.falls?'   [busy rider fell '+b.falls+'x]':''));
     box.textContent='testing '+k+' of '+names.length+'...\n'+out.join('\n');setTimeout(one,10)})()};
 document.getElementById('bench').onclick=function(){this.hidden=true};
-document.getElementById('b_copy').onclick=function(){
+// ---------- THE TESTER'S LOG (build 117) ----------
+// Justin, 19 Dec 2026: "I played many times before I closed and reopened and reset the game many times. If the following report contains only stuff about
+// the most recent playthrough it does not reflect my actual experience." So every run (an opening, a Restart, a Reset progress) leaves one line that
+// outlives closing the game: the last 40, on this device under shapeRider.log, added to what Copy settings copies. It is a tool. Nothing in the game
+// reads it, a new build does not clear it, and Reset progress leaves it alone: the game itself still starts from the beginning every time.
+const LOGMAX=40;let LOG=[],logRun=null,logT=0,logWhy='',logPm=0;
+try{const q=JSON.parse(localStorage.getItem('shapeRider.log'));if(Array.isArray(q))LOG=q.filter(e=>e&&typeof e==='object'&&e.at).slice(-LOGMAX)}catch(e){}
+for(const e of LOG)if(!e.end)e.end='closed';                                    // a run still open when the page went away: the game was closed, or the page reloaded
+function logSave(){try{localStorage.setItem('shapeRider.log',JSON.stringify(LOG))}catch(e){}}
+function logStart(how){logPm=0;logRun={b:BUILD,at:Date.now(),how,v:innerWidth+'x'+innerHeight,s:0,m:0,best:0,mo:1,sc:0,co:0,f:0,h:0,bw:0,bn:0,tn:0,cr:0,gd:0,belt:'',x:1,in:'riding',end:''};LOG.push(logRun);if(LOG.length>LOGMAX)LOG.splice(0,LOG.length-LOGMAX);logNote()}
+function logNote(){const e=logRun;if(!e)return;const r=sim.r,D=sim.D;e.s=Math.round(r.time);e.m=+logPm.toFixed(1);e.mo=+e.mo.toFixed(2);e.sc=r.score;e.co=r.coins;e.f=r.falls;e.h=r.hits;e.bw=r.bossWins;e.bn=D.bossN;e.tn=Object.keys(D.townSeen).length;
+  let cr=0,gd=0;for(const c of sim.courses){const q=SAVE.courses[c.id];if(q){cr++;if(q.best>=c.medals[2])gd++}}e.cr=cr;e.gd=gd;e.belt=BELTS[beltOf(SAVE.life)][0];e.x=+r.pace.toFixed(2);
+  e.in=noteUp?(noteUp.kind==='shop'?'in a shop':noteUp.kind==='menu'||noteUp.kind==='sound'?'in the menu':'at a panel'):D.enc&&!D.enc.dead?'at a boss':D.course?'on a course':D.idle?'idle':'riding';logSave()}
+function logEnd(why){if(!logRun)return;logNote();logRun.end=why;logRun=null;logSave()}
+function logLine(e){const d=new Date(e.at),p2=n=>String(n).padStart(2,'0'),n=(v,k)=>(+v||0).toFixed(k);
+  return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+p2(d.getHours())+':'+p2(d.getMinutes())+', build '+e.b+', '+e.how+', view '+e.v+', '+n(e.s/60,1)+' min ('+n(e.m,1)+' played), best '+fmtN(+e.best||0)+', most x'+n(e.mo,2)+', style '+fmtN(+e.sc||0)+', coins '+(+e.co||0)+', belt '+e.belt+', towns '+(+e.tn||0)+', courses '+(+e.cr||0)+' ('+(+e.gd||0)+' gold), bosses '+(+e.bw||0)+' of '+(+e.bn||0)+', falls '+(+e.f||0)+', hits '+(+e.h||0)+', '+(e.end?'ended: '+e.end:'still open')+', '+e.in+', at x'+n(e.x,2)}
+addEventListener('pagehide',()=>logNote());document.addEventListener('visibilitychange',()=>{if(document.hidden)logNote()});   // the line is brought up to date as the game is put away
+function reportText(){logNote();
   const d=sim.D,ch=settingsChanged(),txt='build '+BUILD+', '+viewInfo()+', '+(ch.length?'changed from defaults: '+ch.join(', '):'all settings at defaults')+' | challenge '+P.challenge+', cycle '+P.cycle+', gravity '+P.g+', heavy '+P.heavy+', spring '+P.pop+', hold '+P.hold+', spin '+P.spin+', float '+P.float+', rail '+P.rail+
     ' | belt '+BELTS[beltOf(SAVE.life)][0]+', belt points '+Math.round(SAVE.life)+', minutes played '+SAVE.mins.toFixed(1)+', best per minute '+Math.round(SAVE.best)+', sound '+JSON.stringify(MOD)+
     ' | skill '+d.skill.toFixed(2)+', coins '+sim.r.coins+', style '+sim.r.score+', falls '+sim.r.falls+', hits '+sim.r.hits+', ultras '+sim.r.ults+', rushes '+sim.r.rushes+', loot '+sim.r.loots+', yo-yos '+sim.r.yos+' ('+sim.r.yoPts+' points), forks '+sim.r.forks+', boosts '+sim.r.pkGot+'/'+sim.r.pkAll+', grind tricks '+sim.r.grinds+', levels '+sim.r.lv.slice(1).join('/')+', time '+Math.round(sim.r.time)+'s'+
     ' | momentum x'+sim.r.pace.toFixed(2)+', most x'+moTop.toFixed(2)+' | thumbs in the air: '+thumbText();
+  return txt+'\nlog, newest last ('+LOG.length+(LOG.length===1?' run':' runs')+', the last '+LOGMAX+' are kept):\n'+LOG.map(logLine).join('\n')}
+document.getElementById('b_copy').onclick=function(){const txt=reportText();
   const done=m=>{this.textContent=m;setTimeout(()=>this.textContent='Copy settings',1400)};
   try{navigator.clipboard.writeText(txt).then(()=>done('Copied'),()=>done('Copy failed'))}catch(_){done('Copy failed')}
 };
@@ -2468,14 +2452,8 @@ const _=null,MUSIC={bpm:150,key:4,scale:[0,3,5,7,10],bars:[
   {root:3, chord:[3,7,10],  lead:[15,_,15,14,15,_,19,_,22,_,19,_,15,_,14,_]},
   {root:10,chord:[10,14,17],lead:[17,_,17,14,17,_,14,_,10,_,14,_,17,_,14,12]},
   {root:7, chord:[7,11,14], lead:[11,_,11,_,14,_,14,_,18,_,18,_,23,_,_,_]}]};
-const MOD={on:true,musicOn:true,music:0.5,sfx:0.7,tempo:1,bright:0.8,soft:0,echo:0.25,lift:0.3,mxIdle:true,mxTown:true,mxFill:true,mxDrive:true,mxBar:true,mxBowl:true,mxPend:true,mxWeight:true,mxStroke:true,mxAnswer:true},MOD0=Object.assign({},MOD);
-const MX=[['mxIdle','c_mx_idle'],['mxTown','c_mx_town'],['mxFill','c_mx_fill'],['mxDrive','c_mx_drive'],['mxBar','c_mx_bar'],['mxBowl','c_mx_bowl'],['mxPend','c_mx_pend'],['mxWeight','c_mx_weight'],['mxStroke','c_mx_stroke'],['mxAnswer','c_mx_answer']];   // build 84: the music test switches, one per change
+const MOD={on:true,musicOn:true,music:0.5,sfx:0.7,tempo:1,bright:0.8,soft:0,echo:0.25,lift:0.3,mxIdle:true,mxTown:true,mxFill:true,mxDrive:true,mxBar:true,mxBowl:true,mxPend:true},MOD0=Object.assign({},MOD);
 const AU={ctx:null,out:null,lp:null,dl:null,fb:null,mg:null,sg:null,nb:null,next:0,step:0,dens:0,made:0,sec:'idle',ks:0,dBar0:0,fillBar:-1,town:false,townBar:-1,leadEnd:0};
-// A driven voice (build 115): notes sent in are pushed through one soft clipper together, as strings through one amplifier, then
-// filtered to a speaker's range. k: how hard it is driven. lp: the top of the speaker. post: its level in the music. send: echo.
-function auDrive(c,k,lp,post,send){const i=c.createGain(),w=c.createWaveShaper(),f=c.createBiquadFilter(),h=c.createBiquadFilter(),o=c.createGain(),n=1024,cv=new Float32Array(n);
-  for(let j=0;j<n;j++){const x=j/(n-1)*2-1;cv[j]=Math.tanh(k*x)}w.curve=cv;w.oversample='2x';i.gain.value=1;f.type='lowpass';f.frequency.value=lp;h.type='highpass';h.frequency.value=110;o.gain.value=post;
-  i.connect(w);w.connect(f);f.connect(h);h.connect(o);o.connect(AU.mg);if(send){const e=c.createGain();e.gain.value=send;o.connect(e);e.connect(AU.ms)}return i}
 function auStart(){
   if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}
   try{const A=window.AudioContext||window.webkitAudioContext,c=AU.ctx=new A();
@@ -2484,7 +2462,6 @@ function auStart(){
     AU.dl=c.createDelay(1);AU.dl.delayTime.value=0.28;const fb=AU.fb=c.createGain();fb.gain.value=0.35;AU.dl.connect(fb);fb.connect(AU.dl);AU.dl.connect(AU.lp);
     AU.mg=c.createGain();AU.sg=c.createGain();AU.mg.connect(AU.lp);AU.sg.connect(AU.lp);
     AU.ms=c.createGain();AU.ss=c.createGain();AU.ms.connect(AU.dl);AU.ss.connect(AU.dl);          // each group's echo goes through its own tap, so switching a group off silences its echo too
-    AU.gt=auDrive(c,2.2,2600,0.115,0);AU.gl=auDrive(c,3,3400,0.075,0.2);                          // build 115: two driven voices for the weight music, rhythm and lead
     AU.nb=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=AU.nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     AU.next=c.currentTime+0.1}catch(e){AU.ctx=null}}
 addEventListener('pointerdown',auStart,true);addEventListener('keydown',auStart,true);
@@ -2537,110 +2514,15 @@ let mTown=false,swingAt=null,swingN=0;
 function swingNote(){const r=sim.r,pc=sim.pieces[r.pi],w=pc&&pc.swing;if(!w||swingAt===pc||r.x<w.xb)return;swingAt=pc;swingN++;
   if(!MOD.on||!MOD.mxPend||!sim.D.course||sim.D.course.state!=='run')return;const t=AU.ctx.currentTime,semi=swingN%2?0:8,f=261.63*Math.pow(2,(MUSIC.key+(AU.ks||0)+semi)/12-1);
   tone(AU.sg,{t,f,len:1.1,attack:0.004,slide:0,wave:'triangle',vol:0.5,bright:0.4,echo:0.35});tone(AU.sg,{t,f:f*2,len:0.5,attack:0.004,slide:0,wave:'sine',vol:0.16,bright:0.5,echo:0.35})}
-// ---------- THE WEIGHT MUSIC (build 115): a first sketch, behind Tune 'Music on the weight clock' ----------
-// The plan of docs/time-and-gravity.md (art plan, item 3) and the study of form in docs/ideas-bank.md, as original notes:
-//   The pulse is the hero's weight. On the Line the band plays. In the air it stops: one note hangs, and each trick stroke plays a
-//   note, so a combo is a riff the player wrote. The landing is the downbeat: the band comes back in on the next bar's first beat,
-//   wherever the bar had got to, so the rider's landings are the bar lines.
-//   The hook is in the bass, and it comes first. Resting, the world keeps the slow line Justin likes. Riding calm it is the bass hook
-//   alone; building, drums and a muted guitar join on the same hook; at a peak everyone is in, with a lead in octaves.
-//   A shuffle (three steps to a beat, played on the first and third), about 144 beats a minute.
-//   Heavy drives harder and lower: a drum on every beat and the bass an octave down. The tempo does not change.
-//   A clean landing is a call, and the band answers it with two short shouts. A collision takes the band away for a bar: red is the
-//   absence of music.
-// Towns keep the town music of build 84. Numbers are semitones above the key note, _ holds, '.' rests. None of it has been heard.
-const WM={on:false,step:0,next:0,lvl:0,out:false,airAt:0,acc:0,ans:0,ansV:0,hurtT:0,deg:5,heavy:false,bpm:144,aud:0,
-  hook:[[0,_,0,12,_,0,7,_,7,10,_,12],[-4,_,-4,8,_,-4,3,_,3,0,_,-2],[-2,_,-2,10,_,-2,5,_,5,2,_,0],[0,_,0,12,_,10,7,_,5,3,_,'.'],
-        [0,_,0,12,_,0,7,_,7,10,_,12],[3,_,3,15,_,3,10,_,10,7,_,5],[-2,_,-2,10,_,-2,5,_,5,2,_,0],[-5,_,-5,7,_,-5,-1,_,-1,2,_,'.']],
-  lead:[[19,_,_,17,_,15,_,_,12,_,_,'.'],[15,_,_,17,_,19,_,_,_,22,_,_],[22,_,_,19,_,17,_,_,14,_,_,'.'],[19,_,_,_,_,_,'.',_,_,12,_,15],
-        [24,_,_,22,_,19,_,_,15,_,_,'.'],[22,_,_,24,_,27,_,_,_,_,_,'.'],[26,_,_,24,_,22,_,_,17,_,_,'.'],[23,_,_,_,_,_,23,_,23,23,_,'.']]};
-const wFq=(semi,oct)=>261.63*Math.pow(2,(MUSIC.key+semi)/12+oct),wSpb=()=>60/(WM.bpm*MOD.tempo),wRoot=b=>{const q=WM.hook[b%WM.hook.length].find(v=>typeof v==='number');return q==null?0:q};   // a bar's chord stands on the first note of its hook
-function wChord(t,root,len,open,v){for(const q of[0,7,12])tone(AU.gt,{t,f:wFq(root+q,-1),len,attack:0.002,slide:0,wave:'sawtooth',vol:(open?0.5:0.42)*v,bright:open?0.75:0.3,echo:0})}
-function wStroke(d,side){if(!AU.ctx||!MOD.on||!MOD.musicOn||!MOD.mxWeight||!MOD.mxStroke||mTown)return;WM.deg=Math.max(0,Math.min(12,WM.deg+[1,-2,-1,2][d]));
-  const t=AU.ctx.currentTime;tone(AU.gl,{t,f:hz(WM.deg,side==='L'?-1:0),len:0.17,attack:0.002,slide:0,wave:'sawtooth',vol:0.42,bright:0.8,echo:0})}
-function wTick(c,dn,r){const now=c.currentTime,s=wSpb()/3,aud=WM.aud,on=aud?true:r.on;if(aud)dn=aud;   // aud: the note pad is playing the tune by itself (build 116)
-  if(!WM.on){WM.on=true;WM.out=false;WM.airAt=0;WM.step=Math.ceil(WM.step/12)*12;WM.next=now+0.05;WM.lvl=dn;AU.dl.delayTime.setTargetAtTime(0.28,now,0.3);AU.fb.gain.setTargetAtTime(0.35,now,0.3)}
-  WM.heavy=!aud&&r.on&&r.state===3;
-  if(on){WM.airAt=0;if(WM.out){WM.out=false;WM.acc=Math.max(0.3,Math.min(1,(now-WM.airT0)/1.2));WM.step=Math.ceil(WM.step/12)*12;WM.next=now+0.01;WM.lvl=dn}}   // the landing is the downbeat
-  else{if(!WM.airAt){WM.airAt=now;WM.deg=5}
-    if(!WM.out&&now-WM.airAt>0.12){WM.out=true;WM.airT0=WM.airAt;WM.ans=0;                                                  // in the air: the band stops, one note hangs
-      if(WM.lvl>0)tone(AU.mg,{t:now,f:wFq(wRoot(Math.floor(WM.step/12))+12,-1),len:1.5,attack:0.03,slide:0,wave:'triangle',vol:0.13,bright:0.5,echo:0.9})}}
-  if(WM.out){WM.next=now;return}
-  if(WM.next<now-0.2)WM.next=now+0.05;
-  while(WM.next<now+0.1){const st=WM.step,p=st%12,bar=Math.floor(st/12),b8=bar%8,HB=WM.hook[bar%WM.hook.length],LB=WM.lead[bar%WM.lead.length],t=WM.next,root=wRoot(bar),acc=WM.acc,hv=WM.heavy;WM.step++;WM.next+=s;
-    if(p===0){WM.lvl=dn;if(!acc)WM.ans=0}
-    const hurt=!aud&&t<WM.hurtT,lvl=hurt?Math.min(1,WM.lvl):WM.lvl,sh=p%3!==1;
-    if(lvl===0){if(p===0)tone(AU.mg,{t,f:wFq(MUSIC.bars[b8].root,MOD.mxIdle?-1:-2),len:wSpb()*2,attack:0.01,slide:0,wave:'triangle',vol:0.3,bright:0.5,echo:0});WM.acc=0;continue}
-    const h=HB[p];
-    if(typeof h==='number'){let k=1;while(p+k<12&&HB[p+k]===_)k++;const len=s*k*0.9;                                        // the hook, in the bass
-      tone(AU.mg,{t,f:wFq(h,-1),len,attack:0.004,slide:0,wave:'triangle',vol:0.34,bright:0.6,echo:0});
-      tone(AU.gt,{t,f:wFq(h,-1),len,attack:0.003,slide:0,wave:'sawtooth',vol:0.3,bright:0.36,echo:0});
-      if(hv)tone(AU.mg,{t,f:wFq(h,-2),len,attack:0.004,slide:0,wave:'triangle',vol:0.3,bright:0.5,echo:0})}
-    if(p===0&&acc){tone(AU.mg,{t,f:150,len:0.12,attack:0.001,slide:-24,wave:'sine',vol:0.46,bright:0.5,echo:0});                    // the landing: everyone in on the one
-      tone(AU.mg,{t,noise:1,f:6000,len:0.35+0.5*acc,attack:0.001,slide:-4,vol:0.05+0.08*acc,bright:1,echo:0.2});if(lvl>=2)wChord(t,root,s*2.6,true,1)}
-    if(hurt){if(p===0)WM.acc=0;continue}
-    if(lvl===1){if(p===3||p===9)tone(AU.mg,{t,noise:1,f:8000,len:0.02,attack:0.001,slide:0,vol:0.035,bright:1,echo:0});
-      if(hv&&p%3===0)tone(AU.mg,{t,f:150,len:0.08,attack:0.001,slide:-24,wave:'sine',vol:0.26,bright:0.5,echo:0})}
-    else{const fill=bar%4===3&&p>=9;
-      if((p===0&&!acc)||p===6||(hv&&p%3===0&&p!==0)||(p===11&&bar%2&&!fill))tone(AU.mg,{t,f:150,len:0.09,attack:0.001,slide:-24,wave:'sine',vol:0.42,bright:0.5,echo:0});   // kick
-      if(fill){if(p<11)tone(AU.mg,{t,noise:1,f:1700+500*(p-9),len:0.06,attack:0.001,slide:-6,vol:0.12+0.06*(p-9),bright:1,echo:0.05})}                                    // a short fill, then a gap before the one
-      else{if(p===3||p===9){tone(AU.mg,{t,noise:1,f:1900,len:0.1,attack:0.001,slide:-6,vol:0.18,bright:1,echo:0.1});
-          if(lvl>=3)tone(AU.mg,{t,noise:1,f:1200,len:0.05,attack:0.001,slide:0,vol:0.1,bright:1,echo:0.15})}                                                              // snare on 2 and 4; at a peak, hands too
-        if(sh)tone(AU.mg,{t,noise:1,f:8000,len:0.02,attack:0.001,slide:0,vol:p%3?0.03:0.05,bright:1,echo:0})}                                                             // the shuffle, on the hats
-      if(sh&&!fill){if(lvl>=3&&p===0){if(!acc)wChord(t,root,s*2.6,true,1)}else if(!(lvl>=3&&p===2)&&!(acc&&p<3))wChord(t,root,s*0.75,false,hv?1.15:1)}                    // the guitar: muted on the shuffle, open on the one at a peak
-      if(lvl>=3){const ld=LB[p];if(typeof ld==='number'){let k=1;while(p+k<12&&LB[p+k]===_)k++;const len=s*k*0.9;
-          tone(AU.gl,{t,f:wFq(ld,-1),len,attack:0.003,slide:0,wave:'sawtooth',vol:0.4,bright:0.8,echo:0});tone(AU.gl,{t,f:wFq(ld,0),len,attack:0.003,slide:0,wave:'sawtooth',vol:0.26,bright:0.8,echo:0})}}}   // the lead, in octaves
-    if(WM.ans>0&&MOD.mxAnswer&&(p===3||p===5)){WM.ans--;const v=WM.ansV;                                                                           // the answer to a clean landing: two shouts
-      for(const[q,dt]of[[12,1.004],[19,0.996],[24,1.003]])tone(AU.mg,{t,f:wFq(root+q,-1)*dt,len:s*1.3,attack:0.004,slide:0,wave:'square',vol:0.05*v,bright:0.8,echo:0.35});
-      tone(AU.mg,{t,noise:1,f:1300,len:0.05,attack:0.001,slide:0,vol:0.1*v,bright:1,echo:0.15})}
-    if(p===2)WM.acc=0}}
-// ---------- THE MUSIC NOTE PAD (build 116): Menu > Notes ----------
-// Justin is a guitarist and means to write the game's music himself. This is the page he writes it on, in the game, so a bar can be typed and
-// heard at once. One line is one bar of twelve steps (a shuffle: three steps to a beat). A number is a note, counted in semitones above the key
-// note the way frets count up a string (0 the key note, 12 its octave, -5 the fourth below); - holds the note before it; . is a rest.
-// 'hook' is the bass line and 'lead' the line in octaves on top; each may be 1 to 16 bars and goes round. The band (drums, muted guitar, the
-// answer, the hanging note) builds itself on the first note of each hook bar. Kept on this device until the next build, like sound edits.
-const KEYN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];let wpText=null;
-function wText(){const row=b=>b.map(v=>v===_?'-':v).join(' ');return'key '+KEYN[MUSIC.key]+'\ntempo '+WM.bpm+'\nhook\n'+WM.hook.map(row).join('\n')+'\nlead\n'+WM.lead.map(row).join('\n')}
-function wParse(txt){const out={bpm:WM.bpm,key:MUSIC.key,hook:[],lead:[]};let part=null,n=0;
-  for(const raw of String(txt).split('\n')){n++;const ln=raw.trim();if(!ln)continue;const w=ln.split(/\s+/);
-    if(/^tempo$/i.test(w[0])){const v=+w[1];if(!(v>=60&&v<=240))return'line '+n+': tempo is 60 to 240';out.bpm=v;continue}
-    if(/^key$/i.test(w[0])){const k=KEYN.indexOf((w[1]||'').toUpperCase());if(k<0)return'line '+n+': key is C to B';out.key=k;continue}
-    if(/^(hook|lead)$/i.test(w[0])&&w.length===1){part=w[0].toLowerCase();continue}
-    if(/^music$/i.test(ln))continue;
-    if(!part)return'line '+n+': write hook or lead first';
-    if(w.length!==12)return'line '+n+': '+w.length+' steps, a bar has 12';
-    const bar=[];for(const t of w){if(t==='-')bar.push(_);else if(t==='.')bar.push('.');else if(/^-?\d+$/.test(t)&&Math.abs(+t)<=36)bar.push(+t);else return'line '+n+': '+t+' ?'}
-    if(out[part].length>=16)return'line '+n+': 16 bars at most';out[part].push(bar)}
-  if(!out.hook.length)return'the hook has no bars';if(!out.lead.length)out.lead=[['.',_,_,_,_,_,_,_,_,_,_,_]];return out}
-function wApply(o){WM.bpm=o.bpm;MUSIC.key=o.key;WM.hook=o.hook;WM.lead=o.lead}
-const WTEXT0=wText();
-function wpDraw(msg){tipEl.textContent=msg||'MUSIC NOTES';tipEl.style.bottom='auto';tipEl.style.top='6px';const w=document.createElement('div');w.className='ed';
-  const ta=document.createElement('textarea');ta.spellcheck=false;ta.autocapitalize='off';ta.value=wpText!=null?wpText:wText();ta.addEventListener('input',()=>{wpText=ta.value});
-  const col=document.createElement('div');col.className='col';
-  for(const[k,t,hot]of[['hook','hear hook',0],['all','hear all',0],['stop','stop',0],['reset','reset',0],['share','copy',0],['go','done',1]]){const b=document.createElement('button');b.dataset.w=k;b.textContent=t;if(hot)b.className='hot';col.appendChild(b)}
-  w.appendChild(ta);w.appendChild(col);tipEl.appendChild(w)}
-function wpTake(ta){const o=wParse(ta.value);if(typeof o==='string'){WM.aud=0;tipEl.firstChild.textContent=o;return false}                 // only notes that read cleanly are played and kept
-  wApply(o);wpText=ta.value;try{if(wText()===WTEXT0)localStorage.removeItem('shapeRider.music');else localStorage.setItem('shapeRider.music',wpText)}catch(_){}
-  tipEl.firstChild.textContent='MUSIC NOTES';return true}
-function wpTap(b){const k=b.dataset.w,ta=tipEl.querySelector('textarea');
-  if(k==='go'){if(wpTake(ta))noteAck();return}
-  if(k==='stop'){WM.aud=0;return}
-  if(k==='reset'){wApply(wParse(WTEXT0));wpText=null;WM.aud=0;try{localStorage.removeItem('shapeRider.music')}catch(_){}return wpDraw()}
-  if(k==='share'){const line='MUSIC\n'+ta.value;const ok=()=>{b.textContent='copied'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(line).then(ok,()=>{b.textContent='copy failed'});else b.textContent='copy failed';window.shareLine=line;return}
-  if(!wpTake(ta))return;auStart();WM.aud=k==='hook'?1:3;WM.on=false;WM.step=0}
 function auTick(){
   const c=AU.ctx;if(!c)return;const D=sim.D,r=sim.r,pa=sim.pace(),I=D.I;swingNote();
   const mOn=MOD.on&&MOD.musicOn;AU.mg.gain.value=mOn?MOD.music*0.6:0;AU.ms.gain.value=mOn?1:0;AU.sg.gain.value=MOD.on?MOD.sfx:0;AU.ss.gain.value=MOD.on?1:0;AU.lp.frequency.value=500+Math.pow(Math.min(1,MOD.bright+MOD.lift*0.5*I),2)*9000;
-  if(noteUp&&noteUp.kind==='notes'&&!WM.aud){WM.on=false;AU.step=Math.ceil(AU.step/16)*16;AU.next=c.currentTime+0.05;return}   // the note pad: quiet to write in, until a 'hear' is pressed
   let dn=D.idle?0:pa.phase==='peak'?3:pa.phase==='build'?2:1;if(!D.idle&&pa.next&&(pa.next.phase==='peak'||pa.next.phase==='finale')&&pa.next.eta<2.5)dn=3;
   // the town: from the moment the wall is behind you until the game lets go of the resting ground
   const held=D.textHold&&D.stop&&D.stop.bar==='guard',wall=held&&sim.ents.find(e=>e.kind==='townwall');
   if(!held)mTown=false;else if(!mTown&&wall&&r.x>wall.x+20){mTown=true;if(MOD.mxFill)AU.fillBar=Math.floor(AU.step/16)+(AU.step%16?1:0);AU.townBar=Math.max(AU.fillBar,Math.floor(AU.step/16))+1}
   const tgt=mTown&&MOD.mxTown?'town':['idle','relax','build','peak'][dn];
-  if(!mOn){AU.next=c.currentTime+0.05;AU.sec=tgt;AU.dens=dn;AU.ks=MOD.mxDrive&&tgt==='peak'?2:0;WM.on=false;return}
-  if(WM.aud||(MOD.mxWeight&&tgt!=='town')){wTick(c,dn,r);AU.sec='idle';AU.dens=dn;AU.ks=0;AU.step=Math.ceil(AU.step/16)*16;AU.next=c.currentTime+0.05;return}   // build 115: outside towns, the weight music; the older music waits on a bar line
-  WM.on=false;
+  if(!mOn){AU.next=c.currentTime+0.05;AU.sec=tgt;AU.dens=dn;AU.ks=MOD.mxDrive&&tgt==='peak'?2:0;return}
   if(AU.next<c.currentTime-0.2){const lost=Math.ceil((c.currentTime+0.05-AU.next)/(60/(MUSIC.bpm*MOD.tempo)/4));AU.step+=lost;AU.next+=lost*60/(MUSIC.bpm*MOD.tempo)/4}   // behind after a stall: skip ahead in time, keeping the bar lines where they were
   while(AU.next<c.currentTime+0.15){const st=AU.step,p=st%16,bar=Math.floor(st/16),t=AU.next;
     if(!MOD.mxBar||p===0){if(tgt!==AU.sec&&!(tgt==='town'&&bar<AU.townBar)){const was=AU.sec;AU.sec=tgt;
@@ -2693,11 +2575,11 @@ function auTick(){
 let sSh=-9,sBoss=0,sWins=0,sPopN=0,sHits=0,sFalls=0,sOn=true,sLoot=false,sUlt=false,sRush=false,sCombo=0,sPop=0,sCharge=0,sUps=0;
 function auEvents(r){
   if(r.hits<sHits||r.falls<sFalls||r.comboN<sCombo){sHits=r.hits;sFalls=r.falls;sCombo=r.comboN;sPop=r.popN;sUps=r.ups}
-  if(r.hits>sHits){sHits=r.hits;sfx('hit');buzz(40);if(AU.ctx)WM.hurtT=AU.ctx.currentTime+4*wSpb()}
+  if(r.hits>sHits){sHits=r.hits;sfx('hit');buzz(40)}
   if(r.falls>sFalls){sFalls=r.falls;sfx('fall');buzz(60)}
   if(sOn&&!r.on&&r.vy<-180)sfx('jump');sOn=r.on;
   if(r.popN!==sPop){sPop=r.popN;if(r.pop&&r.pop.n!==sPopN)sfx('trick',{n:r.pop.n-1});sPopN=r.pop?r.pop.n:0}
-  if(r.comboN!==sCombo){sCombo=r.comboN;if(r.combo){if(r.on&&!r.combo.grade&&MOD.mxAnswer){WM.ans=2;WM.ansV=Math.max(0.4,Math.min(1,r.combo.pts/1500))}sfx(r.combo.grade?'rough':'land',{n:Math.min(6,r.combo.pts/400|0)});buzz(r.combo.grade?25:12)}}
+  if(r.comboN!==sCombo){sCombo=r.comboN;if(r.combo){sfx(r.combo.grade?'rough':'land',{n:Math.min(6,r.combo.pts/400|0)});buzz(r.combo.grade?25:12)}}
   if(!!r.ult!==sUlt){sUlt=!!r.ult;if(sUlt)sfx('power')}
   if((r.rush>0)!==sRush){sRush=r.rush>0;if(sRush)sfx('rush')}
   const ln=!!(r.loot&&r.loot.done);if(ln&&!sLoot)sfx('loot',{n:r.loot.rar*2});sLoot=ln;
@@ -2721,26 +2603,25 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // points, best per minute, course bests) is not a setting and is kept until "Reset progress" in Tune (build 95) erases it. "Reset to defaults" in Tune puts every setting back mid-game.
 // BUILD is the one place the page keeps its build number (build 100): the Tune label and bug reports read it. tests/build1.js fails
 // if README.md disagrees or docs/builds has no note for it.
-const BUILD=116;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.removeItem('shapeRider.music');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
-try{const t=localStorage.getItem('shapeRider.music');if(t){const o=wParse(t);if(typeof o!=='string'){wApply(o);wpText=t}}}catch(e){}
+const BUILD=117;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.removeItem('shapeRider.music');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
-  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(!showTName)out.push('town name off');if(!showTHead)out.push('town header off');if(!showTLine)out.push('course line off');if(!keepersOn)out.push('keepers off');if(P.lowgShort)out.push('short low gravity');if(P.effortOff)out.push('director ignores effort');if(P.eff107)out.push('calm as build 107');if(P.longPlain)out.push('long plain runs');if(P.pedlarWall)out.push('pedlar behind a wall');if(!shieldAlways)out.push('shield 80%');if(!swordFloat)out.push('sword and torch on the body');if(fieldMarks!=='none')out.push('field marks '+fieldMarks);if(fieldRings!=='off')out.push('rings '+fieldRings);if(fieldByLoc)out.push('field by region');if(bossCam!=='gentle')out.push('boss camera '+bossCam);if(pwSize!==1.3)out.push('power buttons x'+pwSize);if(P.forkLift)out.push('lifted onto a road from below');if(fieldPar!==0.15)out.push('field lines x'+fieldPar);if(P.shieldDear)out.push('shields 300, 900');if(P.clockReal)out.push('real clock');if(keepSave)out.push('carries on from the stored save');if(P.moBrake)out.push('momentum braked');if(P.moFlat)out.push('no faster ground');if(P.leadFixed)out.push('hazard room fixed');if(P.shapes6)out.push('six shapes');if(P.mirrorOff)out.push('no mirror bonus');if(P.clockHeavy!=null&&P.clockHeavy!==1.5)out.push('heavy on the clock x'+P.clockHeavy);if(P.tenseOff)out.push('no long breath');if(P.lullOff)out.push('no offer after a lull');if(P.rateWord)out.push(P.rateWord===1?'count in quoted minutes':'count per minute');if(P.townCoins)out.push('towns by coins');if(!showGate)out.push('gate hidden');if(!quietTalk)out.push('speakers any time');if(P.townDear)out.push('towns dearest first');if(P.courseOne)out.push('one owed course');if(P.forkSlow)out.push('slow course fork');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldGrow)out.push('field does not grow');if(!fieldGentle)out.push('field not gentle');if(!fieldClock)out.push('steady clocks');
-  if((document.body.dataset.lay||'A')!=='A')out.push('buttons '+document.body.dataset.lay);const n=soundsEdited();if(n)out.push(n+' sounds edited');if(wText()!==WTEXT0)out.push('music notes edited');return out}
+  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(P.lowgShort)out.push('short low gravity');if(P.pedlarWall)out.push('pedlar behind a wall');if(bossCam!=='gentle')out.push('boss camera '+bossCam);if(P.forkLift)out.push('lifted onto a road from below');if(!forkPath)out.push('no dotted path at a fork');if(P.clockReal)out.push('real clock');if(keepSave)out.push('carries on from the stored save');if(P.mirrorOff)out.push('no mirror bonus');if(P.clockHeavy!=null&&P.clockHeavy!==1.5)out.push('heavy on the clock x'+P.clockHeavy);if(!showGate)out.push('gate hidden');if(!quietTalk)out.push('speakers any time');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldClock)out.push('steady clocks');if(!showRod)out.push('pendulum rod off');if(P.town)out.push('next town '+P.town);
+  if((document.body.dataset.lay||'A')!=='A')out.push('buttons '+document.body.dataset.lay);const n=soundsEdited();if(n)out.push(n+' sounds edited');return out}
 function resetDefaults(){
   for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail']){P[k]=DEF[k];document.getElementById('s_'+k).value=DEF[k];document.getElementById('o_'+k).textContent=DEF[k]}
   Object.assign(MOD,MOD0);for(const k of['music','sfx','tempo','bright','soft','echo']){document.getElementById('s_m_'+k).value=MOD[k];document.getElementById('o_m_'+k).textContent=MOD[k]}
   for(const k in SOUNDS0)Object.assign(SOUNDS[k],JSON.parse(JSON.stringify(SOUNDS0[k])));try{localStorage.removeItem('shapeRider.sounds')}catch(_){}
-  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_tname',true],['c_thead',true],['c_tline',true],['c_keep',true],['c_lowg',true],['c_deff',true],['c_pace',true],['c_plain',true],['c_pedlar',true],['c_shield',true],['c_sprice',true],['c_wclock',true],['c_fresh',true],['c_fjump',true],['c_mobrake',true],['c_mofast',true],['c_lead',true],['c_shapes',true],['c_mirror',true],['c_sfloat',true],['c_dtense',true],['c_dlull',true],['c_tscore',true],['c_tgate',true],['c_quiet',true],['c_torder',true],['c_cline',true],['c_qfork',true],['c_fgentle',true],['c_fgrow',true],['c_fclock',true]].concat(MX.map(([k,id])=>[id,MOD0[k]]))){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
-  {const sr=document.getElementById('c_rate');sr.value='0';P.rateWord=0;document.getElementById('c_fmarks').value='none';fieldMarks='none';document.getElementById('c_frings').value='off';fieldRings='off';document.getElementById('c_floc').value='0';fieldByLoc=false;document.getElementById('c_bcam').value='gentle';bossCam='gentle';document.getElementById('c_pwsize').value='1.3';setPw(1.3);document.getElementById('c_flines').value='0.15';fieldPar=0.15;document.getElementById('c_wheavy').value='1.5';P.clockHeavy=1.5;const sb=document.getElementById('c_bg');if(sb.value!=='field'){sb.value='field';sb.dispatchEvent(new Event('change'))}const sl=document.getElementById('s_field');fieldRest=0.15;sl.value=0.15;document.getElementById('o_field').textContent=0.15}
+  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_lowg',true],['c_pedlar',true],['c_wclock',true],['c_fresh',true],['c_fjump',true],['c_fpath',true],['c_mirror',true],['c_tgate',true],['c_quiet',true],['c_fclock',true],['c_rod',true]]){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
+  {document.getElementById('c_bcam').value='gentle';bossCam='gentle';document.getElementById('c_wheavy').value='1.5';P.clockHeavy=1.5;document.getElementById('c_town').value='';P.town='';const sb=document.getElementById('c_bg');if(sb.value!=='field'){sb.value='field';sb.dispatchEvent(new Event('change'))}const sl=document.getElementById('s_field');fieldRest=0.15;sl.value=0.15;document.getElementById('o_field').textContent=0.15}
   setLay('A');const b=document.getElementById('b_defaults');b.textContent='Defaults restored';setTimeout(()=>b.textContent='Reset to defaults',1400)}
 document.getElementById('b_defaults').onclick=resetDefaults;
 function panelOpen(kind){if(PT)return;auStart();
   if(noteUp){if(noteUp.kind==='shop'){shopQueued=false;shopT=performance.now()}else if(noteUp.kind==='tip'||noteUp.kind==='open'||noteUp.kind==='story')notes.unshift(noteUp)}
   noteUp={kind,btn:null};noteHold=true;sim.hold(true);tipEl.hidden=false;tipEl.style.bottom='12px';if(kind==='sound'){edSound=SOUNDS[lastSound]?lastSound:'coin';edDraw()}else menuDraw()}
 function menuDraw(){tipEl.textContent='MENU';const row=document.createElement('div');row.className='row';
-  for(const[k,t]of[['ed','<b>Sounds</b>edit'],['wp','<b>Notes</b>write'],['snd','<b>Music</b>'+(MOD.musicOn?'on':'off')],['tut','<b>Story</b>'+(tutorial?'on':'off')],['go','<b>ride on</b>']]){const b=document.createElement('button');b.dataset.m=k;b.innerHTML=t;if(k==='go')b.className='go';row.appendChild(b)}tipEl.appendChild(row)}
+  for(const[k,t]of[['ed','<b>Sounds</b>edit'],['snd','<b>Music</b>'+(MOD.musicOn?'on':'off')],['tut','<b>Story</b>'+(tutorial?'on':'off')],['go','<b>ride on</b>']]){const b=document.createElement('button');b.dataset.m=k;b.innerHTML=t;if(k==='go')b.className='go';row.appendChild(b)}tipEl.appendChild(row)}
 function edDraw(){const q=SOUNDS[edSound],pr=PAIRS[edPair];tipEl.textContent='SOUND: '+edSound;const w=document.createElement('div');w.className='ed';
   const pad=document.createElement('div');pad.className='pad';pad.innerHTML='<i></i><u style="left:4px;bottom:2px">'+pr[0]+' &gt;</u><u style="left:4px;top:2px">^ '+pr[1]+'</u>';
   const dot=pad.firstChild,put=()=>{dot.style.left=(c01(ED[pr[0]].get(q))*100)+'%';dot.style.top=((1-c01(ED[pr[1]].get(q)))*100)+'%'};put();
@@ -2753,8 +2634,6 @@ function edDraw(){const q=SOUNDS[edSound],pr=PAIRS[edPair];tipEl.textContent='SO
   w.appendChild(pad);w.appendChild(col);tipEl.appendChild(w)}
 function panelTap(e){const b=e.target.closest('button');if(!b)return;const m=b.dataset.m,k=b.dataset.e;
   if(m==='go'||k==='go')return noteAck();
-  if(b.dataset.w)return wpTap(b);
-  if(m==='wp'){noteUp.kind='notes';return wpDraw()}
   if(m==='ed'){noteUp.kind='sound';edSound=SOUNDS[lastSound]?lastSound:'coin';return edDraw()}
   if(m==='snd'){MOD.musicOn=!MOD.musicOn;document.getElementById('c_mus').checked=MOD.musicOn;return menuDraw()}
   if(m==='tut'){const c=document.getElementById('c_tut');c.checked=!c.checked;c.dispatchEvent(new Event('change'));return menuDraw()}
@@ -2762,7 +2641,7 @@ function panelTap(e){const b=e.target.closest('button');if(!b)return;const m=b.d
   if(k==='pair'){edPair=(edPair+1)%PAIRS.length;return edDraw()}
   if(k==='reset'){Object.assign(SOUNDS[edSound],JSON.parse(JSON.stringify(SOUNDS0[edSound])));try{localStorage.setItem('shapeRider.sounds',JSON.stringify(SOUNDS))}catch(_){}edDraw();return sfx(edSound,{pv:1})}
   if(k==='share'){const line='SOUND '+edSound+' '+JSON.stringify(SOUNDS[edSound]);const ok=()=>{b.textContent='copied'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(line).then(ok,()=>{b.textContent='copy failed'});else b.textContent='copy failed';window.shareLine=line}}
-addEventListener('load',()=>{const mb=document.getElementById('b_menu');mb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(noteUp&&(noteUp.kind==='menu'||noteUp.kind==='sound'||noteUp.kind==='notes'))noteAck();else panelOpen('menu')})});
+addEventListener('load',()=>{const mb=document.getElementById('b_menu');mb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(noteUp&&(noteUp.kind==='menu'||noteUp.kind==='sound'))noteAck();else panelOpen('menu')})});
 // ---------- coins that fly home, and the honours ----------
 let npcW=null,swordFloat=true,swF=null;const flyers=[],rings=[];
 // the sky takes the colour of the region under the rider, slowly, so a new region is felt before it is noticed
@@ -3110,7 +2989,7 @@ function honour(dt){
   const r=sim.r;if(r.score<hScore){hScore=r.score;bk.fill(0)}const gain=r.score-hScore;hScore=r.score;
   if(gain>0){SAVE.life+=gain;bk[0]+=gain}r.best=SAVE.best;
   if(!sim.D.idle){hT+=dt;SAVE.mins+=dt/60;if(hT>=1){hT-=1;bk.pop();bk.unshift(0)}}
-  if(r.pace>moTop)moTop=r.pace;rate=Math.round(r.rate);if(rate>SAVE.best)SAVE.best=rate;                                                     // build 106: the sim keeps the rate now (it opens towns), so the number shown is the number that counts
+  if(r.pace>moTop)moTop=r.pace;rate=Math.round(r.rate);if(rate>SAVE.best)SAVE.best=rate;if(logRun){if(rate>logRun.best)logRun.best=rate;if(r.pace>logRun.mo)logRun.mo=r.pace;if(!sim.D.idle)logPm+=dt/60;if((logT-=dt)<=0){logT=5;logNote()}}                                                     // build 106: the sim keeps the rate now (it opens towns), so the number shown is the number that counts
   const b=beltOf(SAVE.life);if(b>beltWas){beltWas=b;beltFlash={t:performance.now(),i:b};sfx('belt');buzz(80);saveT=0}
   if((saveT-=dt)<=0){saveT=5;if(keepSave)try{localStorage.setItem('shapeRider.v1',JSON.stringify({life:Math.round(SAVE.life),best:Math.round(SAVE.best),mins:+SAVE.mins.toFixed(2),courses:SAVE.courses,told:SAVE.told,story:SAVE.story||0}))}catch(e){}}}
 function beltChip(x,y,w,h,i){ctx.fillStyle=BELTS[i][1];ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(x,y,w,h);ctx.fill();ctx.stroke();
@@ -3154,6 +3033,165 @@ function fxStep(dt){
 }
 function crate(s2,colr){ctx.fillStyle=colr;ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.beginPath();ctx.rect(-s2,-s2,s2*2,s2*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-s2,-s2*0.25);ctx.lineTo(s2,-s2*0.25);ctx.moveTo(0,-s2);ctx.lineTo(0,s2);ctx.stroke()}
 let frameNo=0,bossK=0,bossSky=null;
+// ===== THE FORK PATH (build 117) =====
+// Justin, 19 Dec 2026, on the fork: "project your path with a faint orange dotted line showing your current trajectory on approach to
+// the track fork." From FP_T seconds before the branch point (by time at the rider's present speed, never by distance, so a rider with
+// momentum gets the same warning) until the road is chosen, a faint dotted line shows where the rider is going AS THINGS STAND: on the
+// ground, along the road they stay on if they do nothing; in the air, down the arc of this flight to where it lands, and on along that
+// road. Change the fall (heavy, float) and the arc follows at once.
+//   - It is the path of the ball's centre, so on the ground it runs beside the Line (above it, or below when riding underneath), never
+//     on it and never as ground under it. It is drawn before the Line, the coins, the hazards and the rider, so it hides none of them.
+//   - The dots sit at fixed places in the world (multiples of their spacing), so they never crawl or march. They only move up and down
+//     when the path itself changes. Nothing pulses. It fades in and out over FP_FADE seconds, and each dot fades as the rider reaches it.
+//   - The orange (FP_COL) is 36 degrees of hue from hazard red and lighter than it, and it is not the gold of coins, rails or boosts.
+// HOW IT KNOWS. fpTrace() rides ahead by the game's own rules, copied line for line from the simulation (the part between the SIM-START
+// and SIM-END marks, which this does not touch), in the game's own steps of 1/120 s and in the same order, so a rider who touches nothing
+// goes exactly where it said, to the last decimal: step() for the order of things, ride() for the ground (slope, heavy, friction, the
+// crawl, RUSH, a spike in the way, a crest that throws, a lip, a leap already asked for, the next piece and which of its roads, the
+// crossing rule of a fork, letting go underneath with heavy held), launch(), fly() for the air (gravity by heavy, float and hang, air
+// drag, landing only from above, the grab from below while floating, the scrape onto a ledge), land() and pay() for what a plain landing
+// does to speed and momentum, and commitFork() for which road is the rider's at the commit point. Never more than FP_CAP steps.
+// tests/path1.js rides hundreds of forks hands-off and checks the road, the landing and the commit point foretold against what happened:
+// if the simulation's rules change, change them here too, and that test will say so.
+// WHAT IT WILL NOT GUESS (then the line fades out and nothing is drawn): curved track (a loop, a drop, a zig) on the way, a gap the game
+// may carry the rider over, a fall off the Line, a commit point more than FP_CAP steps away, a flight that passes within reach of a
+// creature or a loot box, and a leap that follows a stretch whose speed cannot be known ahead: a landing with tricks in it (clean, rough
+// or crashed, and what the tricks pay back, are settled only at touchdown), a power, a rail (its balance is chance), a creature or a
+// loot box met on the ground. Such a stretch is still drawn, since the road it follows is certain; only a leap after it is not.
+// Thickets and webs stand still and have simple rules, so they are foreseen like spikes; every other creature is only steered clear of.
+// Tune, "Dotted path at a fork" (forkPath): off, nothing is drawn and nothing is worked out. forkPathNow is what it thinks at this moment,
+// for tests. FP_T, the colour, the strength and the size are Claude's choices, not yet played.
+let forkPath=true;
+const FP_T=3,FP_FADE=0.35,FP_COL='#f5821f',FP_ALPHA=0.6,FP_DOT=1.8,FP_GAP=24,FP_OFF=20,FP_NEAR=16,FP_N=128,FP_CAP=1500;   // FP_T, FP_FADE: seconds. FP_DOT: a dot's radius in CSS px. FP_GAP: world px between dots at the closest zoom. FP_OFF: how far the ball's centre rides from the Line. FP_CAP: steps of 1/120 s
+const forkPathNow={a:0,n:0,known:false,road:-1,high:null,why:'',fork:-1,air:false,land:false,lx:0,ly:0,ln:0,cn:-1,cx:0,sure:false,steps:0};   // a: how much of it shows (0 to 1). n: dots drawn this frame. known: a road is foretold. road: which (0 or 1 in the fork's tracks). high: it is the upper one. why: what stopped it being told. land, lx, ly, ln: the present flight comes down there, after ln steps. cn, cx: the road is chosen after cn steps, at cx. sure: nothing on the way had a speed that could not be known
+let fpSim=null,fpP=null,fpA=0,fpN=0,fpN2=0,fpS=FP_GAP,fpEnd=0,fpEnd2=0,fpX=new Float32Array(FP_N),fpY=new Float32Array(FP_N),fpX2=new Float32Array(FP_N),fpY2=new Float32Array(FP_N);
+const fpE=[],fpL=[];                                                                      // the creatures and the loot boxes ahead, looked up once a trace (the same few slots are used again every time)
+function fpClear(){const o=forkPathNow;fpP=null;fpA=0;fpN=0;o.a=0;o.n=0;o.known=false;o.road=-1;o.high=null;o.why='';o.fork=-1}
+function fpCurve(t,x){const DX=sim.DX,y=t.y,n=t.n,f=Math.max(0,Math.min(n-1e-6,(x-t.x0)/DX)),i=f|0,a=f-i,j=Math.max(1,Math.min(n-1,i)),k=Math.max(1,Math.min(n-1,i+1));   // the sim's tC(): how sharply the Line bends
+  return(y[j+1]-2*y[j]+y[j-1])/(DX*DX)*(1-a)+(y[k+1]-2*y[k]+y[k-1])/(DX*DX)*a}
+// The ride ahead. Fills fpX2/fpY2 with a dot at every multiple of S between xLo and xHi and returns the road the rider will be on at
+// the fork's commit point (its number in the fork's tracks), or -1 when that cannot be told.
+function fpTrace(fp,xLo,xHi,S){
+  const r=sim.r,ps=sim.pieces,D=sim.D,R=sim.R,f=fp.fork,now=forkPathNow,DT=1/120,E4=Math.exp(-4*DT);
+  const hv=!!inp.heavy,gl=!hv&&!!inp.flat,hg=!!inp.hang,rest=!!D.textHold,hold=inp.holdMs||0;      // the thumbs as they are now, and they are taken to stay so
+  let on=r.on,pi=r.pi,ti=r.ti,side=r.side,sideS=r.sideS,x=r.x,y=r.y,v=r.v,vx=r.vx,vy=r.vy,cool=r.cool,ult=r.ult,hole=r.hole,crossed=!!f.crossed,dead=-1,road=-1;
+  let pace=r.pace,pc2=pace*pace,safe=r.safeT,sh=r.own.shield||0,chg=r.charge,rush=r.rush,jb=r.jbuf,cut=r.cutP,comp=r.comp,holdT=r.holdT,L=r.L,rot=r.rot,air=r.air;
+  let trick=!on&&!!(r.spun||r.roll||r.rolls||r.jn||r.assist||r.tw||(r.yj&&r.yj.did)),unsure=false,uB=0;   // trick: this flight has something in it that is paid, or judged, at touchdown. unsure: the speed from here on is a guess (uB: it may be this much more)
+  let aw=hv||inp.rheld?1e9:(rest?10:5)-(r.time-D.lastInput),n=0,kd=Math.floor(xLo/S)+1,steps=0,xStop=f.commitX+160,why='',fresh=true;   // fresh: y is the rider's own height (in the air, or just landed), not yet the Line's
+  let ne=0,nl=0,spent=0,lootT=r.loot&&!r.loot.done&&r.loot.kind==='rush'?r.loot.t:-1;const sword=r.sword>0,torch=!!r.own.torch;
+  for(let i=0,es=sim.ents;i<es.length&&ne<8;i++){const e=es[i];if(!e.step||e.done||e.dead||e.kind==='campfire'||e.x<x-100||((e.kind==='thicket'||e.kind==='web')&&e.state))continue;fpE[ne++]=e}
+  for(let i=Math.max(0,pi-1);i<ps.length&&nl<4;i++){const lb=ps[i].loot;if(lb&&!lb.got)fpL[nl++]=lb}
+  now.land=false;now.cn=-1;
+  for(;;){                                                                                // one turn is one step(). Every 'break' with a why is a thing it will not guess
+    if(++steps>FP_CAP){why='far';break}
+    for(let i=0;i<ne;i++){if(spent>>i&1)continue;const e=fpE[i],dx=x-e.x;                 // the creatures take their step first
+      if(e.kind==='thicket'||e.kind==='web'){if((steps-1)*DT>=aw||dx<-95||dx>30)continue;  // a thicket or a web: it stands still, and its rule is short enough to copy
+        const dy=e.y-(on&&!fresh?sim.tY(ps[pi].tracks[ti],x):y);
+        if(e.kind==='web'){if(torch){spent|=1<<i;continue}if(Math.abs(dx)>14||sideS<=0||dy>=70||dy<-R)continue}
+        else{if(sideS<=0||dy>=110||dy<-R)continue;if(sword&&dx>-62){spent|=1<<i;continue}if(Math.abs(dx)>30)continue}
+        spent|=1<<i;if(safe>0)continue;v*=0.6;vx*=0.6;pace=1+(pace-1)*(1-0.1);pc2=pace*pace}
+      else{const ex=e.x+(e.v<0?e.v*(steps-1)*DT:0);if(x<ex-70||x>ex+70)continue;         // any other creature: what a touch does is its own affair
+        if(!on&&e!==D.enc&&e.y-y>200)continue;if(on)unsure=true;else{why='creature';break}}}
+    for(let i=0;i<nl&&!why;i++){const lb=fpL[i],dx=lb.x-x;if(dx<-70||dx>70)continue;      // a loot box: it may hold a RUSH
+      const dy=lb.y-(on?sim.tY(ps[pi].tracks[ti],x)-side*20:y);if(dx*dx+dy*dy<4900){if(on){unsure=true;uB=Math.max(uB,250,900*pace-v)}else why='loot'}}
+    if(why)break;
+    if(road<0&&x>=f.commitX){                                                             // commitFork(): on the ground the road being ridden, in the air the road underneath
+      if(on&&ps[pi]===fp)road=ti;
+      else{let bd=1e9;road=fp.main;for(let j=0;j<fp.tracks.length;j++){const t=fp.tracks[j];if(t.live0&&x<t.live0)continue;const d=sim.tY(t,x)-y;if(d>=-R&&d<bd){bd=d;road=j}}}
+      dead=1-road;now.cn=steps-1;now.cx=x}
+    if(jb>0)jb-=DT;if(cut>0)cut-=DT;if(rush>0)rush-=DT;
+    const away=steps*DT>=aw;                                                              // five seconds without a touch: nothing can hurt
+    let p=ps[pi];
+    if(on){                                                                               // ---- on the Line: ride() ----
+      if(p.curve){why='curve';break}
+      const t=p.tracks[ti],rail=!!t.rail&&x>=t.rail.a&&x<t.rail.b;
+      if(rail)unsure=true;                                                                // a rail: the road is certain, the balance is chance
+      if(side<0&&(p.gap||t.lip)&&x>t.x1-150)side=1;
+      const heavy=hv&&!rail&&(side>0||hold+(steps-1)*DT*1000>120);
+      const f1=sim.tS(t,x),q=Math.sqrt(1+f1*f1),cos=1/q,sin=f1/q,k=fpCurve(t,x)/(q*q*q),geff=sim.gAt(x)*(heavy?P.heavy:1),soft=rest&&p.ph==='pause';
+      if(jb>0){if(heavy){comp=Math.min(1,comp+DT*3);holdT=P.hold==null?1:P.hold}else if(holdT>0)holdT-=DT;else comp=Math.max(0,comp-DT*1.5)}   // charge(): how deep the ball is pressed, for the leap that is waiting
+      let acc=geff*sin-(0.08*v+0.00045*v*v)/pc2;acc=v<P.vmin?acc+900:v<180&&acc<70?70:acc;   // drag() and ease()
+      if(soft&&v>420)acc-=0.9*(v-420);if(rush>0&&!soft&&v<820*pace)acc+=420;
+      const xp=x;v=Math.max(40,v+acc*DT);x+=v*cos*DT;
+      for(const xe=Math.min(x,t.x1);kd*S<=xe;kd++){const xd=kd*S;if(xd>xLo&&xd<=xHi&&n<FP_N){const s1=sim.tS(t,xd);fpX2[n]=xd;fpY2[n++]=sim.tY(t,xd)-side*FP_OFF*Math.sqrt(1+s1*s1)}}
+      if(!away)for(let j=0;j<t.obs.length;j++){const o=t.obs[j];                          // a spike in the way, if nothing is done about it
+        if(!o.hit&&!o.off&&Math.abs(o.x-x)<(o.nail?18:14)&&(o.nail||(sideS>0?1:-1)===o.side)&&safe<=0){if(sh>0){sh--;safe=1}else{v*=0.45;safe=1.6;pace=1+(pace-1)*(1-0.5);pc2=pace*pace}}}
+      if(rail)v+=70*DT;                                                                   // the most a rail can give
+      if(road<0&&p===fp&&f.cx&&!crossed&&ti===0&&x>=f.cx){crossed=true;if((f.type===1&&side<0)||(f.type===2&&side>0&&P.forkLift))ti=1}   // the crossing: riding on top keeps its own road
+      let up=-1,lip=false;                                                                // up: the rider leaves the Line this step, with this much pop
+      if(jb>0&&!rail&&side>0&&!p.grip){jb=0;up=P.pop*(0.55+0.45*comp)*(cut>0&&!p.gap?0.6:1);cut=0}      // a leap asked for a moment ago
+      else if(x>=t.x1){
+        if(t.lip||p.gap){side=1;up=0;lip=true}
+        else{const np=ps[++pi];if(!np){why='end';break}ti=np.enter!=null?np.enter:np.tracks.length>1?(side>0?0:1):0;if(np.curve){why='curve';break}}
+      }else if(!rail){
+        if(side>0){const vT=v+uB;if(vT*vT*k-geff*cos>0)up=0}                              // a crest throws the rider
+        else if(heavy){const yy=(fresh?y:sim.tY(t,xp))+90;for(let j=0;j<p.tracks.length;j++){const o=p.tracks[j];if(o!==t&&!o.dead&&!(p===fp&&j===dead)&&!(o.live0&&x<o.live0)&&x>=o.x0&&x<o.x1&&sim.tY(o,x)>yy){up=0;break}}}   // underneath with heavy held: let go where a road is far enough below
+      }
+      sideS+=(side-sideS)*Math.min(1,DT*22);fresh=up>=0;
+      if(up>=0){                                                                          // launch()
+        if(unsure){why='unsure';break}                                                    // a leap at a speed that is only a guess
+        if(chg){v*=1+0.08*Math.min(6,chg);chg=0}
+        const f2=sim.tS(t,x),q2=Math.sqrt(1+f2*f2),c2=1/q2,s2=f2/q2,k2=fpCurve(t,x)/(q2*q2*q2),ax=side*s2,ay=-side*c2;
+        on=false;vx=v*c2;vy=v*s2-up;x+=ax*R;y=sim.tY(t,x-ax*R)+ay*R;L=Math.max(-3,Math.min(3,k2*v));rot=0;air=0;cool=0.06;comp=0;trick=false;
+        if(lip)x=Math.max(x,t.x1+1);
+      }else if(road>=0&&(x>=xStop||x>xHi))break;
+    }else{                                                                                // ---- in the air: fly() ----
+      if(p.curve){why='curve';break}
+      let gm=hv?P.heavy:gl?(vy>0?P.float:1):hg?0.82:1;if(ult)gm=ult.gm;else if(hole)gm=(ps[hole.i].cls<=1&&gm>1?1:gm)*r.carry;
+      vy+=sim.gAt(x)*gm*DT;if(!ult&&gl&&vy>0)vy-=vy*1.2*DT;vx=Math.max(60,vx-(0.06*vx+0.00015*vx*vx)/pc2*DT);   // airDrag()
+      if(!trick&&!ult){if(gl)L*=E4;rot+=L/(gl?2.4:1)*DT}                                 // the turn the takeoff gave: a plain flight is paid for it at touchdown
+      const px=x,py=y;x+=vx*DT;y+=vy*DT;air+=DT;cool-=DT;
+      while(pi+1<ps.length&&ps[pi+1].x0<=x)pi++;p=ps[pi];
+      if(p.curve){why='curve';break}                                                      // curved track
+      if((!hole||hole.i<p.i)&&p.gap&&x>p.x1){why='gap';break}                             // a gap met in flight: the game may carry the rider
+      for(;kd*S<=x;kd++){const xd=kd*S;if(xd>xLo&&xd<=xHi&&n<FP_N){fpX2[n]=xd;fpY2[n++]=py+(y-py)*(xd-px)/(x-px)}}
+      if(cool<=0||vy>=0)for(let j=0;j<p.tracks.length&&!on;j++){const t=p.tracks[j];if(t.ghost||t.dead||(p===fp&&j===dead)||(t.live0&&x<t.live0)||x<t.x0||x>=t.x1)continue;
+        const yt=sim.tY(t,x),dp=py-sim.tY(t,px),dn=y-yt,f1=sim.tS(t,x),q=Math.sqrt(1+f1*f1),cos=1/q,sin=f1/q,vt=vx*cos+vy*sin,vn=vx*sin-vy*cos;
+        if(dp<0&&dn+R>=0&&vn<0){on=fresh=true;ti=j;side=sideS=1;v=Math.max(P.vmin*0.6,vt);hole=null;                  // land(): a road is landed on only from above
+          if(trick||ult){unsure=true;uB=Math.max(0,Math.min(140*pace,850*pace-v))+40}                           // clean, rough or crashed, and what the tricks pay back, cannot be told from here
+          else if(f1<-0.1&&vx>220&&v<0.7*vx){pace=1+(pace-1)*(1-0.15);pc2=pace*pace}                            // a hard landing, into a rise
+          else if(air>0.3){const sp=Math.round(Math.abs(rot)/Math.PI)/2,b=sp*30,pts=Math.round(sp*100+air*30);  // pay(), for a flight with nothing in it but air and the takeoff's own turn
+            if(b>=1)v=Math.max(v,Math.min(v+Math.min(140,b)*pace,850*pace));if(pts>0){pace+=Math.min(0.05,pts/36000)/pace;pc2=pace*pace}}}
+        else if(p.ledge&&px<t.x0&&dn>=0&&dn<34){on=fresh=true;ti=j;side=sideS=1;v=Math.max(P.vmin*0.6,Math.max(vt,P.vmin))*0.85;y=yt;hole=null;if(ult){unsure=true;uB=Math.max(0,Math.min(140*pace,850*pace-v))+40}}   // just short of a far edge: scraped on
+        else if(dp>0&&dn-R<=0&&vn>0&&gl&&!ult){on=fresh=true;ti=j;side=sideS=-1;v=Math.max(P.vmin*0.6,vt)}}           // floating up into a road from below: the grab
+      if(on){if(ult){v=Math.max(v,0.9*ult.v0);v=Math.max(v,Math.min(v+120*ult.lvl+40*ult.N,950*pace));safe=1.2;aw=steps*DT+(rest?10:5);ult=null}   // finishUlt()
+        if(!now.land){now.land=true;now.lx=x;now.ly=y;now.ln=steps}if(x+220>xStop)xStop=x+220}
+      else{
+        if(!away&&safe<=0&&!ult)for(let j=0;j<p.tracks.length;j++){const t=p.tracks[j];if(!t.obs.length||x<t.x0||x>=t.x1)continue;     // a spike met in the air
+          for(let i=0;i<t.obs.length;i++){const o=t.obs[i];if(o.hit||o.off||Math.abs(o.x-x)>=(o.nail?18:14))continue;const yo=sim.tY(t,o.x),sd=o.nail?(y<yo?1:-1):o.side,alt=(yo-y)*sd;
+            if(alt>0&&alt<(o.nail&&sd<0?o.hu:o.h)+R-8){if(sh>0){sh--;safe=1}else{vx*=0.45;safe=1.6;pace=1+(pace-1)*(1-0.5);pc2=pace*pace}}}}
+        let gy=1e9;                                                                       // groundY(): at a fork the road under the rider, else the lowest there is
+        if(p.fork)for(let j=0;j<p.tracks.length;j++){const t=p.tracks[j];if(t.dead||(p===fp&&j===dead)||x<t.x0||x>=t.x1)continue;const yt=sim.tY(t,x);if(yt>=y-R-2&&yt<gy)gy=yt}
+        if(gy===1e9){let by=-1e9;gy=sim.tY(p.tracks[p===fp&&road>=0?road:p.main],x);for(let j=0;j<p.tracks.length;j++){const t=p.tracks[j];if(t.dead||(p===fp&&j===dead)||x<t.x0||x>=t.x1)continue;const yt=sim.tY(t,x);if(yt>by){by=yt;gy=yt}}}
+        if(y-gy>480){why='fall';break}                                                    // a fall, or flying on past the last ground there is yet
+        if(road>=0&&x>xHi)break}
+    }
+    if(lootT>=0&&(lootT+=DT)>=0.9){lootT=-1;rush=3+r.lv[3];if(on)v=Math.max(v,Math.min(v+250,900*pace));else vx=Math.max(vx,Math.min(vx+200,900*pace))}   // a box already opening, with a RUSH in it: startRush()
+    if(safe>0)safe-=DT;
+  }
+  now.steps=steps;now.sure=!unsure;now.why=road<0?why:'';if(road<0)return -1;             // stopped before the commit point: the road cannot be told
+  fpN2=n;fpEnd2=why?x:xStop;return road}                                                  // stopped after it: the road is known, and the line ends where the tracing did
+// Whether the line shows, and what it foretells. dt: seconds since the last call. xHi: no dot is wanted beyond here. S: the dots' spacing.
+function fpThink(dt,xHi,S){
+  const r=sim.r,fp=sim.D.forkP,now=forkPathNow;let road=-1;
+  if(fpSim!==sim){fpSim=sim;fpClear()}                                                    // a new game
+  if(!fp)fpP=null;
+  else{if(fpP!==fp&&((fp.fork.cx||fp.x0)-r.x)/Math.max(200,r.on?r.v:r.vx)<=FP_T)fpP=fp;   // the warning: FP_T seconds before the branch point at the present speed. Once shown it stays until the road is chosen
+    if(fpP===fp&&(road=fpTrace(fp,r.x+FP_NEAR,xHi,S))>=0){let t=fpX;fpX=fpX2;fpX2=t;t=fpY;fpY=fpY2;fpY2=t;fpN=fpN2;fpS=S;fpEnd=fpEnd2}}   // a path that cannot be told leaves the last one to fade
+  now.known=road>=0;now.road=road;now.high=road>=0?road===fp.fork.hi:null;now.fork=fp?fp.i:-1;now.air=!r.on;
+  fpA=Math.max(0,Math.min(1,fpA+(road>=0?1:-1)*Math.min(dt,0.05)/FP_FADE));now.a=fpA}
+function drawForkPath(dt,sc){
+  const k=sc/dpr,now=forkPathNow;let S=FP_GAP;while(S*k<7)S*=2;                           // k: CSS px to a world px. Zoomed far out, every other dot fades away (below) and the spacing doubles: solid dots are never closer than 9 CSS px
+  fpThink(dt,camX+viewW+S,S);now.n=0;if(fpA<=0)return;
+  const x0=sim.r.x+FP_NEAR,rad=FP_DOT/k,w=Math.max(0,Math.min(1,(fpS*k-7)/2)),A=FP_ALPHA*fpA;
+  ctx.fillStyle=FP_COL;ctx.globalAlpha=A;ctx.beginPath();
+  for(let pass=0;pass<2;pass++){
+    for(let i=0;i<fpN;i++){const x=fpX[i];if(x<camX-9||x>camX+viewW+9)continue;
+      let a=Math.min(1,(x-x0)/56,(fpEnd-x)/140);if(Math.round(x/fpS)&1)a*=w;                // each dot fades as the rider reaches it, and the line fades toward its far end
+      if(!pass){if(a>=1){ctx.moveTo(x+rad,fpY[i]);ctx.arc(x,fpY[i],rad,0,7);now.n++}}
+      else if(a<1&&a>0.03){ctx.globalAlpha=A*a;ctx.beginPath();ctx.arc(x,fpY[i],rad,0,7);ctx.fill();now.n++}}
+    if(!pass)ctx.fill()}
+  ctx.globalAlpha=1}
 function draw(dt){
   const r=sim.r,cw=cv.width,ch=cv.height,ps=sim.pieces;frameNo++;
   let lootY=null;for(let i=r.pi;i<ps.length&&i<r.pi+6;i++){const lb=ps[i].loot;if(lb&&!lb.got&&lb.x>r.x-80){lootY=lb.y;break}}
@@ -3184,6 +3222,7 @@ function draw(dt){
     ctx.globalAlpha=0.8;ctx.font='700 40px '+FONT;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(z.name||'ZONE',z.x0+30,camY+vh*0.24);ctx.globalAlpha=1}
   ctx.fillStyle=C.dot;
   for(let gx=Math.floor(camX/160)*160;gx<camX+viewW;gx+=160)for(let gy=Math.floor(camY/160)*160;gy<camY+vh;gy+=160)ctx.fillRect(gx,gy,4,4);
+  if(forkPath)drawForkPath(dt,sc);else if(fpA||fpP)fpClear();   // build 117: the fork path, under the Line and everything on it
   while(startIdx<ps.length-1&&ps[startIdx].x1<camX-700)startIdx++;
   ctx.lineJoin='round';ctx.lineCap='round';
   for(let i=startIdx;i<ps.length&&ps[i].x0<camX+viewW+700;i++){
@@ -3371,7 +3410,9 @@ function draw(dt){
   ctx.fillStyle=C.ink;ctx.fillText(String(r.tp),hx+18,hy+1);hx+=18+ctx.measureText(String(r.tp)).width+12;
   {const bi=beltOf(SAVE.life);beltChip(hx,hy-7,24,13,bi);hx+=31;ctx.fillStyle=C.ink;ctx.font='700 13px '+FONT;const rt=P.rateWord===2?fmtN(rate)+'/min':P.rateWord===1?fmtN(rate)+'/"min"':'NOW '+fmtN(rate);ctx.fillText(rt,hx,hy+1);hx+=ctx.measureText(rt).width+8;
     if(!P.townCoins&&showGate){const nx=sim.townNext();if(nx){const gt='\u25b8 '+fmtN(nx.need);ctx.fillStyle=sim.towns[nx.k].accent;ctx.fillText(gt,hx,hy+1);hx+=ctx.measureText(gt).width+8;ctx.fillStyle=C.ink}}   // build 106: the next town's gate, in that town's colour
-    ctx.fillStyle=C.mute;ctx.font='11px '+FONT;const bt='best '+fmtN(SAVE.best);ctx.fillText(bt,hx,hy+1);hx+=ctx.measureText(bt).width+12;
+    // Build 117 (Justin: "it blocks the 't' in best on my phone"): on a view 712 wide the word ran under FLOW, so 'best' is off the riding row. It is shown
+    // under the row while a shop is open, where nothing else is, until the progress line of build 118 takes it in.
+    if(noteUp&&noteUp.kind==='shop'){ctx.fillStyle=C.mute;ctx.font='11px '+FONT;ctx.fillText('best '+fmtN(SAVE.best),12,hy+20)}
     }
   // collected coins fly home to the counter, faster as they go; the counter jumps as each lands
   for(let i=flyers.length-1;i>=0;i--){const f=flyers[i];f.t+=dt;const k=Math.min(1,f.t/0.42),e=k*k,u=1-e,tx=18,ty=hy,cx=(f.x+tx)/2,cy=Math.min(f.y,ty)-50,x=u*u*f.x+2*u*e*cx+e*e*tx,y=u*u*f.y+2*u*e*cy+e*e*ty;
