@@ -4,11 +4,15 @@ Updated 19 Dec 2026 for build 117. Justin played build 116 and answered the list
 
 Claude keeps this file current: an answered question comes off, and each new build adds its own.
 
-## Build 117: look at these first
+## Build 118: look at these first
+
+1. **The side bars, again.** Are they black now? Build 117 did not do it.
+2. **Higher town marks** (Tune: `Higher town marks`, on). Each mark is 2.5 times what it was, the last at 20,000 a minute, set from your log. Do the later towns now feel earned? Too high, or still too low?
+
+## Build 117: still waiting
 
 None of build 117 has been played. The first one could not be checked at all without your phone.
 
-1. **The side borders.** Are the bars either side of the play area black now? If they are still white, say what phone it is and whether you open the game from the home screen icon or in the browser: the change assumes those bars are what a phone leaves bare beside the page.
 2. **The music.** It is the music of build 114 again, and the weight music and the note pad are gone. Is it as you remember it, and is it steady through big air?
 3. **The Tune panel.** It is down from 49 switches to 17 and from 11 choices to 5. Is anything gone that you wanted to keep? Is anything still there that you will never use?
 4. **The dotted path at a fork** (Tune: `Dotted path at a fork`, on). Can you see it without looking for it? Does it show the road you are on, or the road this jump will land on, early enough to change your mind? **Does it ever show a road you did not end up on?** It is built to go out rather than guess, so a wrong road is a fault to report. Is its orange clearly not a hazard, and never mistaken for coins? Too faint, or too strong? At high momentum the fork itself comes into being late (about a second ahead at the fastest), so the path does too: is that where it fails you?

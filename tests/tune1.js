@@ -13,7 +13,7 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.
 const file=path.join(path.dirname(path.resolve(process.argv[1])),'..','index.html');
 await p.goto('file://'+file);await p.waitForTimeout(700);await p.locator('#tip').tap().catch(()=>{});await p.waitForTimeout(300);await p.evaluate(()=>begin());
 const fails=[],ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails.push(m)};
-const CHECKS=['c_card','c_dir','c_tut','c_snd','c_mus','c_scene','c_fclock','c_tgate','c_quiet','c_pedlar','c_wclock','c_fresh','c_fjump','c_fpath','c_mirror','c_lowg','c_rod'];
+const CHECKS=['c_card','c_dir','c_tut','c_snd','c_mus','c_scene','c_fclock','c_tgate','c_quiet','c_pedlar','c_wclock','c_fresh','c_fjump','c_fpath','c_tmark','c_mirror','c_lowg','c_rod'];
 const SELECTS=['c_bg','c_bcam','c_town','c_wheavy','s_lay'];
 const SLIDERS=['s_challenge','s_wear','s_field','s_m_music','s_m_sfx','s_m_tempo','s_m_bright','s_m_soft','s_m_echo','s_cycle','s_g','s_heavy','s_pop','s_hold','s_spin','s_float','s_rail'];
 const BUTTONS=['b_restart','b_wipe','b_defaults','b_copy','b_bench','b_place'];
@@ -49,7 +49,7 @@ const fx=await p.evaluate(()=>({keys:Object.keys(MOD).join(),mx:['mxIdle','mxTow
 ok(fx.keys==='on,musicOn,music,sfx,tempo,bright,soft,echo,lift,mxIdle,mxTown,mxFill,mxDrive,mxBar,mxBowl,mxPend'&&fx.mx,'the older music keeps its seven trials, all on, and has no others ('+fx.keys+')');
 ok(fx.field,'the background is the chosen one: gentle, growing with tricks, no rings, no marks, slow lines, the same everywhere');
 ok(fx.dir,'the Director follows effort, with the livelier calm, shorter plain runs, the breath after tension and the offer after a lull');
-ok(fx.towns,'towns open by score in price order, courses wait in line with the quick fork, names, headers, lines and keepers shown, shields in stock at 200 and 500, the count is the Now');
+ok(fx.towns,'towns open by score in price order (the higher marks are a switch on the panel), courses wait in line with the quick fork, names, headers, lines and keepers shown, shields in stock at 200 and 500, the count is the Now');
 ok(fx.mo,'momentum is not braked, opens faster ground, and hazards are given room and sight at speed');
 ok(fx.thumbs,'the ten shapes, the floating sword and torch, and the large buttons');
 console.log((fails.length?fails.length+' FAILED':'all passed')+' | errors',JSON.stringify(errs));await b.close();process.exit(fails.length||errs.length?1:0)})();
