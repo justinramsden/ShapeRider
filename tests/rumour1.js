@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),path=require('path');
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
 await p.goto('file://'+path.join(path.dirname(path.resolve(process.argv[1])),'..','index.html'));await p.waitForTimeout(800);await p.locator('#tip').tap().catch(()=>{});await p.waitForTimeout(300);
 const fails=[],ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails.push(m)};
-const run=(need,tag)=>p.evaluate(([need,tag])=>new Promise(res=>{begin();sim.D.rateTop=5000;sim.D.rumT=1e9;let seen=false,n=0;
+const run=(need,tag)=>p.evaluate(([need,tag])=>new Promise(res=>{begin();talkStops=false;sim.D.rateTop=5000;sim.D.rumT=1e9;let seen=false,n=0;
   sim.told.push({key:'rumour_'+tag,who:'herald',need,text:'Rider! I have heard of a town called '+tag+'.'});
   const iv=setInterval(()=>{if(noteUp&&noteUp.key==='s_rumour_'+tag)seen=true;
     if(noteUp&&!tipEl.hidden){const g=tipEl.querySelector('button.go');(g||tipEl).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}))}

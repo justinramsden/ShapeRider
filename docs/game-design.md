@@ -743,3 +743,42 @@ How: take the switches off the panel first, with the game fixed at today's setti
 6. **After that:** lands in an order, with their own colours, looks and track shapes; the speed bands, with more hazards at high speed that can all be avoided.
 
 What was built after 117 did not keep to these numbers. Build 118: black edges and higher town marks. Build 119: the progress line. Build 120: the repeat rule by jumps (off again from 121). Build 121: time in town costs. Build 122 (after his play of build 120, 20 Dec 2026): bosses take their turn, towns further apart, more hazards, each behind a Tune switch (`docs/builds/build-122.md`). Still to build from this list: marks clearly shown, speakers only in towns, the Mirror, the sword and finishers, the boss that replaces the Ark, the lands.
+
+## 20. Justin's play of build 122, and his answers (20 Dec 2026)
+
+He played build 122 for 17 minutes (four towns, three courses at gold, two of three bosses beaten, eight hits, best 33,451 a minute) and answered the list in `docs/playtest-next.md`. His words are quoted; the rest is Claude's record of what was done.
+
+### 20.1 What he said first
+
+- Of a screenshot on a course with a pale frame inside the black edge: "that bright border is what I wanted to show you. Seems it's inverting the border colour, it would look better if it stayed black." (Fixed in build 123. A course inverts the picture's colours, and the black edge was inverted with it.)
+- "In general the pace of the game feels better now."
+- "I did go a long time without seeing a shop, maybe we should force a Peddler after a time if there's been no town?"
+- "There where several times where I went down an extremely fast downhill section and then an NPC appeared, I'd like to move all or most of the NPCs into towns or before or after Peddlers or have the track naturally slow for a deliberate pause rather then just throwing them in at a fast part of the track."
+
+### 20.2 His answers, by the numbers of the list he was given
+
+1. Bosses: "Boss encounters seem about right. The Ark is very difficult, and I don't like it very much, this is the first one to replace."
+2. Towns: "Right for towns but we should add peddlers in between."
+3. Hazards: "the hazard frequency is much better now. The double spikes sometimes appear without enough warning, it's not too bad but maybe a little more space and less fast down hill before them would be better."
+4. Time in town costs: "seems fair".
+5. The progress beads: "yes".
+6. The music: "yes".
+7. The Tune panel: "haven't checked".
+8. The dotted path: "it works well, it starts maybe a bit too early. It's looks like coins at the fastest speed with the camera very wide."
+9. The fork three seconds after a shop: "it's fast but it does make it feel tied to the town which seems good."
+10. `best` only in shops: "seems fine."
+11. How long he plays: "I tend to play when real world things may interrupt me, I'm not sure what a usual time would be."
+12. Gold on every course when every stop became the Pedlar: "yes".
+13. Tracing shapes with the left thumb in the air: "no, why?" (Claude asked because the log showed left-thumb traces that read as no shape; they were not attempts, so nothing is wrong.)
+14. The boss camera: "wasn't bad on last playthrough".
+15. Why he closes and reopens: "real world interruptions".
+16. Momentum (the ground never brakes; above about ×1.5 more hazards come, all avoidable; hitting one is what slows): "true". **Confirmed.**
+17. Speakers: "NPC's are not only in towns, wayfarers opening line remains."
+18. The Mirror's attack, the missile, the finisher's chance: "I don't know, we need to build more bosses."
+19. What goes to the Pedlar's stop: "all the extra data that's in towns, beads and best. What else is there?" (The beads and `best` already show at every stall, the Pedlar's included.)
+20. The keepers' greetings of build 101: "I have not noticed or recall adding my own wording." They stay marked placeholder.
+21 to 23. The end and losing, what is kept between sittings, how long a sitting is: "still not sure" to each.
+
+### 20.3 What build 123 did with it
+
+See `docs/builds/build-123.md`: the black edge on a course; a Pedlar half way between towns; speakers wait for a stop, with a boss announced by banner and the Herald telling of the next boss at a stop; more run-in before spikes; the dotted path later and in slivers. Settled and no longer questions: the boss clock, the distance between towns, the hazard frequency, time in town costs, the progress beads, the older music, the fork after a shop, `best` in shops, the momentum rule. Next to build by his words: the boss that replaces the Ark, and more bosses.

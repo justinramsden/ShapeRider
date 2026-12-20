@@ -1,4 +1,4 @@
-# Shape Rider Touch — build 122
+# Shape Rider Touch — build 123
 
 A phone-first, landscape, two-thumb freestyle trick game. One self-contained file: open `index.html` in a browser.
 
@@ -49,7 +49,7 @@ node tests/path1.js     # build 117: the dotted path at a fork: hundreds of fork
 node tests/repeat1.js   # build 120: the repeat rule by jumps: the last jump's combo again pays a quarter, the one before half, three in turn pay in full; the switch off is the older rule
 node tests/cost1.js     # build 121: time in town costs: with a panel up the Now drains, momentum eases and bought levels wear; the switch off freezes all three
 node tests/turn1.js     # build 122: whole sittings with the three new rules on and off: bosses take their turn (two or more in 16 minutes, no fork or stop begun in a boss's turn), stops further apart, more hazards, falls 0
-node tests/far1.js      # build 122, on the page: a stop is owed after 150 seconds of Line, the clock held inside a course, and none queued or begun in a boss's turn
+node tests/far1.js      # builds 122 and 123, on the page: a Pedlar half way between towns; at a stop the Herald speaks first and the stall follows; a speaker alone holds nobody; and: a stop is owed after 150 seconds of Line, the clock held inside a course, and none queued or begun in a boss's turn
 node tests/rumour1.js   # build 116: a rumour of a town whose mark the rider has already met is dropped, not shown (needs Playwright)
 node tests/mo1.js       # build 113: momentum is not braked and opens faster ground; hazards get room by time; nothing changes at x1 or in a course
 node tests/shape1.js    # build 112: the two new half turns, the circles and the mirror bonus; the six read and pay as before

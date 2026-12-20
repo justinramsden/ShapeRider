@@ -14,7 +14,8 @@ await p.goto(file);await p.waitForTimeout(800);
 ok(await p.evaluate(()=>!!(noteUp&&noteUp.key==='o1'&&!tipEl.hidden)),'fresh save: the opening is on screen');
 await p.locator('#tip').tap();await p.waitForTimeout(300);
 ok(await p.evaluate(()=>SAVE.told.o1===1),'and is remembered once read');
-await p.evaluate(()=>{begin();tutorial=true;window.tRide='coast';window.tSeen=[];let was=null,id=0,hopT=0,heldWas=false,heldStill=null;for(const k in sim.towns)sim.D.rumoured[k]=1;   // no rumours of the game's own: only this test's lines are in play
+await p.evaluate(()=>{begin();tutorial=true;talkStops=false;window.tRide='coast';   // build 123: this checks the older rule (speakers wait for calm on the open Line), which 'Speakers wait for a stop' now overrides
+  window.tSeen=[];let was=null,id=0,hopT=0,heldWas=false,heldStill=null;for(const k in sim.towns)sim.D.rumoured[k]=1;   // no rumours of the game's own: only this test's lines are in play
   
   setInterval(()=>{const r=sim.r,D=sim.D,pc=sim.pieces[r.pi],now=performance.now();D.lastInput=r.time;shopT=now;                    // never at rest, and no shop: only the speakers are under test
     if(!window.letBoss)D.bossClock=0;                                                                                              // build 122: nor is one ever due by the boss's own clock, which would keep the other speakers waiting for it

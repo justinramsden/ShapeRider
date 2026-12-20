@@ -8,7 +8,8 @@ for(let n=0;n<(keys.length||99);n++){const p=await b.newPage({viewport:{width:71
   await p.goto(file);await p.waitForTimeout(700);await p.locator('#tip').tap();await p.waitForTimeout(300);
   if(!keys.length)keys=await p.evaluate(()=>Object.keys(sim.towns));const tk=keys[n];if(!tk){await p.close();break}
   await p.evaluate(tk=>{begin();P.town=tk;tutorial=true;
-    setInterval(()=>{const r=sim.r,pc=sim.pieces[r.pi];if(!(noteUp&&noteUp.kind==='shop'))sim.D.lastInput=r.time;if(r.time>8&&!window.asked){window.asked=1;shopT=-1e9}
+    setInterval(()=>{const r=sim.r,pc=sim.pieces[r.pi];if(noteUp&&noteUp.kind==='story'&&!tipEl.hidden&&performance.now()-(window.ackT||0)>1500){window.ackT=performance.now();noteAck()}   // build 123: a speaker is heard at the stop before the stall; the test taps him away
+      if(!(noteUp&&noteUp.kind==='shop'))sim.D.lastInput=r.time;if(r.time>8&&!window.asked){window.asked=1;shopT=-1e9}
       if(r.on&&!pc.curve){const t=pc.tracks[r.ti],want=sim.tS(t,r.x)>0.08&&!sim.D.textHold;if(want&&!touches.has('h'))tdown('h',112,190);if(!want&&touches.has('h'))tup('h')}},8)},tk);
   const until=async(fn,ms)=>{for(let i=0;i<ms/40;i++){if(await p.evaluate(fn))return true;await p.waitForTimeout(40)}return false};
   const shop=await until(()=>!!(noteUp&&noteUp.kind==='shop'&&!tipEl.hidden),120000);
