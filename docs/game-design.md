@@ -690,6 +690,8 @@ Checked, in answer to his question: yes, but shape by shape, not jump by jump.
 - Nothing on screen shows the reduction. The flash after a landing lists each shape at its full worth.
 - Six shapes is two jumps of three. So full points on every three-shape jump today needs nine different shapes in rotation, out of the ten the right thumb has. That is a much harder ask than his, and nobody is told of it.
 
+**Built in build 120** as agreed on 20 Dec 2026 (order counts; a quarter for the last jump's combo, half for the one before; a shape repeated inside a jump is worth less; powers keep the older rule; the banner shows the cut), behind Tune `Repeats counted by jumps`, on. The text below is the proposal it came from.
+
 Proposal (his idea, worked out): compare jumps, not shapes. The game remembers the combos of the last two jumps. A jump whose combo matches either of them pays less. A rotation of three different combos always pays in full, and the three may share shapes. Open: whether the same shapes in another order count as a different combo. This changes every score in the game, so the towns' marks, the courses' medals and the powers' own trick plans all have to be measured again with it.
 
 ### 19.8 Starting over, and the towns further in (questions 26 to 30)
