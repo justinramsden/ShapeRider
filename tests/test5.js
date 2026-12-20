@@ -57,7 +57,7 @@ bots.lowRoad=function(sim,inp){const r=sim.r,D=sim.D,f=D.forkP&&D.forkP.fork;if(
 // Build 89: the lip of a swing (the Pendulum) throws a rider only gently; a player jumps from it. So does this: call it after the rider.
 bots.lips=function(sim,inp){const r=sim.r,pc=sim.pieces[r.pi],w=pc&&pc.swing;if(w&&r.on&&r.side>0){const d=w.xc-r.x;if(d<Math.max(26,r.v*0.03)&&d>-30)inp.jump=true}};
 function run(seed,botName,secs,opts){opts=opts||{};
-  const P=Object.assign({},DEF,opts.P||{}),sim=createSim(seed,P),r=sim.r,D=sim.D,st={rnd:lcg(seed*977+botName.length),hold:0,useL1:seed%2===0};
+  const P=Object.assign({},DEF,opts.P||{},process.env.P?JSON.parse(process.env.P):{}),sim=createSim(seed,P),r=sim.r,D=sim.D,st={rnd:lcg(seed*977+botName.length),hold:0,useL1:seed%2===0};
   const N=120*secs,win=[];let w={falls:0,hits:0,crash:0},lastF=0,lastH=0,lastMsg='',maxAhead=0,sumv=0,maxv=0,airN=0;
   const offs=[];const holes={},holeSeen=new Set(),holeFell={},spk={},spkHit={};let wasHole=null,ults=0;
   for(let i=0;i<N;i++){

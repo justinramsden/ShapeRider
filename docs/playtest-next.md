@@ -1,10 +1,18 @@
 # What to try next on the phone
 
-Updated 19 Dec 2026 for build 117. Justin played build 116 and answered the list that came with builds 115 and 116; his answers, in his words, with what Claude checked, are in `docs/game-design.md` section 19. He then said "Start editing code", and build 117 is the first step of the order in section 19.10.
+Updated 20 Dec 2026 for build 122. Justin played build 116 and answered the list that came with builds 115 and 116; his answers, in his words, with what Claude checked, are in `docs/game-design.md` section 19. He then said "Start editing code", and build 117 is the first step of the order in section 19.10.
 
 Claude keeps this file current: an answered question comes off, and each new build adds its own.
 
-## Builds 118 to 120: look at these first
+## Build 122: look at these first
+
+Three changes to the schedule, each with its own Tune switch, all on. The numbers are Claude's guesses from scripted riders.
+
+0. **Bosses take their turn** (Tune: `Bosses take their turn`, on). A boss is due after about 75 seconds of open riding, then every 150, and towns and forks wait for it. The scripts met four in 24 minutes where there was one. Are they now throughout the game? Too often, given they are the same three? Does one ever arrive at a bad moment?
+0. **Longer between towns** (Tune: `Longer between towns`, on). The next stop comes after 150 seconds of Line, not counting a course: about every five minutes where it was a little over two. Is that the right distance? Do bought levels now wear too low between stalls?
+0. **More hazards** (Tune: `More hazards`, on). About five times as many at your momentum (the scripts met 51 to 66 in 24 minutes where there were 5 to 12), with thickets, webs and crawlers gaining most. Enough? Too many? **Was there any one you could not have avoided at high speed?** That would be a fault to report.
+
+## Builds 118 to 121: still waiting
 
 0. **Time in town costs** (build 121; Tune: `Time in town costs`, on). With a shop or any panel up, the Now drains, momentum eases toward ×1 (a little under half of it gone in 40 seconds) and bought levels go on wearing. Is the cost right, or does it make shopping feel rushed? The repeat rule by jumps is off again by default; the older rule is back.
 0. (Answered 20 Dec; kept for the record.) **The repeat rule** (Tune: `Repeats counted by jumps`, now off). The same combo as your last jump pays a quarter for its shapes, the same as the one before pays half, and the banner shows ×¼ or ×½ when it happens. Does it push you to rotate three combos? Is the cut too harsh or too soft? Do you notice the mark on the banner? Your best per minute will likely read lower than before for the same riding: is 2.5 times on the town marks still right?

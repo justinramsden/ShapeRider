@@ -13,7 +13,7 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.
 const file=path.join(path.dirname(path.resolve(process.argv[1])),'..','index.html');
 await p.goto('file://'+file);await p.waitForTimeout(700);await p.locator('#tip').tap().catch(()=>{});await p.waitForTimeout(300);await p.evaluate(()=>begin());
 const fails=[],ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails.push(m)};
-const CHECKS=['c_card','c_dir','c_tut','c_snd','c_mus','c_scene','c_fclock','c_tgate','c_quiet','c_pedlar','c_wclock','c_fresh','c_fjump','c_fpath','c_tmark','c_beads','c_rep','c_tcost','c_mirror','c_lowg','c_rod'];
+const CHECKS=['c_card','c_dir','c_tut','c_snd','c_mus','c_scene','c_fclock','c_tgate','c_quiet','c_pedlar','c_wclock','c_fresh','c_fjump','c_fpath','c_tmark','c_beads','c_rep','c_tcost','c_bturn','c_far','c_haz','c_mirror','c_lowg','c_rod'];
 const SELECTS=['c_bg','c_bcam','c_town','c_wheavy','s_lay'];
 const SLIDERS=['s_challenge','s_wear','s_field','s_m_music','s_m_sfx','s_m_tempo','s_m_bright','s_m_soft','s_m_echo','s_cycle','s_g','s_heavy','s_pop','s_hold','s_spin','s_float','s_rail'];
 const BUTTONS=['b_restart','b_wipe','b_defaults','b_copy','b_bench','b_place'];
