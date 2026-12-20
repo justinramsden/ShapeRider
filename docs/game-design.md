@@ -536,7 +536,7 @@ Proposal:
 - Proposal: measure "action packed" as the longest stretch of a sitting with none of his six (tricks, gold, story, shopping, going faster, a power-up), in `tests/sitting/`, and tune against it.
 - Claude's reasoning, not measured: a game of an hour or two that restarts after a short pause means most players never reach the end.
 
-### 18.9 Progress shown in shops (Confirmed)
+### 18.9 Progress shown in shops (Confirmed; built in build 119 without the flash, the sound or a pulse)
 
 "We need the game to show your progress and make it seem important. Some very brief progress bar showing how many courses/towns you've defeated and how many remain. It should be very brief, not interfere with action at all. Just show it during shops. Away from the shop buttons and thumb control areas." And: "beaten at gold only, part-filled for lesser medals".
 

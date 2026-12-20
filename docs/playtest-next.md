@@ -4,9 +4,9 @@ Updated 19 Dec 2026 for build 117. Justin played build 116 and answered the list
 
 Claude keeps this file current: an answered question comes off, and each new build adds its own.
 
-## Build 118: look at these first
+## Builds 118 and 119: look at these first
 
-1. **The side bars, again.** Are they black now? Build 117 did not do it.
+1. **The progress line** (Tune: `Progress line in shops`, on). In a shop, nine beads under the coins: ringed for a town reached, part-filled for bronze or silver, gold for beaten. Does it read as progress without words? Does it feel important, or too small?
 2. **Higher town marks** (Tune: `Higher town marks`, on). Each mark is 2.5 times what it was, the last at 20,000 a minute, set from your log. Do the later towns now feel earned? Too high, or still too low?
 
 ## Build 117: still waiting
