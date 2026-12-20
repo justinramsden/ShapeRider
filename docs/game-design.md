@@ -741,3 +741,5 @@ How: take the switches off the panel first, with the game fixed at today's setti
 4. **Build 120, the sword, guards and finishers** (18.5 to 18.7).
 5. **Build 121, the boss that replaces the Ark** (18.4).
 6. **After that:** lands in an order, with their own colours, looks and track shapes; the speed bands, with more hazards at high speed that can all be avoided.
+
+What was built after 117 did not keep to these numbers. Build 118: black edges and higher town marks. Build 119: the progress line. Build 120: the repeat rule by jumps (off again from 121). Build 121: time in town costs. Build 122 (after his play of build 120, 20 Dec 2026): bosses take their turn, towns further apart, more hazards, each behind a Tune switch (`docs/builds/build-122.md`). Still to build from this list: marks clearly shown, speakers only in towns, the Mirror, the sword and finishers, the boss that replaces the Ark, the lands.

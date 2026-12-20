@@ -2,6 +2,8 @@
 // scripted riders from tests/test5.js, and stands in for the page where the page, not the sim, decides things:
 //   the opening, speakers and musings (noteTick / tip), the shop's timing and stock (shopTick / shopRoll), the best Now (r.best),
 //   which courses are ridden or gold (courseRoll). Those rules are copied from index.html build 114, lines 2082 to 2264 and 2897 to 2910.
+//   Build 122 brought two of them up to date with the page: the clock to the next stop (P.farTowns: 150 seconds, not running inside a
+//   course) and the boss's turn (no stop begun while sim.D.bossTurn). PAGE_DEF is the page's defaults as of build 122.
 // usage: node sitting.js <rider> <seed> [minutes=60] [outfile]
 'use strict';
 const fs=require('fs'),path=require('path');
@@ -16,7 +18,7 @@ const t5=fs.readFileSync(path.join(REPO,'tests/test5.js'),'utf8').split('functio
 const fakeProc={env:{},argv:['node',path.join(REPO,'tests/test5.js')]};
 const {lcg,bots}=new Function('require','process',t5+';return{createSim,DEF,lcg,bots}')(require,fakeProc);
 // the page's own defaults (index.html line 2002), not the tests' shorter list
-const PAGE_DEF={g:1400,heavy:1.9,float:0.45,pop:620,hold:1,spin:7,rail:1,challenge:1,cycle:1,vmin:50,look:1700,wear:6};
+const PAGE_DEF={g:1400,heavy:1.9,float:0.45,pop:620,hold:1,spin:7,rail:1,challenge:1,cycle:1,vmin:50,look:1700,wear:6,repeatJumps:false,townCosts:true,townHigh:true,bossTurn:true,farTowns:true,moreHaz:true};   // as the page of build 122 (townHigh is set beside BUILD)
 const STORY_N=9;                                   // the page has nine musings
 const BELTS=[['WHITE',0],['YELLOW',5e3],['ORANGE',15e3],['GREEN',35e3],['BLUE',7e4],['PURPLE',12e4],['BROWN',18e4],['BLACK',25e4],['BLACK II',6e5],['BLACK III',12e5],['BLACK IV',2e6],['BLACK V',3e6]];
 
@@ -107,7 +109,8 @@ function run(riderName,seed,minutes,opts){opts=opts||{};
     if(i%2===0){
       r.best=SAVE.best;const rate=Math.round(r.rate);if(rate>SAVE.best)SAVE.best=rate;
       if(started&&!noteUp&&!notes.length&&r.time-storyT>storyGap){storyT=r.time;storyGap=360+Math.random()*120;tip('w'+storyI,'(musing '+(storyI%STORY_N)+')','story','wayfarer');storyI++}
-      if(started&&r.time>25&&!shopQueued&&!(noteUp&&noteUp.kind==='shop')&&now()-shopT>100000&&shopCan()){shopQueued=true;notes.push({key:'shop',kind:'shop',text:''})}
+      if(P.farTowns&&D.course&&shopT<now())shopT=now();                 // build 122: the page's clock to the next stop does not run inside a course
+      if(started&&r.time>25&&!shopQueued&&!(noteUp&&noteUp.kind==='shop')&&now()-shopT>(P.farTowns?150000:100000)&&!D.bossTurn&&shopCan()){shopQueued=true;notes.push({key:'shop',kind:'shop',text:''})}
       // noteTick
       for(const t of sim.told.splice(0)){const once=t.boss?'boss_'+t.boss:null;
         if(t.boss&&SAVE.told[once]){if(D.warned===1)D.warned=2;E('banner',{boss:t.boss});continue}
@@ -116,7 +119,7 @@ function run(riderName,seed,minutes,opts){opts=opts||{};
       if(!noteUp){
         if(!notes.length){if(noteHold){noteHold=false;sim.hold(false)}}
         else if(!noteHold){
-          if(!(D.course||D.courseAhead||(D.forkP&&D.forkP.fork.course)||D.enc)){
+          if(!(D.course||D.courseAhead||(D.forkP&&D.forkP.fork.course)||D.enc||(D.bossTurn&&!(notes[0].who==='herald'&&!isRumour(notes[0]))))){
             if(notes.length>1&&notes[0].kind==='story'&&(notes[0].who!=='herald'||isRumour(notes[0]))){const j=notes.findIndex(n=>n.kind==='shop');if(j>0)notes.unshift(notes.splice(j,1)[0]);else if(notes[0].key[0]==='w')notes.push(notes.shift())}
             const pa=sim.pace(),nw=now(),nt=notes[0];if(!nt.t0)nt.t0=nw;
             const talk=nt.kind!=='shop'&&nt.kind!=='open',muse=talk&&nt.key[0]==='w',warn=nt.who==='herald'&&!isRumour(nt),still=r.time-D.actT,waited=nw-nt.t0;
@@ -146,7 +149,7 @@ function run(riderName,seed,minutes,opts){opts=opts||{};
     }
     // ---- one step of the game ----
     const paceB=r.pace,hadMsgT=r.msgT;
-    sim.step(inp,1/120);
+    sim.step(inp,1/120);if(opts.each)opts.each(sim,i);          // opts.each: a measuring script may look, or hold a value, after every step
     if(!isFinite(r.x+r.y+r.v+r.score+r.pace))throw new Error('NaN at step '+i);
     // ---- measurements ----
     const pc=sim.pieces[r.pi]||{},inCourse=!!(D.course&&D.course.state!=='out');
