@@ -92,7 +92,7 @@ body[data-lay="D"] #ult .pw:nth-child(3){position:fixed;left:8px;top:calc(50% - 
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 /* build 78: inside a course (a kept moment) light and dark swap places; hues stay, so gold is still gold and red still red */
 #cv,#ult,#b_menu,#tune{transition:filter .35s}
-html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) hue-rotate(180deg)}
+html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) hue-rotate(180deg)}html.kept #cv{background:#fff}
 </style>
 <div id="ult">
   <div class="pw"><button class="ult" id="u1" type="button">FLOW<i><u></u><u></u><u></u><u></u></i><small><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5"/></svg><span>ready</span></small></button><button class="up" id="p1" type="button" hidden aria-label="Upgrade ULTRA"><svg viewBox="0 0 10 10"><path d="M5 1L9.5 8H.5Z"/></svg><span>60</span></button></div>
@@ -145,6 +145,8 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
     <label class="chk"><input id="c_bturn" type="checkbox" checked> Bosses take their turn</label>
     <label class="chk"><input id="c_far" type="checkbox" checked> Longer between towns</label>
     <label class="chk"><input id="c_haz" type="checkbox" checked> More hazards</label>
+    <label class="chk"><input id="c_mid" type="checkbox" checked> A Pedlar between towns</label>
+    <label class="chk"><input id="c_tstop" type="checkbox" checked> Speakers wait for a stop</label>
     <label class="chk"><input id="c_mirror" type="checkbox" checked> Mirror bonus</label>
     <label class="chk">Heavy on the clock <select id="c_wheavy"><option value="1.5">Half as fast again</option><option value="1">No faster</option><option value="1.25">A quarter faster</option><option value="1.9">Nearly double</option></select></label>
     <label class="chk"><input id="c_lowg" type="checkbox" checked> Long low gravity</label>
@@ -513,6 +515,7 @@ function createSim(seed,P,packs){
   // riding (not resting, not held, not inside a course, no boss on stage): BOSS_FIRST seconds for the first, BOSS_EVERY after each.
   // While its turn lasts (D.bossTurn) no fork is laid and the page begins no stop; the boss comes on the next safe piece once it has
   // been announced. The turn lapses after BOSS_WAIT seconds unannounced (a calm rider is not warned), so a town is never shut out for good.
+  const bossLine=(nb,seen)=>nb==='ark'?(seen?'The Ark again! Its cannons are hot. Jump the beams, catch it, and break the last of its gold hearts.':'Rider! A ship hangs above the Line where nothing weighs, cannons lit. Jump its beams, ride fast enough to get beneath it, and leap for its three gold hearts.'):nb==='mirror'?(seen?'The Mirror is back, and it has been practising. Outdo it, trick for trick.':'Rider! A dark twin rides the Line ahead, dancing for coin. It is only what was done, wearing a shape. Watch it, then do better. Copy it exactly and it hurts twice.'):(seen?'It is back. The Knot, dead ahead. Ride faster than you ever have and leap for the gold beneath it.':'Rider! The Line has knotted itself ahead, and something sits in the fold. Outrun yourself to catch it, then leap for the gold beneath it.');   // what the Herald says of a boss: the first time, and when it returns
   const BOSS_FIRST=75,BOSS_EVERY=150,BOSS_WAIT=60,BOSS_CAP=150;
   function bossTick(dt){if(!P.bossTurn||D.enc){if(D.enc)D.bossClock=0;D.bossDue=D.bossTurn=false;return}
     if(!(D.rest||D.textHold||D.course||D.idle))D.bossClock+=dt;
@@ -797,7 +800,8 @@ function createSim(seed,P,packs){
     const d=D.d,cls=d<0.2?0:d<0.33?1:d<0.45?2:d<0.6?3:d<0.75?4:5,dv=[0.15,0.28,0.4,0.55,0.7,0.85][cls];
     const pat=[[[1,28]],[[1,28],[1,28]],[[1,80]],[[1,80],[-1,80]],[[1,80],[-1,80],[1,80]],[[1,80],[-1,80],[1,80],[-1,80]]][cls];
     const flip=D.under>0.45?-1:1,gap=cl([0,0.6,0,0.85,0.7,0.55][cls]*D.v,230,byTime()?Math.max(560,0.5*D.v):560);
-    const m=D.Mn,ds=m+0.04-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),ld=lead(240,320),L=ld+gap*(pat.length-1)+rr(190,250);
+    const m=P.moreHaz?Math.min(D.Mn,0.05):D.Mn,ds=m+0.04-gs,e=Math.max(110,Math.abs(ds)/(ds>0?safeC(D.v*1.25):0.003)),ld=P.moreHaz?lead(340,440):lead(240,320),L=ld+gap*(pat.length-1)+rr(190,250);   // build 123 (Justin: "The double spikes sometimes appear without enough warning... a little more space and less fast down hill before them"): about 40% more run-in, on ground no steeper than a gentle slope
+    
     const segs=[[e,m+0.04],[L,m+0.02]],t=prog(gx,gy,gs,segs),p=push({feat:'spikes',tracks:[t],path:[gs,segs],d:dv,cls});adv(p);
     pat.forEach((o,i)=>{const x=t.x0+e+ld+i*gap,sd=o[0]*flip;t.obs.push({x,side:sd,h:o[1],d:dv,hit:false,done:false});
       if(o[1]>40)for(const k of[-81,-27,27,81])p.coins.push({x:x+k,y:tY(t,x+k)+sd*26,got:false,u:sd>0});
@@ -1072,7 +1076,8 @@ function createSim(seed,P,packs){
   function legTick(){if(P.townCoins)return;let s2=0;const n=Math.min(60,D.legN+1);for(let i=0;i<n;i++)s2+=D.rb[i];if(s2<=D.legRate)return;D.legRate=s2;   // points in the last minute of play, counting only what was scored since the last stop
     let top='';for(const k of TOWN_ORDER)if(TOWN_NEED[k]&&s2>=townNeed(k)&&!D.courseGold[TOWNS[k].course]&&(!top||TOWN_NEED[k]>TOWN_NEED[top]))top=k;
     if(top&&townNeed(top)>D.openTop){D.openTop=townNeed(top);if(!D.course)say(TOWNS[top].name+' OPENS')}}
-  function townPick(){if(P.town&&TOWNS[P.town])return P.town;
+  function townPick(){if(D.pedlarNext){D.pedlarNext=false;return''}if(P.town&&TOWNS[P.town])return P.town;   // build 123: the page asked for the Pedlar between two towns; the leg toward the next town is not ended
+
     const open=townOpen(),log=D.townLog,last=log[log.length-1],done=k=>{log.push(k);if(k)D.townAt[k]=log.length;D.legRate=0;D.legN=0;return k};   // build 106: a stop ends the leg; the next town is earned afresh
     if(!open.length){D.townTop='';return done('')}
     if(!P.townDear){const seen=k=>log.filter(x=>x===k).length,nw=open.filter(k=>k!==last&&TOWNS[k].course&&!D.courseRidden[TOWNS[k].course]);      // build 104, rule 0: a town whose course has never been ridden comes first
@@ -1385,8 +1390,7 @@ function createSim(seed,P,packs){
     const c={att,S,D,gs,hz,fast,cOK,ramp,fin,ult:ultReady,power:D.power,calm,r,P,zone:zones.some(z=>z.x1>gx-200&&z.x0<gx+900),since:k=>D.sinceCard[k]},w={};
     if(!D.rest&&!tk&&att>0.6&&(P.bossTurn?D.bossDue&&!D.course&&!D.forkP&&!D.courseAhead&&!(D.courseDue&&D.courseQ.length):Math.min(D.sinceCard.knot,D.sinceCard.mirror,D.sinceCard.ark)>=150)){   // build 122: by the boss's own clock, in any phase
       if((ph==='relax'||P.bossTurn)&&!D.warned){D.warned=1;D.warnT=r.time;const nb=D.nextBoss,seen=D.bossSeen[nb];
-        told.push({key:'herald'+D.bossN,who:'herald',boss:nb,text:nb==='ark'?(seen?'The Ark again! Its cannons are hot. Jump the beams, catch it, and break the last of its gold hearts.':'Rider! A ship hangs above the Line where nothing weighs, cannons lit. Jump its beams, ride fast enough to get beneath it, and leap for its three gold hearts.'):nb==='mirror'?(seen?'The Mirror is back, and it has been practising. Outdo it, trick for trick.':'Rider! A dark twin rides the Line ahead, dancing for coin. It is only what was done, wearing a shape. Watch it, then do better. Copy it exactly and it hurts twice.')
-          :(seen?'It is back. The Knot, dead ahead. Ride faster than you ever have and leap for the gold beneath it.':'Rider! The Line has knotted itself ahead, and something sits in the fold. Outrun yourself to catch it, then leap for the gold beneath it.')})}
+        told.push({key:'herald'+D.bossN,who:'herald',boss:nb,text:bossLine(nb,seen)})}
       else if((ph==='build'||P.bossTurn)&&D.warned===1&&r.time-D.warnT>30)D.warned=2}                 // the page sets this as soon as the warning has been read; this is only the fallback when story text is off
     // a new region begins when this one has run its time, at a quiet seam: never in a takeover or a pause
     if(!D.rest&&!tk&&(tp>=D.locEnd||(LOCS[D.loc]&&LOCS[D.loc].mo&&!P.moFlat&&r.pace<LOCS[D.loc].mo-0.15))){if(!D.ldeck.length){D.ldeck=Object.keys(LOCS).filter(k=>k!==D.loc&&!LOCS[k].hidden&&!LOCS[k].mo);for(let i=D.ldeck.length-1;i>0;i--){const j=(rnd()*(i+1))|0,t2=D.ldeck[i];D.ldeck[i]=D.ldeck[j];D.ldeck[j]=t2}}
@@ -2008,13 +2012,13 @@ function createSim(seed,P,packs){
   function pace(){const pc=pieces[r.pi]||{};let nx=null;
     for(let i=r.pi+1;i<pieces.length;i++){const q=pieces[i];if(q.ph!==pc.ph||q.pk!==pc.pk||q.fin){nx={phase:q.fin?'finale':q.ph,kind:q.pk||'',eta:Math.max(0,q.x0-r.x)/Math.max(200,r.speed)};break}}
     return{I:D.I,phase:pc.ph||'',kind:pc.pk||'',next:nx,take:D.course&&D.course.state!=='out'?'course':D.rest?'pause':D.take?D.take.name:''}}
-  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,lvNow:lvOf,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,courses:COURSES,catalogue:()=>SHOP,hold:(v,bar)=>{bar=bar==='guard'?'guard':'';if(D.textHold&&!v&&r.time-D.lastInput<10)D.lastInput=Math.max(D.lastInput,r.time-0.5);if(!v){if(D.townK)townLeft(D.townK);if(D.textHold&&!P.forkSlow&&!D.course)D.courseT=Math.max(D.courseT,r.time-COURSE_GAP+FORK_SOON);D.townK='';if(D.textHold)D.holdT=r.time}else if(!bar){const pc=pieces[r.pi];D.townK=(pc&&pc.townK)||''}D.textHold=!!v;D.stop=v?{bar,n:0,at:bar?1:-1}:null},towns:TOWNS,townOrder:TOWN_ORDER,townPick,townOpen,townNext:()=>{const h=townHave();let nx='';for(const k of TOWN_ORDER)if(h<townPrice(k)&&!D.courseGold[TOWNS[k].course]&&(!nx||townPrice(k)<townPrice(nx)))nx=k;return nx?{k:nx,need:townPrice(nx)}:null},fearDone:()=>{r.fear=0},audit:()=>changed};
+  return{r,pieces,step,tY,tS,groundY,lookY,DX,R,D,price,upCost,lvNow:lvOf,MAXLV,PNAME,cam,yo,YL,cards,zones,ents,ev,evLog,gAt,pace,shop,told,locales:LOCS,courses:COURSES,catalogue:()=>SHOP,bossLine,hold:(v,bar)=>{bar=bar==='guard'?'guard':'';if(D.textHold&&!v&&r.time-D.lastInput<10)D.lastInput=Math.max(D.lastInput,r.time-0.5);if(!v){if(D.townK)townLeft(D.townK);if(D.textHold&&!P.forkSlow&&!D.course)D.courseT=Math.max(D.courseT,r.time-COURSE_GAP+FORK_SOON);D.townK='';if(D.textHold)D.holdT=r.time}else if(!bar){const pc=pieces[r.pi];D.townK=(pc&&pc.townK)||''}D.textHold=!!v;D.stop=v?{bar,n:0,at:bar?1:-1}:null},towns:TOWNS,townOrder:TOWN_ORDER,townPick,townOpen,townNext:()=>{const h=townHave();let nx='';for(const k of TOWN_ORDER)if(h<townPrice(k)&&!D.courseGold[TOWNS[k].course]&&(!nx||townPrice(k)<townPrice(nx)))nx=k;return nx?{k:nx,need:townPrice(nx)}:null},fearDone:()=>{r.fear=0},audit:()=>changed};
 }
 //SIM-END
 
 const C={snow:'#e7edf1',ink:'#12222e',mute:'#6f818d',hot:'#d7263d',dot:'#c9d4db',paper:'#f6f9fb',back:'#b9dbe4',heavy:'#3b3f9e',air:'#1b8a9e',rail:'#b7791f',coin:'#f2c230',boost:'#c58f00',wall:'#f6cfd4',ult:'#7b3fd0'};   // FLOW and MEGA are violet      // red (hot) is kept for enemies and hazards
 const FONT='ui-monospace,Menlo,Consolas,monospace',TAU=Math.PI*2;
-const DEF={g:1400,heavy:1.9,float:0.45,pop:620,hold:1,spin:7,rail:1,challenge:1,cycle:1,vmin:50,look:1700,wear:6,repeatJumps:false,townCosts:true,bossTurn:true,farTowns:true,moreHaz:true};   // vmin: the crawl. Build 48: 50 (was 180). Below it a push keeps the rider moving, uphill too
+const DEF={g:1400,heavy:1.9,float:0.45,pop:620,hold:1,spin:7,rail:1,challenge:1,cycle:1,vmin:50,look:1700,wear:6,repeatJumps:false,townCosts:true,bossTurn:true,farTowns:true,moreHaz:true,midPedlar:true};   // vmin: the crawl. Build 48: 50 (was 180). Below it a push keeps the rider moving, uphill too
 const P=Object.assign({},DEF);
 let seed=(Date.now()%90000)+7,sim=createSim(seed,P,SHAPE_PACKS);setTimeout(()=>courseRoll(null),0);
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -2164,23 +2168,27 @@ function drawNPC(g,who,x,y,k,ph){
 function sayPanel(who,text){tipEl.textContent='';const top=document.createElement('div');top.className='npc';const tx=document.createElement('div'),nm=document.createElement('em'),sp=document.createElement('span');nm.textContent=NPC[who].name+(isKeeper(who)&&shopFear?' \u00b7 FEAR':'');sp.textContent=text;tx.appendChild(nm);tx.appendChild(sp);top.appendChild(tx);tipEl.appendChild(top)}
 function noteTick(){
   const r=sim.r,D=sim.D;for(const t of sim.told.splice(0)){const once=t.boss?'boss_'+t.boss:null;
-    if(t.boss&&quietTalk&&tutorial&&SAVE.told[once]){if(D.warned===1)D.warned=2;r.msg='THE '+t.boss.toUpperCase()+' AHEAD';r.msgT=2.4;continue}   // warned of this boss before: a banner, and it comes
+    if(t.boss&&quietTalk&&tutorial&&(talkStops||SAVE.told[once])){if(D.warned===1)D.warned=2;r.msg='THE '+t.boss.toUpperCase()+' AHEAD';r.msgT=2.4;continue}   // warned of this boss before: a banner, and it comes
     if(t.need)rumNeed['s_'+t.key]=t.need;tip('s_'+t.key,t.text,null,'story',NPC[t.who]?t.who:'wayfarer',once)}
   D.panel=!!noteUp&&!tipEl.hidden;                                    // build 98: the sim is told when a panel is open, so that no wall or guard can touch the rider behind it
   if(noteUp)return;
   if(!notes.length){if(noteHold){noteHold=false;sim.hold(false)}return}
   if(!noteHold){if(D.course||D.courseAhead||(D.forkP&&D.forkP.fork.course)||D.enc)return;
     if(D.bossTurn&&!(notes[0].who==='herald'&&!isRumour(notes[0])))return;      // build 122: a boss has its turn; only its own warning may hold the rider
+    if(talkStops){const i=notes.findIndex(n=>n.kind==='shop'||n.kind==='open');if(i<0)return;if(i>0)notes.unshift(notes.splice(i,1)[0])}   // build 123: the rider is held only for a stop (or the opening); what a speaker has to say waits for one
     if(quietTalk&&notes.length>1&&notes[0].kind==='story'&&(notes[0].who!=='herald'||isRumour(notes[0]))){const i=notes.findIndex(n=>n.kind==='shop');if(i>0)notes.unshift(notes.splice(i,1)[0]);else if(notes[0].key[0]==='w')notes.push(notes.shift())}   // a waiting rumour or musing never holds up a shop, and a musing lets anything past
     const pa=sim.pace(),now=performance.now(),nt=notes[0];if(!nt.t0)nt.t0=now;      // nothing is said or sold inside a course, nor (build 91) begun with a course fork just ahead: taking the low road then would leave the game held, and the shop waiting, for the whole course
     const talk=quietTalk&&nt.kind!=='shop'&&nt.kind!=='open',muse=talk&&nt.key[0]==='w',warn=nt.who==='herald'&&!isRumour(nt),still=r.time-D.actT,waited=now-nt.t0;
     const calm=D.rest||((pa.phase==='relax'||pa.phase==='pause'||pa.phase==='fade')&&r.on&&!pa.take&&!r.ult&&!r.loot&&!D.enc&&
       (muse?D.I<0.4&&still>=6:talk?(D.I<0.5&&still>=(warn?1.5:2.5))||(waited>(warn?6000:40000)&&D.I<0.65):D.I<0.65||(waited>90000&&D.I<0.8)));   // only ever from a calm stretch, never forced
-    if(calm&&(nt.kind==='open'||now-noteT>(muse?60000:12000)||(D.rest&&nt.kind!=='shop'&&!muse))){noteHold=true;sim.hold(true,nt.kind==='shop'?'guard':'')}return}   // build 98: a town (its wall and guard) never begins within 12 seconds of the last panel closing, even for a rider at rest; nor anything with a boss on stage
+    if(calm&&(nt.kind==='open'||now-noteT>(muse?60000:12000)||(D.rest&&nt.kind!=='shop'&&!muse))){noteHold=true;if(nt.kind==='shop')sim.D.pedlarNext=!!nt.ped;sim.hold(true,nt.kind==='shop'?'guard':'')}return}   // build 98: a town (its wall and guard) never begins within 12 seconds of the last panel closing, even for a rider at rest; nor anything with a boss on stage
   // Build 83: once the game is held on resting ground, nothing more is waited for: not slowing down, not landing. Only the wall (and a
   // guard, if there is one) must be behind you first. Before this, a fast rider could ride on past the wall for a long time.
   const pc=sim.pieces[r.pi],st=D.stop;if(pc.ph!=='pause'||(st&&st.bar&&!pc.ready)||((D.gate||r.time-(D.guardT||-9)<0.5)&&notes[0].kind==='shop'))return;          // on the calm ground past the barrier
-  noteUp=notes.shift();if(noteUp.who==='herald'&&!isRumour(noteUp)&&(sim.D.enc||!sim.D.warned)){noteUp=null;return}
+  if(talkStops&&notes[0].kind==='shop'&&!stopSaid){stopSaid=true;const nb=D.nextBoss;                 // build 123: one speaker at a stop, before the stall. The Herald first, if the next boss has not been told of
+    if(tutorial&&nb&&!SAVE.told['boss_'+nb]&&!D.enc)notes.unshift({key:'s_heraldS_'+nb,text:sim.bossLine(nb,false),btn:null,kind:'story',who:'herald',once:'boss_'+nb,atStop:1});
+    else{const j=notes.findIndex(n=>n.kind!=='shop'&&n.kind!=='open');if(j>0)notes.unshift(notes.splice(j,1)[0])}}
+  noteUp=notes.shift();if(noteUp.who==='herald'&&!isRumour(noteUp)&&!noteUp.atStop&&(sim.D.enc||!sim.D.warned)){noteUp=null;return}
   if(isRumour(noteUp)&&rumNeed[noteUp.key]&&(P.townCoins?sim.r.coins:Math.max(sim.D.legRate,sim.D.rateTop))>=rumNeed[noteUp.key]){noteUp=null;return}   // build 116: a rumour that waited for a calm moment until the rider had already earned the town is no longer news          // a warning that arrives after the fact is not worth saying
   if(noteUp.kind==='shop'){if(!shopCan()||!shopRoll()){noteUp=null;shopQueued=false;return}shopTown=townNow();noteUp.who=keeperFor(shopTown);shopFear=!!r.fear;{const K=keeperLines(noteUp.who);shopLine=shopFear?K.fear:K.hi[(Math.random()*K.hi.length)|0]}shopDraw();shopTouch=performance.now()}
   else{if(noteUp.once){SAVE.told[noteUp.once]=1;if(noteUp.key[0]==='w')SAVE.story=Math.max(SAVE.story||0,+noteUp.key.slice(1)+1);saveT=0}
@@ -2224,7 +2232,7 @@ addEventListener('load',()=>{document.getElementById('b_place').onclick=ptStart;
 // THE SHOP. It is a panel in the middle of the screen, never a stop: the ball rides on over resting ground, both thumbs still work, and
 // the buttons are only ever in the middle. It turns up at a calm moment when there are coins enough to buy something, and no more than
 // once every 100 seconds. It closes only when 'ride on' is tapped.
-const SHOPSAY=['','more tricks, sooner again','more height, sooner again','lasts longer'];let shopQueued=false,shopT=-1e9,shopTouch=0,shopSig='';
+const SHOPSAY=['','more tricks, sooner again','more height, sooner again','lasts longer'];let talkStops=true,stopSaid=false,stopHalf=false,shopQueued=false,shopT=-1e9,shopTouch=0,shopSig='';
 const shopCan=()=>sim.shop().some(o=>!o.lock&&sim.r.coins>=o.price);
 // THE STALL'S STOCK (build 71). A keeper does not carry everything every time: four offers at most, drawn by chance when the stall
 // opens and fixed until you ride on. Nothing moves when something is bought. Tapping anything makes the keeper hold it up.
@@ -2281,11 +2289,11 @@ function drawIcon(g,key,x,y){const ink='#12202c',gold='#f2c230',teal='#1b8a9e',c
 // the clock does not run inside a course and asks for TOWN_FAR of Line; and no stop is begun while a boss has its turn (sim.D.bossTurn).
 const TOWN_FAR=150000;
 function shopTick(){const r=sim.r,now=performance.now();if(P.farTowns&&sim.D.course&&shopT<now)shopT=now;
-  if(started&&r.time>25&&!shopQueued&&!(noteUp&&noteUp.kind==='shop')&&now-shopT>(P.farTowns?TOWN_FAR:100000)&&!sim.D.bossTurn&&shopCan()){shopQueued=true;notes.push({key:'shop',kind:'shop',text:'',btn:null})}
+  if(started&&r.time>25&&!shopQueued&&!(noteUp&&noteUp.kind==='shop')&&now-shopT>(P.farTowns?(P.midPedlar?TOWN_FAR/2:TOWN_FAR):100000)&&!sim.D.bossTurn&&shopCan()){shopQueued=true;notes.push({key:'shop',kind:'shop',text:'',btn:null,ped:!!(P.midPedlar&&P.farTowns&&stopHalf)})}   // build 123 (Justin: "Right for towns but we should add peddlers in between"): half way from one town to the next the stop is the Pedlar's
   if(noteUp&&noteUp.kind==='shop'){if(shopSig!==r.coins+'|'+sim.shop().map(o=>o.key).join()+'|'+r.lv.join()+'|'+shopLine)shopDraw()}}
-function shopClose(){shopT=performance.now();shopQueued=false;if(shopFear){sim.fearDone();shopFear=false}const tk=shopTown;shopTown='';noteAck();afterShop(tk)}
+function shopClose(){shopT=performance.now();shopQueued=false;stopSaid=false;stopHalf=!!(P.midPedlar&&P.farTowns&&noteUp&&!noteUp.ped&&shopTown);if(shopFear){sim.fearDone();shopFear=false}const tk=shopTown;shopTown='';noteAck();afterShop(tk)}
 function noteAck(){if(!noteUp)return;if(noteUp.who==='herald'&&!isRumour(noteUp)&&sim.D.warned===1)sim.D.warned=2;noteUp=null;noteT=performance.now();tipEl.hidden=true;tipEl.style.bottom='';if(tipBtn){tipBtn.classList.remove('nudge');tipBtn=null}
-  if(!(notes[0]&&notes[0].kind==='open')){noteHold=false;sim.hold(false)}}
+  if(!(notes[0]&&(notes[0].kind==='open'||(talkStops&&stopSaid&&noteHold&&notes[0].kind==='shop')))){noteHold=false;sim.hold(false)}}   // build 123: a speaker heard at a stop leaves the rider held for the stall that follows
 tipEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sim.D.lastInput=sim.r.time;   // build 86: a tap on the shop or a speaker counts as a touch, so shopping or reading never drops the game into the pause
   
   if(noteUp&&(noteUp.kind==='menu'||noteUp.kind==='sound')){panelTap(e);return}
@@ -2346,7 +2354,7 @@ addEventListener('load',()=>{const sl=document.getElementById('s_field'),o=docum
 {const el=document.getElementById('c_town');for(const k in sim.towns){const o=document.createElement('option');o.value=k;o.textContent=sim.towns[k].name.charAt(0)+sim.towns[k].name.slice(1).toLowerCase();el.appendChild(o)}
   el.addEventListener('change',e=>{P.town=e.target.value})}   // builds 89/90, a test aid: the next town, and every one after, is the one chosen
 document.getElementById('c_rod').addEventListener('change',e=>{showRod=e.target.checked});
-for(const[id,f]of[['c_lowg',v=>{P.lowgShort=!v}],['c_pedlar',v=>{P.pedlarWall=!v}],['c_wclock',v=>{P.clockReal=!v}],['c_fresh',v=>setKeep(!v)],['c_fjump',v=>{P.forkLift=!v}],['c_fpath',v=>forkPath=v],['c_tmark',v=>{P.townHigh=v}],['c_beads',v=>showBeads=v],['c_rep',v=>{P.repeatJumps=v}],['c_tcost',v=>{P.townCosts=v}],['c_bturn',v=>{P.bossTurn=v}],['c_far',v=>{P.farTowns=v}],['c_haz',v=>{P.moreHaz=v}],['c_mirror',v=>{P.mirrorOff=!v}],['c_tgate',v=>showGate=v],['c_quiet',v=>quietTalk=v],['c_fclock',v=>fieldClock=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
+for(const[id,f]of[['c_lowg',v=>{P.lowgShort=!v}],['c_pedlar',v=>{P.pedlarWall=!v}],['c_wclock',v=>{P.clockReal=!v}],['c_fresh',v=>setKeep(!v)],['c_fjump',v=>{P.forkLift=!v}],['c_fpath',v=>forkPath=v],['c_tmark',v=>{P.townHigh=v}],['c_beads',v=>showBeads=v],['c_rep',v=>{P.repeatJumps=v}],['c_tcost',v=>{P.townCosts=v}],['c_bturn',v=>{P.bossTurn=v}],['c_far',v=>{P.farTowns=v}],['c_haz',v=>{P.moreHaz=v}],['c_mid',v=>{P.midPedlar=v}],['c_tstop',v=>talkStops=v],['c_mirror',v=>{P.mirrorOff=!v}],['c_tgate',v=>showGate=v],['c_quiet',v=>quietTalk=v],['c_fclock',v=>fieldClock=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
 addEventListener('load',()=>{document.getElementById('c_snd').addEventListener('change',e=>{MOD.on=e.target.checked});document.getElementById('c_mus').addEventListener('change',e=>{MOD.musicOn=e.target.checked});
   for(const k of['music','sfx','tempo','bright','soft','echo']){const sl=document.getElementById('s_m_'+k),o=document.getElementById('o_m_'+k);sl.value=MOD[k];o.textContent=MOD[k];sl.addEventListener('input',()=>{MOD[k]=+sl.value;o.textContent=sl.value})}});
 document.getElementById('b_restart').onclick=reset;
@@ -2646,17 +2654,17 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // points, best per minute, course bests) is not a setting and is kept until "Reset progress" in Tune (build 95) erases it. "Reset to defaults" in Tune puts every setting back mid-game.
 // BUILD is the one place the page keeps its build number (build 100): the Tune label and bug reports read it. tests/build1.js fails
 // if README.md disagrees or docs/builds has no note for it.
-const BUILD=122;P.townHigh=true;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.removeItem('shapeRider.music');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=123;P.townHigh=true;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.removeItem('shapeRider.music');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
-  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(P.lowgShort)out.push('short low gravity');if(P.pedlarWall)out.push('pedlar behind a wall');if(bossCam!=='gentle')out.push('boss camera '+bossCam);if(P.forkLift)out.push('lifted onto a road from below');if(!forkPath)out.push('no dotted path at a fork');if(!P.townHigh)out.push('town marks as build 117');if(!showBeads)out.push('no progress line');if(P.repeatJumps)out.push('repeats counted by jumps');if(!P.townCosts)out.push('time in town is free');if(!P.bossTurn)out.push('bosses wait for a gap');if(!P.farTowns)out.push('towns as close as build 121');if(!P.moreHaz)out.push('hazards as build 121');if(P.clockReal)out.push('real clock');if(keepSave)out.push('carries on from the stored save');if(P.mirrorOff)out.push('no mirror bonus');if(P.clockHeavy!=null&&P.clockHeavy!==1.5)out.push('heavy on the clock x'+P.clockHeavy);if(!showGate)out.push('gate hidden');if(!quietTalk)out.push('speakers any time');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldClock)out.push('steady clocks');if(!showRod)out.push('pendulum rod off');if(P.town)out.push('next town '+P.town);
+  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(P.lowgShort)out.push('short low gravity');if(P.pedlarWall)out.push('pedlar behind a wall');if(bossCam!=='gentle')out.push('boss camera '+bossCam);if(P.forkLift)out.push('lifted onto a road from below');if(!forkPath)out.push('no dotted path at a fork');if(!P.townHigh)out.push('town marks as build 117');if(!showBeads)out.push('no progress line');if(P.repeatJumps)out.push('repeats counted by jumps');if(!P.townCosts)out.push('time in town is free');if(!P.bossTurn)out.push('bosses wait for a gap');if(!P.farTowns)out.push('towns as close as build 121');if(!P.moreHaz)out.push('hazards as build 121');if(!P.midPedlar)out.push('no pedlar between towns');if(!talkStops)out.push('speakers on the open line');if(P.clockReal)out.push('real clock');if(keepSave)out.push('carries on from the stored save');if(P.mirrorOff)out.push('no mirror bonus');if(P.clockHeavy!=null&&P.clockHeavy!==1.5)out.push('heavy on the clock x'+P.clockHeavy);if(!showGate)out.push('gate hidden');if(!quietTalk)out.push('speakers any time');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldClock)out.push('steady clocks');if(!showRod)out.push('pendulum rod off');if(P.town)out.push('next town '+P.town);
   if((document.body.dataset.lay||'A')!=='A')out.push('buttons '+document.body.dataset.lay);const n=soundsEdited();if(n)out.push(n+' sounds edited');return out}
 function resetDefaults(){
   for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail']){P[k]=DEF[k];document.getElementById('s_'+k).value=DEF[k];document.getElementById('o_'+k).textContent=DEF[k]}
   Object.assign(MOD,MOD0);for(const k of['music','sfx','tempo','bright','soft','echo']){document.getElementById('s_m_'+k).value=MOD[k];document.getElementById('o_m_'+k).textContent=MOD[k]}
   for(const k in SOUNDS0)Object.assign(SOUNDS[k],JSON.parse(JSON.stringify(SOUNDS0[k])));try{localStorage.removeItem('shapeRider.sounds')}catch(_){}
-  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_lowg',true],['c_pedlar',true],['c_wclock',true],['c_fresh',true],['c_fjump',true],['c_fpath',true],['c_tmark',true],['c_beads',true],['c_rep',false],['c_tcost',true],['c_bturn',true],['c_far',true],['c_haz',true],['c_mirror',true],['c_tgate',true],['c_quiet',true],['c_fclock',true],['c_rod',true]]){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
+  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_lowg',true],['c_pedlar',true],['c_wclock',true],['c_fresh',true],['c_fjump',true],['c_fpath',true],['c_tmark',true],['c_beads',true],['c_rep',false],['c_tcost',true],['c_bturn',true],['c_far',true],['c_haz',true],['c_mid',true],['c_tstop',true],['c_mirror',true],['c_tgate',true],['c_quiet',true],['c_fclock',true],['c_rod',true]]){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
   {document.getElementById('c_bcam').value='gentle';bossCam='gentle';document.getElementById('c_wheavy').value='1.5';P.clockHeavy=1.5;document.getElementById('c_town').value='';P.town='';const sb=document.getElementById('c_bg');if(sb.value!=='field'){sb.value='field';sb.dispatchEvent(new Event('change'))}const sl=document.getElementById('s_field');fieldRest=0.15;sl.value=0.15;document.getElementById('o_field').textContent=0.15}
   setLay('A');const b=document.getElementById('b_defaults');b.textContent='Defaults restored';setTimeout(()=>b.textContent='Reset to defaults',1400)}
 document.getElementById('b_defaults').onclick=resetDefaults;
@@ -3120,7 +3128,7 @@ let frameNo=0,bossK=0,bossSky=null;
 // Tune, "Dotted path at a fork" (forkPath): off, nothing is drawn and nothing is worked out. forkPathNow is what it thinks at this moment,
 // for tests. FP_T, the colour, the strength and the size are Claude's choices, not yet played.
 let forkPath=true;
-const FP_T=3,FP_FADE=0.35,FP_COL='#f5821f',FP_ALPHA=0.6,FP_DOT=1.8,FP_GAP=24,FP_OFF=20,FP_NEAR=16,FP_N=128,FP_CAP=1500;   // FP_T, FP_FADE: seconds. FP_DOT: a dot's radius in CSS px. FP_GAP: world px between dots at the closest zoom. FP_OFF: how far the ball's centre rides from the Line. FP_CAP: steps of 1/120 s
+const FP_T=2.4,FP_FADE=0.35,FP_COL='#f5821f',FP_ALPHA=0.6,FP_DOT=1.8,FP_GAP=24,FP_OFF=20,FP_NEAR=16,FP_N=128,FP_CAP=1500;   // FP_T, FP_FADE: seconds. FP_DOT: a dot's radius in CSS px. FP_GAP: world px between dots at the closest zoom. FP_OFF: how far the ball's centre rides from the Line. FP_CAP: steps of 1/120 s
 const forkPathNow={a:0,n:0,known:false,road:-1,high:null,why:'',fork:-1,air:false,land:false,lx:0,ly:0,ln:0,cn:-1,cx:0,sure:false,steps:0};   // a: how much of it shows (0 to 1). n: dots drawn this frame. known: a road is foretold. road: which (0 or 1 in the fork's tracks). high: it is the upper one. why: what stopped it being told. land, lx, ly, ln: the present flight comes down there, after ln steps. cn, cx: the road is chosen after cn steps, at cx. sure: nothing on the way had a speed that could not be known
 let fpSim=null,fpP=null,fpA=0,fpN=0,fpN2=0,fpS=FP_GAP,fpEnd=0,fpEnd2=0,fpX=new Float32Array(FP_N),fpY=new Float32Array(FP_N),fpX2=new Float32Array(FP_N),fpY2=new Float32Array(FP_N);
 const fpE=[],fpL=[];                                                                      // the creatures and the loot boxes ahead, looked up once a trace (the same few slots are used again every time)
@@ -3246,8 +3254,9 @@ function drawForkPath(dt,sc){
   for(let pass=0;pass<2;pass++){
     for(let i=0;i<fpN;i++){const x=fpX[i];if(x<camX-9||x>camX+viewW+9)continue;
       let a=Math.min(1,(x-x0)/56,(fpEnd-x)/140);if(Math.round(x/fpS)&1)a*=w;                // each dot fades as the rider reaches it, and the line fades toward its far end
-      if(!pass){if(a>=1){ctx.moveTo(x+rad,fpY[i]);ctx.arc(x,fpY[i],rad,0,7);now.n++}}
-      else if(a<1&&a>0.03){ctx.globalAlpha=A*a;ctx.beginPath();ctx.arc(x,fpY[i],rad,0,7);ctx.fill();now.n++}}
+      const q=i+1<fpN?i:i-1,an=q>=0&&q+1<fpN?Math.atan2(fpY[q+1]-fpY[q],fpX[q+1]-fpX[q]):0;                       // build 123 (Justin: "It's looks like coins at the fastest speed"): each mark is a sliver lying along the path, not a round dot
+      if(!pass){if(a>=1){ctx.moveTo(x+2.4*rad*Math.cos(an),fpY[i]+2.4*rad*Math.sin(an));ctx.ellipse(x,fpY[i],2.4*rad,0.62*rad,an,0,7);now.n++}}
+      else if(a<1&&a>0.03){ctx.globalAlpha=A*a;ctx.beginPath();ctx.ellipse(x,fpY[i],2.4*rad,0.62*rad,an,0,7);ctx.fill();now.n++}}
     if(!pass)ctx.fill()}
   ctx.globalAlpha=1}
 function draw(dt){

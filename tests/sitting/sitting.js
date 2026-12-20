@@ -18,7 +18,7 @@ const t5=fs.readFileSync(path.join(REPO,'tests/test5.js'),'utf8').split('functio
 const fakeProc={env:{},argv:['node',path.join(REPO,'tests/test5.js')]};
 const {lcg,bots}=new Function('require','process',t5+';return{createSim,DEF,lcg,bots}')(require,fakeProc);
 // the page's own defaults (index.html line 2002), not the tests' shorter list
-const PAGE_DEF={g:1400,heavy:1.9,float:0.45,pop:620,hold:1,spin:7,rail:1,challenge:1,cycle:1,vmin:50,look:1700,wear:6,repeatJumps:false,townCosts:true,townHigh:true,bossTurn:true,farTowns:true,moreHaz:true};   // as the page of build 122 (townHigh is set beside BUILD)
+const PAGE_DEF={g:1400,heavy:1.9,float:0.45,pop:620,hold:1,spin:7,rail:1,challenge:1,cycle:1,vmin:50,look:1700,wear:6,repeatJumps:false,townCosts:true,townHigh:true,bossTurn:true,farTowns:true,moreHaz:true,midPedlar:true};   // as the page of build 122 (townHigh is set beside BUILD)
 const STORY_N=9;                                   // the page has nine musings
 const BELTS=[['WHITE',0],['YELLOW',5e3],['ORANGE',15e3],['GREEN',35e3],['BLUE',7e4],['PURPLE',12e4],['BROWN',18e4],['BLACK',25e4],['BLACK II',6e5],['BLACK III',12e5],['BLACK IV',2e6],['BLACK V',3e6]];
 
@@ -56,6 +56,7 @@ function run(riderName,seed,minutes,opts){opts=opts||{};
   const TOWN_NEED={stair:1000,metronome:2000,remembering:3000,hush:4500,thinplace:6000,lull:8000};   // sim line TOWN_NEED, copied to report when a gate is first met
   // ---- the page's state ----
   const notes=[],tipped={},SAVE={best:0,life:0,courses:{},told:{}};
+  const talkStops=opts.talkStops!==false;let stopSaid=false,stopHalf=false;         // build 123: the page's 'Speakers wait for a stop' and 'A Pedlar between towns'
   let noteUp=null,noteHold=false,noteT=-1e9,shopQueued=false,shopT=-1e9,shopN=0,shopStock=[],shopFear=false,shopTown='',started=false;
   let storyI=0,storyT=0,storyGap=150,courseSeen=0,upAt=0,shopLeft=[];
   const isRumour=nt=>!!nt&&typeof nt.key==='string'&&nt.key.indexOf('s_rumour_')===0;
@@ -82,8 +83,8 @@ function run(riderName,seed,minutes,opts){opts=opts||{};
     const order=['up1','up2','up3','torch','shield','sword'];shopStock=pick.sort((a,b)=>(order.indexOf(a)+1||9)-(order.indexOf(b)+1||9));
     D.shops=(D.shops||0)+1;if(pick.indexOf('torch')>=0)D.torchSeen=true;shopN++;return true}
   function noteAck(){if(!noteUp)return;if(noteUp.who==='herald'&&!isRumour(noteUp)&&D.warned===1)D.warned=2;noteUp=null;noteT=now();
-    if(!(notes[0]&&notes[0].kind==='open')){noteHold=false;sim.hold(false)}}
-  function shopClose(){shopT=now();shopQueued=false;if(shopFear){sim.fearDone();shopFear=false}shopTown='';noteAck()}
+      if(!(notes[0]&&(notes[0].kind==='open'||(talkStops&&stopSaid&&noteHold&&notes[0].kind==='shop')))){noteHold=false;sim.hold(false)}}
+  function shopClose(){shopT=now();shopQueued=false;stopSaid=false;stopHalf=!!(P.midPedlar&&P.farTowns&&noteUp&&!noteUp.ped&&shopTown);if(shopFear){sim.fearDone();shopFear=false}shopTown='';noteAck()}
   // ---- what is written down ----
   const ev=[],E=(k,o)=>ev.push(Object.assign({t:+r.time.toFixed(2),k},o||{}));
   const first={},seenFirst=(cat,name)=>{const key=cat+':'+name;if(first[key]==null){first[key]=+r.time.toFixed(1);E('new',{cat,name})}};
@@ -110,26 +111,30 @@ function run(riderName,seed,minutes,opts){opts=opts||{};
       r.best=SAVE.best;const rate=Math.round(r.rate);if(rate>SAVE.best)SAVE.best=rate;
       if(started&&!noteUp&&!notes.length&&r.time-storyT>storyGap){storyT=r.time;storyGap=360+Math.random()*120;tip('w'+storyI,'(musing '+(storyI%STORY_N)+')','story','wayfarer');storyI++}
       if(P.farTowns&&D.course&&shopT<now())shopT=now();                 // build 122: the page's clock to the next stop does not run inside a course
-      if(started&&r.time>25&&!shopQueued&&!(noteUp&&noteUp.kind==='shop')&&now()-shopT>(P.farTowns?150000:100000)&&!D.bossTurn&&shopCan()){shopQueued=true;notes.push({key:'shop',kind:'shop',text:''})}
+      if(started&&r.time>25&&!shopQueued&&!(noteUp&&noteUp.kind==='shop')&&now()-shopT>(P.farTowns?(P.midPedlar?75000:150000):100000)&&!D.bossTurn&&shopCan()){shopQueued=true;notes.push({key:'shop',kind:'shop',text:'',ped:!!(P.midPedlar&&P.farTowns&&stopHalf)})}
       // noteTick
       for(const t of sim.told.splice(0)){const once=t.boss?'boss_'+t.boss:null;
-        if(t.boss&&SAVE.told[once]){if(D.warned===1)D.warned=2;E('banner',{boss:t.boss});continue}
+        if(t.boss&&(talkStops||SAVE.told[once])){if(D.warned===1)D.warned=2;E('banner',{boss:t.boss});continue}
         tip('s_'+t.key,t.text,'story',NPC[t.who]?t.who:'wayfarer',once)}
       D.panel=!!noteUp;
       if(!noteUp){
         if(!notes.length){if(noteHold){noteHold=false;sim.hold(false)}}
         else if(!noteHold){
-          if(!(D.course||D.courseAhead||(D.forkP&&D.forkP.fork.course)||D.enc||(D.bossTurn&&!(notes[0].who==='herald'&&!isRumour(notes[0]))))){
+          if(!(D.course||D.courseAhead||(D.forkP&&D.forkP.fork.course)||D.enc||(D.bossTurn&&!(notes[0].who==='herald'&&!isRumour(notes[0])))||(talkStops&&!notes.some(n=>n.kind==='shop'||n.kind==='open')))){
+            if(talkStops){const i=notes.findIndex(n=>n.kind==='shop'||n.kind==='open');if(i>0)notes.unshift(notes.splice(i,1)[0])}
             if(notes.length>1&&notes[0].kind==='story'&&(notes[0].who!=='herald'||isRumour(notes[0]))){const j=notes.findIndex(n=>n.kind==='shop');if(j>0)notes.unshift(notes.splice(j,1)[0]);else if(notes[0].key[0]==='w')notes.push(notes.shift())}
             const pa=sim.pace(),nw=now(),nt=notes[0];if(!nt.t0)nt.t0=nw;
             const talk=nt.kind!=='shop'&&nt.kind!=='open',muse=talk&&nt.key[0]==='w',warn=nt.who==='herald'&&!isRumour(nt),still=r.time-D.actT,waited=nw-nt.t0;
             const calm=D.rest||((pa.phase==='relax'||pa.phase==='pause'||pa.phase==='fade')&&r.on&&!pa.take&&!r.ult&&!r.loot&&!D.enc&&
               (muse?D.I<0.4&&still>=6:talk?(D.I<0.5&&still>=(warn?1.5:2.5))||(waited>(warn?6000:40000)&&D.I<0.65):D.I<0.65||(waited>90000&&D.I<0.8)));
-            if(calm&&(nt.kind==='open'||nw-noteT>(muse?60000:12000)||(D.rest&&nt.kind!=='shop'&&!muse))){noteHold=true;sim.hold(true,nt.kind==='shop'?'guard':'');E('hold',{for:nt.kind==='shop'?'shop':nt.key,waited:+(waited/1000).toFixed(1)})}}}
+            if(calm&&(nt.kind==='open'||nw-noteT>(muse?60000:12000)||(D.rest&&nt.kind!=='shop'&&!muse))){noteHold=true;if(nt.kind==='shop')D.pedlarNext=!!nt.ped;sim.hold(true,nt.kind==='shop'?'guard':'');E('hold',{for:nt.kind==='shop'?'shop':nt.key,waited:+(waited/1000).toFixed(1)})}}}
         else{const pc=sim.pieces[r.pi],sp=D.stop;
           if(!(pc.ph!=='pause'||(sp&&sp.bar&&!pc.ready)||((D.gate||r.time-(D.guardT||-9)<0.5)&&notes[0].kind==='shop'))){
+            if(talkStops&&notes[0].kind==='shop'&&!stopSaid){stopSaid=true;const nb=D.nextBoss;
+              if(nb&&!SAVE.told['boss_'+nb]&&!D.enc)notes.unshift({key:'s_heraldS_'+nb,text:'(herald at a stop)',kind:'story',who:'herald',once:'boss_'+nb,atStop:1});
+              else{const j=notes.findIndex(n=>n.kind!=='shop'&&n.kind!=='open');if(j>0)notes.unshift(notes.splice(j,1)[0])}}
             noteUp=notes.shift();
-            if(noteUp.who==='herald'&&!isRumour(noteUp)&&(D.enc||!D.warned)){E('dropped',{key:noteUp.key});noteUp=null}
+            if(noteUp.who==='herald'&&!isRumour(noteUp)&&!noteUp.atStop&&(D.enc||!D.warned)){E('dropped',{key:noteUp.key});noteUp=null}
             else if(noteUp.kind==='shop'){
               if(!shopCan()||!shopRoll()){E('shop_none',{coins:r.coins});noteUp=null;shopQueued=false}
               else{shopTown=(sim.pieces[r.pi]&&sim.pieces[r.pi].townK)||D.townK||'';shopFear=!!r.fear;upAt=r.time;shopLeft=shopStock.slice();
