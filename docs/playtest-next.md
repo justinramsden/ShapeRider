@@ -1,10 +1,23 @@
 # What to try next on the phone
 
-Updated 20 Dec 2026 for build 123. Justin played build 122 and answered the whole list that stood here; his answers, in his words, are in `docs/game-design.md` section 20, and the questions he settled have come off.
+Updated 20 Dec 2026 for build 124. Justin played build 122 and answered the whole list that stood here; his answers, in his words, are in `docs/game-design.md` section 20, and the questions he settled have come off.
 
 Claude keeps this file current: an answered question comes off, and each new build adds its own.
 
-## Build 123: look at these first
+## Build 124: the Seven
+
+It comes third in the round of bosses, after the Knot and the Mirror, where the Ark was. Every number in it is Claude's guess.
+
+1. **Does the fight read without being told?** The dotted aim, the charge ring, the aim swinging wide when you trace, the runner, the bead, the fallen 7 as a ramp.
+2. **Dodging by tricks.** One new stroke between shots is enough; the same stroke again counts for less. Too easy to dodge? Do you ever get shot when you thought you had danced?
+3. **Stomp, then the bead.** Is coming down on the runner fair at your speed? The bead is placed where your bounce lands, so it should nearly always be touched: too automatic, or right? (The harder version, where the bead only strikes if timed, is not built.)
+4. **The ramp.** Is the throw off the fallen 7 a good jump? Big enough? Does it ever land you badly?
+5. **Length.** Five knockdowns inside 90 seconds before the missile. The script needed about 80. Too long, too short?
+6. **The missile.** Does the drawn path, the hit and the small cloud read? Is being sent to minimum speed the right cost?
+7. **The look.** Does it read as a 7, and as a ramp when down? It is ink and paper with only the gun, the shot and the runner's spike red.
+8. **The Ark** is off (Tune: `The Ark (older boss)`). Say when it can be deleted.
+
+## Build 123: still waiting
 
 1. **The edge on a course.** Is it black now, all the way round? It could only be checked in a headless picture.
 2. **A Pedlar between towns** (Tune: `A Pedlar between towns`, on). Half way from one town to the next the stop is the Pedlar's. Often enough now? Too often? Towns are about a minute further apart than in build 122 because of it: still right?
