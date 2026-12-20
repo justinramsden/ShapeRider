@@ -140,7 +140,8 @@ html.kept #cv,html.kept #ult,html.kept #b_menu,html.kept #tune{filter:invert(1) 
     <label class="chk"><input id="c_fpath" type="checkbox" checked> Dotted path at a fork</label>
     <label class="chk"><input id="c_tmark" type="checkbox" checked> Higher town marks</label>
     <label class="chk"><input id="c_beads" type="checkbox" checked> Progress line in shops</label>
-    <label class="chk"><input id="c_rep" type="checkbox" checked> Repeats counted by jumps</label>
+    <label class="chk"><input id="c_rep" type="checkbox"> Repeats counted by jumps</label>
+    <label class="chk"><input id="c_tcost" type="checkbox" checked> Time in town costs</label>
     <label class="chk"><input id="c_mirror" type="checkbox" checked> Mirror bonus</label>
     <label class="chk">Heavy on the clock <select id="c_wheavy"><option value="1.5">Half as fast again</option><option value="1">No faster</option><option value="1.25">A quarter faster</option><option value="1.9">Nearly double</option></select></label>
     <label class="chk"><input id="c_lowg" type="checkbox" checked> Long low gravity</label>
@@ -1462,7 +1463,8 @@ function createSim(seed,P,packs){
   // Builds 75 to 92: inside a course every power worked at level 1. Build 93 (Justin): bought levels count inside a course too, so a
   // rider can buy a small advantage. Build 94 (Justin): they wear out inside a course too.
   const lvOf=i=>r.lv[i];
-  function wear(dt){if(D.textHold||D.away)return;const T=60*Math.max(0.5,P.wear==null?6:P.wear);
+  function wear(dt){if(P.townCosts?D.away&&!D.textHold:D.textHold||D.away)return;   // build 121: bought levels go on wearing off in a town
+    const T=60*Math.max(0.5,P.wear==null?6:P.wear);
     for(const i of[1,2,3])if(r.lv[i]>1&&(r.life[i]-=dt/T)<=0){r.lv[i]--;r.life[i]=1;r.wears++;say(PNAME[i]+' level '+r.lv[i])}}
   // ===== PACKS =====
   // A pack is a function that is handed this short list of tools and adds cards with it. It cannot reach anything else in the engine.
@@ -1880,15 +1882,18 @@ function createSim(seed,P,packs){
     r.time+=dt;ensure(r.x+P.look);
     if(inp.jump||inp.ult||inp.rush||inp.up||inp.emits.length||inp.heavy||inp.rheld||inp.drag||r.ult)D.lastInput=r.time;
     if(inp.jump||inp.ult||inp.rush||inp.emits.length||!r.on)D.actT=r.time;                                           // build 106: the last time the rider DID something (a leap, a shape, a power, or being in the air); holding heavy is not doing
+    // Build 121, TIME IN TOWN COSTS (P.townCosts; Tune 'Time in town costs'). Justin, 20 Dec 2026, after taking his Now past 70,000 at the
+    // Pedlar's: "spending time in town or paused should cost Now and momentum and upgrades." While a panel holds the rider the Now's minute
+    // keeps running, momentum eases toward x1 (a little under half of it gone in 40 seconds) and bought levels go on wearing off.
     // TRICK POINTS A MINUTE (build 106; the page kept this alone until now): everything scored in the last sixty seconds of play. Time
     // spent resting or held at a town does not count. It is the score that counts, and since build 106 it is what opens the dearer towns.
     {const g=r.score-D.rs0;D.rs0=r.score;D.eP=D.eP*Math.exp(-dt/3)+(g>0?g:0);if(g>0){D.rb[0]+=g;r.rate+=g}
-      if(!P.rateWord&&!D.nowTold&&r.rate>=1200&&!D.course){D.nowTold=1;told.push({key:'now',who:'wayfarer',text:NOW_LINE})}if(g>0)legTick();if(r.rate>D.rateTop)D.rateTop=r.rate;if(!D.idle&&(D.rT+=dt)>=1){D.rT-=1;r.rate-=D.rb.pop();D.rb.unshift(0);D.legN++}}
+      if(!P.rateWord&&!D.nowTold&&r.rate>=1200&&!D.course){D.nowTold=1;told.push({key:'now',who:'wayfarer',text:NOW_LINE})}if(g>0)legTick();if(r.rate>D.rateTop)D.rateTop=r.rate;if((!D.idle||(P.townCosts&&D.textHold))&&(D.rT+=dt)>=1){D.rT-=1;r.rate-=D.rb.pop();D.rb.unshift(0);D.legN++}}
     // THE AUTOMATIC PAUSE. Five seconds without a touch, and from the very start until the first one, the game is resting: the course
     // turns to slow, safe hills with nothing to collect in reach, and the rider cannot be hurt. A touch ends it at once.
     // Build 85: while a shop or a speaker holds the game (reading, choosing), the pause waits ten seconds instead of five; and when the
     // scene ends the clock starts again, so closing a shop does not drop you straight into the pause.
-    const AWAYT=D.textHold?10:5,idle=r.time-D.lastInput,tg=idle<2?1:Math.max(0,1-(idle-2)/3);if(D.idle&&idle<AWAYT)D.graceT=r.time+4;if(!D.rest)D.active+=dt;D.idle=idle>=AWAYT||D.textHold;D.away=idle>=AWAYT;D.rest=idle>=3||D.textHold;      // a note waiting to be read holds the game in the same resting state
+    const AWAYT=D.textHold?10:5,idle=r.time-D.lastInput,tg=idle<2?1:Math.max(0,1-(idle-2)/3);if(D.idle&&idle<AWAYT)D.graceT=r.time+4;if(!D.rest)D.active+=dt;D.idle=idle>=AWAYT||D.textHold;D.away=idle>=AWAYT;D.rest=idle>=3||D.textHold;if(P.townCosts&&D.textHold&&r.pace>1)r.pace=1+(r.pace-1)*Math.exp(-dt/60);      // a note waiting to be read holds the game in the same resting state
           // the ground starts turning calm at three seconds, so that it has arrived by five
     D.attn+=(tg-D.attn)*dt/(tg>D.attn?1:1.2);D.stress*=Math.exp(-dt/9);D.vAvg+=(r.speed-D.vAvg)*dt/1.5;D.under+=((r.on&&r.side<0?1:0)-D.under)*dt/6;
     // EFFORT (build 107). Justin: "the game gets more and more interesting and difficult the more active the player currently is. It must
@@ -1991,7 +1996,7 @@ function createSim(seed,P,packs){
 
 const C={snow:'#e7edf1',ink:'#12222e',mute:'#6f818d',hot:'#d7263d',dot:'#c9d4db',paper:'#f6f9fb',back:'#b9dbe4',heavy:'#3b3f9e',air:'#1b8a9e',rail:'#b7791f',coin:'#f2c230',boost:'#c58f00',wall:'#f6cfd4',ult:'#7b3fd0'};   // FLOW and MEGA are violet      // red (hot) is kept for enemies and hazards
 const FONT='ui-monospace,Menlo,Consolas,monospace',TAU=Math.PI*2;
-const DEF={g:1400,heavy:1.9,float:0.45,pop:620,hold:1,spin:7,rail:1,challenge:1,cycle:1,vmin:50,look:1700,wear:6,repeatJumps:true};   // vmin: the crawl. Build 48: 50 (was 180). Below it a push keeps the rider moving, uphill too
+const DEF={g:1400,heavy:1.9,float:0.45,pop:620,hold:1,spin:7,rail:1,challenge:1,cycle:1,vmin:50,look:1700,wear:6,repeatJumps:false,townCosts:true};   // vmin: the crawl. Build 48: 50 (was 180). Below it a push keeps the rider moving, uphill too
 const P=Object.assign({},DEF);
 let seed=(Date.now()%90000)+7,sim=createSim(seed,P,SHAPE_PACKS);setTimeout(()=>courseRoll(null),0);
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -2318,7 +2323,7 @@ addEventListener('load',()=>{const sl=document.getElementById('s_field'),o=docum
 {const el=document.getElementById('c_town');for(const k in sim.towns){const o=document.createElement('option');o.value=k;o.textContent=sim.towns[k].name.charAt(0)+sim.towns[k].name.slice(1).toLowerCase();el.appendChild(o)}
   el.addEventListener('change',e=>{P.town=e.target.value})}   // builds 89/90, a test aid: the next town, and every one after, is the one chosen
 document.getElementById('c_rod').addEventListener('change',e=>{showRod=e.target.checked});
-for(const[id,f]of[['c_lowg',v=>{P.lowgShort=!v}],['c_pedlar',v=>{P.pedlarWall=!v}],['c_wclock',v=>{P.clockReal=!v}],['c_fresh',v=>setKeep(!v)],['c_fjump',v=>{P.forkLift=!v}],['c_fpath',v=>forkPath=v],['c_tmark',v=>{P.townHigh=v}],['c_beads',v=>showBeads=v],['c_rep',v=>{P.repeatJumps=v}],['c_mirror',v=>{P.mirrorOff=!v}],['c_tgate',v=>showGate=v],['c_quiet',v=>quietTalk=v],['c_fclock',v=>fieldClock=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
+for(const[id,f]of[['c_lowg',v=>{P.lowgShort=!v}],['c_pedlar',v=>{P.pedlarWall=!v}],['c_wclock',v=>{P.clockReal=!v}],['c_fresh',v=>setKeep(!v)],['c_fjump',v=>{P.forkLift=!v}],['c_fpath',v=>forkPath=v],['c_tmark',v=>{P.townHigh=v}],['c_beads',v=>showBeads=v],['c_rep',v=>{P.repeatJumps=v}],['c_tcost',v=>{P.townCosts=v}],['c_mirror',v=>{P.mirrorOff=!v}],['c_tgate',v=>showGate=v],['c_quiet',v=>quietTalk=v],['c_fclock',v=>fieldClock=v]])document.getElementById(id).addEventListener('change',e=>f(e.target.checked));   // build 101
 addEventListener('load',()=>{document.getElementById('c_snd').addEventListener('change',e=>{MOD.on=e.target.checked});document.getElementById('c_mus').addEventListener('change',e=>{MOD.musicOn=e.target.checked});
   for(const k of['music','sfx','tempo','bright','soft','echo']){const sl=document.getElementById('s_m_'+k),o=document.getElementById('o_m_'+k);sl.value=MOD[k];o.textContent=MOD[k];sl.addEventListener('input',()=>{MOD[k]=+sl.value;o.textContent=sl.value})}});
 document.getElementById('b_restart').onclick=reset;
@@ -2618,17 +2623,17 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // points, best per minute, course bests) is not a setting and is kept until "Reset progress" in Tune (build 95) erases it. "Reset to defaults" in Tune puts every setting back mid-game.
 // BUILD is the one place the page keeps its build number (build 100): the Tune label and bug reports read it. tests/build1.js fails
 // if README.md disagrees or docs/builds has no note for it.
-const BUILD=120;P.townHigh=true;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.removeItem('shapeRider.music');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=121;P.townHigh=true;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.removeItem('shapeRider.music');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
-  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(P.lowgShort)out.push('short low gravity');if(P.pedlarWall)out.push('pedlar behind a wall');if(bossCam!=='gentle')out.push('boss camera '+bossCam);if(P.forkLift)out.push('lifted onto a road from below');if(!forkPath)out.push('no dotted path at a fork');if(!P.townHigh)out.push('town marks as build 117');if(!showBeads)out.push('no progress line');if(!P.repeatJumps)out.push('repeats counted by shapes');if(P.clockReal)out.push('real clock');if(keepSave)out.push('carries on from the stored save');if(P.mirrorOff)out.push('no mirror bonus');if(P.clockHeavy!=null&&P.clockHeavy!==1.5)out.push('heavy on the clock x'+P.clockHeavy);if(!showGate)out.push('gate hidden');if(!quietTalk)out.push('speakers any time');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldClock)out.push('steady clocks');if(!showRod)out.push('pendulum rod off');if(P.town)out.push('next town '+P.town);
+  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(P.lowgShort)out.push('short low gravity');if(P.pedlarWall)out.push('pedlar behind a wall');if(bossCam!=='gentle')out.push('boss camera '+bossCam);if(P.forkLift)out.push('lifted onto a road from below');if(!forkPath)out.push('no dotted path at a fork');if(!P.townHigh)out.push('town marks as build 117');if(!showBeads)out.push('no progress line');if(P.repeatJumps)out.push('repeats counted by jumps');if(!P.townCosts)out.push('time in town is free');if(P.clockReal)out.push('real clock');if(keepSave)out.push('carries on from the stored save');if(P.mirrorOff)out.push('no mirror bonus');if(P.clockHeavy!=null&&P.clockHeavy!==1.5)out.push('heavy on the clock x'+P.clockHeavy);if(!showGate)out.push('gate hidden');if(!quietTalk)out.push('speakers any time');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldClock)out.push('steady clocks');if(!showRod)out.push('pendulum rod off');if(P.town)out.push('next town '+P.town);
   if((document.body.dataset.lay||'A')!=='A')out.push('buttons '+document.body.dataset.lay);const n=soundsEdited();if(n)out.push(n+' sounds edited');return out}
 function resetDefaults(){
   for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail']){P[k]=DEF[k];document.getElementById('s_'+k).value=DEF[k];document.getElementById('o_'+k).textContent=DEF[k]}
   Object.assign(MOD,MOD0);for(const k of['music','sfx','tempo','bright','soft','echo']){document.getElementById('s_m_'+k).value=MOD[k];document.getElementById('o_m_'+k).textContent=MOD[k]}
   for(const k in SOUNDS0)Object.assign(SOUNDS[k],JSON.parse(JSON.stringify(SOUNDS0[k])));try{localStorage.removeItem('shapeRider.sounds')}catch(_){}
-  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_lowg',true],['c_pedlar',true],['c_wclock',true],['c_fresh',true],['c_fjump',true],['c_fpath',true],['c_tmark',true],['c_beads',true],['c_rep',true],['c_mirror',true],['c_tgate',true],['c_quiet',true],['c_fclock',true],['c_rod',true]]){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
+  for(const[id,on]of[['c_card',true],['c_dir',false],['c_tut',true],['c_snd',true],['c_mus',true],['c_scene',true],['c_lowg',true],['c_pedlar',true],['c_wclock',true],['c_fresh',true],['c_fjump',true],['c_fpath',true],['c_tmark',true],['c_beads',true],['c_rep',false],['c_tcost',true],['c_mirror',true],['c_tgate',true],['c_quiet',true],['c_fclock',true],['c_rod',true]]){const c=document.getElementById(id);if(c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
   {document.getElementById('c_bcam').value='gentle';bossCam='gentle';document.getElementById('c_wheavy').value='1.5';P.clockHeavy=1.5;document.getElementById('c_town').value='';P.town='';const sb=document.getElementById('c_bg');if(sb.value!=='field'){sb.value='field';sb.dispatchEvent(new Event('change'))}const sl=document.getElementById('s_field');fieldRest=0.15;sl.value=0.15;document.getElementById('o_field').textContent=0.15}
   setLay('A');const b=document.getElementById('b_defaults');b.textContent='Defaults restored';setTimeout(()=>b.textContent='Reset to defaults',1400)}
 document.getElementById('b_defaults').onclick=resetDefaults;

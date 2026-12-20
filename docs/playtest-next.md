@@ -6,7 +6,8 @@ Claude keeps this file current: an answered question comes off, and each new bui
 
 ## Builds 118 to 120: look at these first
 
-0. **The repeat rule** (Tune: `Repeats counted by jumps`, on). The same combo as your last jump pays a quarter for its shapes, the same as the one before pays half, and the banner shows ×¼ or ×½ when it happens. Does it push you to rotate three combos? Is the cut too harsh or too soft? Do you notice the mark on the banner? Your best per minute will likely read lower than before for the same riding: is 2.5 times on the town marks still right?
+0. **Time in town costs** (build 121; Tune: `Time in town costs`, on). With a shop or any panel up, the Now drains, momentum eases toward ×1 (a little under half of it gone in 40 seconds) and bought levels go on wearing. Is the cost right, or does it make shopping feel rushed? The repeat rule by jumps is off again by default; the older rule is back.
+0. (Answered 20 Dec; kept for the record.) **The repeat rule** (Tune: `Repeats counted by jumps`, now off). The same combo as your last jump pays a quarter for its shapes, the same as the one before pays half, and the banner shows ×¼ or ×½ when it happens. Does it push you to rotate three combos? Is the cut too harsh or too soft? Do you notice the mark on the banner? Your best per minute will likely read lower than before for the same riding: is 2.5 times on the town marks still right?
 1. **The progress line** (Tune: `Progress line in shops`, on). In a shop, nine beads under the coins: ringed for a town reached, part-filled for bronze or silver, gold for beaten. Does it read as progress without words? Does it feel important, or too small?
 2. **Higher town marks** (Tune: `Higher town marks`, on). Each mark is 2.5 times what it was, the last at 20,000 a minute, set from your log. Do the later towns now feel earned? Too high, or still too low?
 
