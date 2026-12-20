@@ -5,7 +5,7 @@
 const fs=require('fs');const t5=fs.readFileSync(__dirname+'/test5.js','utf8').split('function run(')[0];
 const {createSim,DEF,lcg,bots}=new Function('require','process',t5+';return{createSim,DEF,lcg,bots}')(require,process);
 const HAZ=/spikes|thicket|web|crawler|nail|hole/;let bad=0;
-for(const boss of['ark','knot','mirror']){let fights=0,haz=0,loot=0,lost=0,town=0;const kinds={};
+for(const boss of['ark','seven','knot','mirror']){let fights=0,haz=0,loot=0,lost=0,town=0;const kinds={};
   for(const seed of[7,42,1234,99,2024,31,555,808]){const sim=createSim(seed,Object.assign({},DEF)),r=sim.r,D=sim.D,st={rnd:lcg(seed*13+7),hold:0,useL1:false};let on=false,n0=0,stop=null,last=0;
     for(let i=0;i<120*420;i++){const inp={heavy:false,holdMs:0,flat:false,hang:false,emits:[],jump:false,drag:0,ult:0};D.courseT=1e9;if(!D.enc&&!on&&r.time>20){D.nextBoss=boss;D.warned=2}
       bots.skilled(sim,st,inp);inp.up=0;sim.step(inp,1/120);const pa=sim.pace();

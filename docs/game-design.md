@@ -485,6 +485,8 @@ Proposal:
 
 ### 18.4 The boss that replaces the Ark (working name "the Seven"; the name is Justin's to give)
 
+**Built in build 124** (20 Dec 2026, "Build it with your picks"), simpler than the proposal below in three ways: the bead always strikes once touched (no rocking toward the rider to time); the bead is dropped by the stomped runner where the bounce comes down; and the finish is not offered yet. See `docs/builds/build-124.md` for what it does.
+
 His words: "Maybe jump on an enemy then an object and it fly's towards boss and if timed good it hits. Dodge by doing tricks, how could that work? The enemies gunner is so blow away by skill that he misses." "I'd like the bottom of the boss to look like a near perfect jump ramp when it dies, maybe shaped like the number 7, when it takes damage it could rotate and fall over creating a great ramp, doing tricks does a little advantage, knock him down three time for a chance to jump high enough to finish him. then 'finish him' mode is repeat the presented combo. It could be different every time but not random".
 
 Confirmed: five knockdowns without the sword, three with it ("5 without and 3 with is the basic idea").
