@@ -2,8 +2,8 @@
 
 Every word a player can see, in one place, so the words can be rewritten in one place.
 
-- **Build:** 125 (`const BUILD` in `index.html`, line 2748).
-- **Date:** 14 Dec 2026. Made from build 114, and brought up to build 115 and then 116 the same day, and to build 117 on 19 Dec 2026 and builds 118 to 124 on 20 Dec 2026 and build 125 on 21 Dec 2026.
+- **Build:** 126 (`const BUILD` in `index.html`, line 2748).
+- **Date:** 14 Dec 2026. Made from build 114, and brought up to build 115 and then 116 the same day, and to build 117 on 19 Dec 2026 and builds 118 to 124 on 20 Dec 2026 and builds 125 and 126 on 21 Dec 2026.
 - **Made by:** Claude, by pulling every piece of quoted text out of `index.html`, reading each one where it is used, and checking each entry below against its line.
 - **Checked by:** `node tests/words1.js`. It says whether each entry's words are still on the line given here, and lists any words in the game that this book does not have. After a build moves lines, `node tests/words1.js fix` rewrites the line numbers in this file and changes nothing else.
 
@@ -15,7 +15,7 @@ This is an inventory. It suggests no new wording.
 
 - Each entry gives the text exactly as it is written in the game, where the player meets it, the line in `index.html`, the table or function it lives in, and a status.
 - Where the game builds a line from parts, the changing part is written in curly brackets, such as `{n}` for a number or `{TOWN}` for a town's name, and one example is given.
-- Line numbers were right for build 125. They move whenever `index.html` changes, and `node tests/words1.js fix` moves them here to match. A word that was changed, removed or added in the game is reported by the same test and has to be dealt with here by hand.
+- Line numbers were right for build 126. They move whenever `index.html` changes, and `node tests/words1.js fix` moves them here to match. A word that was changed, removed or added in the game is reported by the same test and has to be dealt with here by hand.
 - Where a line number is followed by "in parts", the game joins that wording from several quoted pieces, so a search of `index.html` for the whole sentence will not find it.
 - The test reads an entry as a table row with the text in its first cell and line numbers in its Line cell, or as a quoted bullet with a "Found at" line under it. Every other line number in the notes (the word "line" and then a number) is followed too, through an entry on that line or a row of section 8.
 - This file is not read by the game. Changing a word here changes nothing until the same change is made in `index.html`.

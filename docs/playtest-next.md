@@ -1,12 +1,12 @@
 # What to try next on the phone
 
-Updated 21 Dec 2026 for build 125. Justin played build 122 and answered the whole list that stood here; his answers, in his words, are in `docs/game-design.md` section 20, and the questions he settled have come off.
+Updated 21 Dec 2026 for build 126. Justin played build 122 and answered the whole list that stood here; his answers, in his words, are in `docs/game-design.md` section 20, and the questions he settled have come off.
 
 Claude keeps this file current: an answered question comes off, and each new build adds its own.
 
 ## Build 125: the dragon
 
-It comes third in the round of bosses, after the Knot and the Mirror. The Seven is out. Every number is Claude's guess.
+From build 126 it comes first in the round of bosses, for testing (then the Knot, then the Mirror). The Seven is out. Every number is Claude's guess.
 
 1. **Can you read it at your speed?** The dragon is drawn larger the further out the view is. The ramp, the fire, the dark strip of struck-through shapes with gold rings.
 2. **The rule.** The strip shows the shapes of your last answer, struck through; each gold ring is one new shape wanted. Did you understand that without being told? (The Herald's line at a stop gives it away, and is placeholder.)
