@@ -485,7 +485,7 @@ Proposal:
 
 ### 18.4 The boss that replaces the Ark (working name "the Seven"; the name is Justin's to give)
 
-**Taken out in build 125** (Justin, 21 Dec 2026: "The runner is too small, and I didn't understand the bead part"; "Remove the seven for now, I still like the idea of the boss becoming a ramp, but nothing else"). The dragon of build 125 follows the Mirror in its place: it lays a ramp and a bed of fire, has learned the rider's last jump, and only a shape it has not seen hurts it (one, two, then three new shapes); beaten, its back is a ramp. See `docs/builds/build-125.md`.
+**Taken out in build 125** (Justin, 21 Dec 2026: "The runner is too small, and I didn't understand the bead part"; "Remove the seven for now, I still like the idea of the boss becoming a ramp, but nothing else"). The dragon of build 125 follows the Mirror in its place: it lays a ramp and a bed of fire, has learned the rider's last jump, and only a shape it has not seen hurts it (one, two, then three new shapes); beaten, its back is a ramp. See `docs/builds/build-125.md`. Build 127 changed its rule at his word ("just say you have to score over x points for 3-5 jumps"; "the dragon just flys off when defeated"): the landing over the fire must beat a number shown, four times, and the fallen-dragon ramp is gone. See `docs/builds/build-127.md`.
 
 **Built in build 124** (20 Dec 2026, "Build it with your picks"), simpler than the proposal below in three ways: the bead always strikes once touched (no rocking toward the rider to time); the bead is dropped by the stomped runner where the bounce comes down; and the finish is not offered yet. See `docs/builds/build-124.md` for what it does.
 
