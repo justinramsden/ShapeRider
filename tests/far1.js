@@ -37,11 +37,11 @@ ok(o.freeHold===true,'the turn over, the same stop is begun');
 // build 123: speakers wait for a stop. At this stop the Herald tells of the first boss, and the stall follows without the rider being let go
 const wait=async(fn,ms)=>{for(let i=0;i<ms/50;i++){if(await p.evaluate(fn))return true;await p.waitForTimeout(50)}return false};
 const said=await wait(()=>!!(noteUp&&!tipEl.hidden),40000),first=await p.evaluate(()=>noteUp?{key:noteUp.key,who:noteUp.who,text:tipEl.textContent.slice(0,60)}:null);
-ok(said&&first&&first.key==='s_heraldS_knot'&&first.who==='herald','speakers wait for a stop: the first panel at the stop is the Herald on the next boss ('+JSON.stringify(first)+')');
+ok(said&&first&&first.key==='s_heraldS_dragon'&&first.who==='herald','speakers wait for a stop: the first panel at the stop is the Herald on the next boss ('+JSON.stringify(first)+')');
 await p.evaluate(()=>noteAck());const held=await p.evaluate(()=>noteHold&&sim.D.textHold);
 const stall=await wait(()=>!!(noteUp&&noteUp.kind==='shop'&&!tipEl.hidden),20000);
 ok(held&&stall,'heard, the rider stays held and the stall opens next');
-ok(await p.evaluate(()=>SAVE.told.boss_knot===1),'and the Knot counts as told of, so its warning on the Line is a banner');
+ok(await p.evaluate(()=>SAVE.told.boss_dragon===1),'and the first boss counts as told of, so its warning on the Line is a banner');
 const mute=await p.evaluate(()=>{shopClose();notes.length=0;notes.push({key:'s_test',kind:'story',who:'wayfarer',text:'(test)',btn:null});sim.D.rest=true;noteT=-1e9;noteTick();const a=noteHold;talkStops=false;noteTick();return{a,b:noteHold}});
 ok(mute.a===false&&mute.b===true,'on the open Line a speaker alone holds nobody; with the switch off it does, as before');
 ok(errs.length===0,'no page errors'+(errs.length?': '+errs.slice(0,2).join(' | '):''));
