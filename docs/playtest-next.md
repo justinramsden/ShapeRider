@@ -1,21 +1,22 @@
 # What to try next on the phone
 
-Updated 20 Dec 2026 for build 124. Justin played build 122 and answered the whole list that stood here; his answers, in his words, are in `docs/game-design.md` section 20, and the questions he settled have come off.
+Updated 21 Dec 2026 for build 125. Justin played build 122 and answered the whole list that stood here; his answers, in his words, are in `docs/game-design.md` section 20, and the questions he settled have come off.
 
 Claude keeps this file current: an answered question comes off, and each new build adds its own.
 
-## Build 124: the Seven
+## Build 125: the dragon
 
-It comes third in the round of bosses, after the Knot and the Mirror, where the Ark was. Every number in it is Claude's guess.
+It comes third in the round of bosses, after the Knot and the Mirror. The Seven is out. Every number is Claude's guess.
 
-1. **Does the fight read without being told?** The dotted aim, the charge ring, the aim swinging wide when you trace, the runner, the bead, the fallen 7 as a ramp.
-2. **Dodging by tricks.** One new stroke between shots is enough; the same stroke again counts for less. Too easy to dodge? Do you ever get shot when you thought you had danced?
-3. **Stomp, then the bead.** Is coming down on the runner fair at your speed? The bead is placed where your bounce lands, so it should nearly always be touched: too automatic, or right? (The harder version, where the bead only strikes if timed, is not built.)
-4. **The ramp.** Is the throw off the fallen 7 a good jump? Big enough? Does it ever land you badly?
-5. **Length.** Five knockdowns inside 90 seconds before the missile. The script needed about 80. Too long, too short?
-6. **The missile.** Does the drawn path, the hit and the small cloud read? Is being sent to minimum speed the right cost?
-7. **The look.** Does it read as a 7, and as a ramp when down? It is ink and paper with only the gun, the shot and the runner's spike red.
-8. **The Ark** is off (Tune: `The Ark (older boss)`). Say when it can be deleted.
+1. **Can you read it at your speed?** The dragon is drawn larger the further out the view is. The ramp, the fire, the dark strip of struck-through shapes with gold rings.
+2. **The rule.** The strip shows the shapes of your last answer, struck through; each gold ring is one new shape wanted. Did you understand that without being told? (The Herald's line at a stop gives it away, and is placeholder.)
+3. **Harder than the Mirror?** One new shape, then two, then three, none of them in the jump before. After two failures it asks for one fewer.
+4. **The fire.** It reaches part of the way to where a jump at your speed comes down, longer each round. Is it a real threat, or only decoration? Was a burn ever unfair?
+5. **The ramp it lays.** Lower than the Mirror's last ramp, so you keep your speed. A good jump?
+6. **The fall.** Its back as a ramp for the last jump: does that read, and is it a good throw?
+7. **Length.** The script beats it in about 25 seconds when it never fails. It flies off after 110.
+8. **The look.** Ink and paper, only the fire red. Does it read as a dragon with a man's arms? The arms only wave; they do not yet trace your shapes.
+9. **The Ark** is still off behind Tune. Say when it can be deleted.
 
 ## Build 123: still waiting
 

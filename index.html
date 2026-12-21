@@ -440,7 +440,7 @@ function createSim(seed,P,packs){
         g.strokeStyle='#f6f7f9';g.lineWidth=2;g.beginPath();g.moveTo(X-3,Y-15);g.lineTo(X+3,Y+15);g.stroke();g.fillStyle=gold;g.beginPath();g.arc(X+8,Y-4,3.5,0,7);g.fill();
         for(let k=0;k<3;k++){g.strokeStyle=ink;g.lineWidth=1.5;g.beginPath();g.arc(X-12+k*12,Y-34,4,0,7);g.fillStyle=k<e.hp?red:'#f6f7f9';g.fill();g.stroke()}    // what it has left
         if(e.st==='finale'){g.strokeStyle=gold;g.lineWidth=3;g.globalAlpha=0.5+0.4*Math.sin(time*8);g.beginPath();g.arc(X,Y,30+6*Math.sin(time*8),0,7);g.stroke();g.globalAlpha=1}}};
-    D.bossN++;D.warned=0;D.bossSeen.mirror=1;D.nextBoss=P.arkOld?'ark':'seven';   // build 124: the Seven takes the Ark's place (Tune 'The Ark (older boss)' brings the Ark back)
+    D.bossN++;D.warned=0;D.bossSeen.mirror=1;D.nextBoss=P.arkOld?'ark':'dragon';   // build 125: the dragon follows the Mirror (Tune 'The Ark (older boss)' brings the Ark back)
     api.encounter(e)}
   // THE ARK: the third boss, a parkour fight. A ship sails the sky ahead with three gold hearts hanging under its hull, each a little
   // higher than the last. Riding faster than you were when it appeared brings it over you; a jump that reaches a heart breaks it.
@@ -448,83 +448,93 @@ function createSim(seed,P,packs){
   // line. Be in the air over it, or under the line, or a shield takes it. Caught by a beam, you are knocked back to a crawl and lose
   // half your momentum, and the ship sails off: tricks and heavy on the downhills bring you back. The ordinary ground turns to terraces
   // while it is overhead. A sword reaches the hearts from lower and breaks two at a time. After a minute and a half it sails away.
-  // THE SEVEN (build 124; working name, the name is Justin's to give). It replaces the Ark in the round of bosses. His words, 18 Dec 2026:
-  // "The enemies gunner is so blow away by skill that he misses." "I'd like the bottom of the boss to look like a near perfect jump ramp
-  // when it dies, maybe shaped like the number 7, when it takes damage it could rotate and fall over creating a great ramp... knock him
-  // down". A tall ink 7 walks the Line ahead with a gunner in its top bar. THE LOOP: the gunner aims (a dotted line, a visible charge)
-  // and fires; a trick stroke traced in the air since its last shot swings the aim wide, the same stroke counting for less each time; a
-  // plain ride or a plain jump is hit. After each shot it sends a runner down the Line: come down on it (a stomp, as on a crawler) and
-  // it drops a bead on the Line where the bounce comes down; touch the bead and it flies at the Seven and knocks it down. Down, it lies
-  // on the Line as a ramp and throws the rider high; then it stands again further on, quicker. Five knockdowns end it, three with the
-  // sword (his numbers; the sword is not worn by it). After SEVEN_T seconds standing, the missile: a drawn path, it always lands, and
-  // the rider is at minimum speed. Nothing in it is chosen by chance but the dealer's ground: its timing follows momentum and speed.
-  const SEVEN_T=90;
-  function startSeven(){
-    const e={name:'THE SEVEN',gap:1000,x:r.x+1000,y:0,top:0,t:0,hp:r.sword>0?3:5,hp0:r.sword>0?3:5,dead:0,deadT:0,hitT:-9,shotT:3.2,fireT:-9,fireHit:false,daze:0,seen:{},strokes:0,
-      run:null,runT:1.5,bead:null,fly:null,down:0,wx:0,launched:false,mis:null,plain:false,intensity:0.8,exit:'relax',
-      deal(c,w){for(const k in w)w[k]*=k==='kicker'?3:k==='whoop'?2.5:k==='bowl'?1.2:k==='dive'?1.2:k==='flow'?1.4:k==='climb'?0.5:0},
+  // THE DRAGON (build 125; a working name, the name is Justin's to give). It takes the place of the Seven, which is out of the game for
+  // now. His words, 21 Dec 2026: "make a dragon boss breath a bed of fire after a deliberate ramp so you naturally jump over the fire and
+  // do tricks"; "Make it harder than the mirror"; of the Seven, "I still like the idea of the boss becoming a ramp, but nothing else".
+  // THE RULE is the Mirror's turned round: the Mirror says do what I show; the dragon has learned your last jump and only a shape it has
+  // not seen hurts it. THE LOOP: it flies ahead, lays a big ramp and stands past it breathing a bed of fire back along the Line. Jump the
+  // fire off the ramp. The landing is your answer: one shape that was not in your last answer in the first round, two in the second,
+  // three in the third (one fewer after every two failures); a shape counts once. Whatever shapes you landed are what it knows next,
+  // and they are shown on the screen, struck through, with a ring for each new shape wanted. The fire is longer each round; riding or
+  // landing in it is a collision and no answer. Three blows (a sword doubles a blow and is worn by it) and it falls ahead along the Line:
+  // its back is a ramp that throws the rider high. After DRAGON_T seconds it flies off. Nothing in it is chosen by chance.
+  const DRAGON_T=110,DR_FIRE=[0.45,0.6,0.75];
+  function startDragon(){
+    const e={name:'THE DRAGON',gap:1000,x:r.x+1000,y:0,top:0,t:0,hp:3,round:0,fails:0,st:'enter',stT:0,known:[],need:1,ramp:null,rampDealt:0,lip:0,fx0:0,fx1:0,left:0,burnt:false,fireT:-9,
+      dead:0,deadT:0,hitT:-9,down:0,wx:0,launched:false,lift:1,sw:0,landD:[],plain:false,intensity:0.8,exit:'relax',
+      deal(c,w){if(e.st==='call'&&!e.rampDealt){e.rampDealt=1;return'firekick'}for(const k in w)w[k]*=k==='whoop'?2:k==='bowl'||k==='flow'?1.4:k==='dive'?1:k==='climb'?0.6:0},
       step(dt,e){
         const gy=x=>{try{return groundY(x)}catch(_){return e.y}};
-        if(e.dead){if(!e.down)e.gap+=500*dt;if(!e.down)e.x=r.x+e.gap;e.y=gy(e.x);if(r.time-e.deadT>2.6)e.done=true;return}
-        // a trick stroke in the air dazes the gunner: the same stroke again counts for less
-        {let n=0,last='';for(const k in r.chains){n+=r.chains[k].length;last=r.chains[k]}for(const k in r.lch){n+=r.lch[k].length;last=r.lch[k]}n+=r.rolls+(r.spun?1:0);
-          if(!r.on&&n>e.strokes){const key=last||'spin',c=e.seen[key]||0;e.seen[key]=c+1;e.daze+=[1,0.6,0.35,0.2][Math.min(3,c)]}e.strokes=r.on?0:n}
+        if(e.dead){if(!e.down){e.gap+=600*dt;e.x=r.x+e.gap;e.lift=Math.min(1.6,e.lift+dt*2);e.y=gy(e.x)}if(r.time-e.deadT>2.6)e.done=true;return}
         if(e.down){e.x=e.wx;e.y=gy(e.x);e.top=e.y-120;const pc=pieces[r.pi];
-          if(!e.launched&&r.x>=e.wx+90&&r.x<e.wx+320&&r.on&&r.side>0&&pc&&!pc.curve){e.launched=true;launch(pc.tracks[r.ti],Math.max(560,P.pop*1.1)+(e.hp<=0?120:0));r.sqv+=6;note('boss',1,'ramp')}
-          if(r.x>e.wx+340){if(e.hp<=0){e.dead=1;e.deadT=r.time;r.coins+=60;r.score+=3500;r.tp+=1500;r.bossWins++;note('boss',2,'undone');say('THE SEVEN STAYS DOWN')}
-            else{e.down=0;e.launched=false;e.gap=1100;e.shotT=2.6;e.runT=1.2;e.daze=0}}
+          if(!e.launched&&r.x>=e.wx+90&&r.x<e.wx+320&&r.on&&r.side>0&&pc&&!pc.curve){e.launched=true;launch(pc.tracks[r.ti],Math.max(600,P.pop*1.15));r.sqv+=6;note('boss',1,'ramp')}
+          if(r.x>e.wx+340){e.dead=e.sw?2:1;e.deadT=r.time;r.coins+=60;r.score+=3500;r.tp+=1500;r.bossWins++;note('boss',2,e.sw?'slain':'undone');say('THE DRAGON STAYS DOWN')}
           return}
-        e.gap+=(cl(r.speed*1.1,850,1500)-e.gap)*Math.min(1,dt*1.5);e.x=r.x+e.gap;e.y=gy(e.x);e.top=e.y-270;
-        if(D.idle)return;e.t+=dt;
-        if(e.mis){const m=e.mis;m.t+=dt;if(m.t>=1.6&&!m.hit){m.hit=true;m.x=r.x;m.y=r.y;r.hits++;r.hitT=0.45;r.safeT=1.2;r.v=Math.min(r.v,P.vmin*1.2);r.vx=Math.min(r.vx,P.vmin*1.2);r.pace=1;r.paceT=-9;r.sqv+=9;say('MISSILE');note('boss',0,'missile')}
-          if(m.t>2.8){e.dead=1;e.deadT=r.time;say('THE SEVEN WALKS ON')}return}
-        if(e.t>SEVEN_T&&!e.fly){e.mis={t:0,hit:false,x:0,y:0};e.run=null;e.bead=null;return}
-        // the gunner
-        const knocks=e.hp0-e.hp,every=cl(5.2-0.35*knocks-0.8*(r.pace-1),3,5.2);
-        if((e.shotT-=dt)<=0){e.shotT=every;e.fireT=r.time;e.fireHit=false;
-          if(e.daze>=1){note('boss',1,'dodged')}
-          else if(r.safeT<=0){e.fireHit=true;if(r.own.shield>0){r.own.shield--;r.shT=r.time;r.safeT=1;say('SHIELD')}
-            else{r.hits++;r.hitT=0.45;r.safeT=1.2;r.v=Math.min(r.v,P.vmin*1.2);r.vx=Math.min(r.vx,P.vmin*1.2);lose('hit');r.sqv+=8;say('SHOT')}}
-          e.daze=0;e.seen={}}
-        // the runner, and the bead it drops
-        if(!e.run&&!e.bead&&!e.fly&&(e.runT-=dt)<=0)e.run={x:e.x-70,v:0.4*Math.max(400,r.speed),y:0,dead:0,hit:false};
-        if(e.run){const q=e.run;q.x+=q.v*dt;q.y=gy(q.x);const dx=Math.abs(r.x-q.x),alt=q.y-r.y;
-          if(r.x>q.x+60){e.run=null;e.runT=Math.max(0.6,every-2.2)}
-          else if(dx<36&&r.sideS>0&&!q.hit){
-            if(!r.on&&r.vy>0&&alt>=8&&alt<64){r.vy=-430;r.score+=250;r.tp+=120;r.sqv+=5;say('STOMP');note('cleared',0.4,'runner');e.bead={x:q.x+Math.max(240,r.vx*0.5),y:0,px:r.x};e.run=null}
-            else if(r.on||alt<32){if(touch(FOES.crawler)!=='safe')q.hit=true}}}
-        if(e.bead){const b=e.bead;b.y=gy(b.x);
-          if(b.px<b.x&&r.x>=b.x&&b.y-r.y<220&&r.sideS>0){e.fly={t:0,x0:b.x,y0:b.y-10};e.bead=null;r.score+=300;r.tp+=200}
-          else if(r.x>b.x+40){e.bead=null;e.runT=Math.max(0.6,every-2.2)}else b.px=r.x}
-        if(e.fly){e.fly.t+=dt;if(e.fly.t>=0.45){e.fly=null;e.hp--;e.hitT=r.time;e.down=1;e.launched=false;e.wx=Math.max(e.x,r.x+Math.max(520,r.speed*0.9));e.run=null;r.score+=600;r.tp+=400;r.sqv+=6;note('boss',1,'strike');say(e.hp<=0?'THE SEVEN FALLS':'KNOCKED DOWN')}}},
-      draw(g,e,time){const ink='#12202c',gold='#f2c230',red='#d7263d',paper='#f6f7f9',X=e.x,Y=e.y,dtD=time-e.deadT;g.lineCap='round';g.lineJoin='round';
-        const up=e.down?Math.min(1,(time-e.hitT)/0.5):0,leave=e.dead&&!e.down?Math.max(0,1-dtD/1.4):1;
-        const rock=e.down?0:0.07*Math.sin(time*2.2),ang=rock+up*(Math.PI/2-0.32),H=250*leave,cs=Math.cos(ang),sn=Math.sin(ang),P2=(u,v)=>[X+u*cs-v*sn,Y+u*sn+v*cs];   // (u,v): across and up the standing figure; down, it turns about its foot to lie along the Line as a ramp
-        const foot=P2(0,0),head=P2(46,-H),barL=P2(-74,-H),gun=P2(-74,-H+16);
-        // the aim, the charge and the shot
-        if(!e.down&&!e.dead&&!e.mis){const ch=cl(1-e.shotT/1.4,0,1),wide=Math.min(1,e.daze),ax=r.x,ay=r.y-150*wide;
-          g.strokeStyle=ink;g.globalAlpha=0.35+0.3*ch;g.lineWidth=1.6;g.setLineDash([3,11]);g.beginPath();g.moveTo(gun[0],gun[1]);g.lineTo(ax,ay);g.stroke();g.setLineDash([]);g.globalAlpha=1;
-          if(ch>0){g.strokeStyle=red;g.lineWidth=2.5;g.beginPath();g.arc(gun[0],gun[1],13,-Math.PI/2,-Math.PI/2+ch*6.283);g.stroke()}}
-        if(time-e.fireT<0.16&&!e.down){const hitIt=e.fireHit;g.strokeStyle=red;g.lineWidth=5;g.globalAlpha=1-(time-e.fireT)/0.16;g.beginPath();g.moveTo(gun[0],gun[1]);g.lineTo(r.x,hitIt?r.y:r.y-170);g.stroke();g.globalAlpha=1}
-        // the 7: a long stroke and a top bar, the gunner at the bar's end
-        g.strokeStyle=ink;g.lineWidth=13;g.beginPath();g.moveTo(foot[0],foot[1]);g.lineTo(head[0],head[1]);g.lineTo(barL[0],barL[1]);g.stroke();
-        g.strokeStyle=paper;g.lineWidth=3;g.beginPath();g.moveTo(foot[0],foot[1]);g.lineTo(head[0],head[1]);g.lineTo(barL[0],barL[1]);g.stroke();
-        if(leave>0.2){g.fillStyle=paper;g.strokeStyle=ink;g.lineWidth=2.5;g.beginPath();g.arc(gun[0],gun[1],9,0,7);g.fill();g.stroke();
-          if(!e.down){const a=Math.atan2(r.y-150*Math.min(1,e.daze)-gun[1],r.x-gun[0]);g.strokeStyle=red;g.lineWidth=4;g.beginPath();g.moveTo(gun[0],gun[1]);g.lineTo(gun[0]+18*Math.cos(a),gun[1]+18*Math.sin(a));g.stroke()}
-          else{g.strokeStyle=ink;g.lineWidth=1.5;for(const k of[0,2.1,4.2]){const a=time*5+k;g.beginPath();g.arc(gun[0]+14*Math.cos(a),gun[1]-16+5*Math.sin(a),2.2,0,7);g.stroke()}}}   // down: stars about the gunner's head
-        if(!e.dead)for(let k=0;k<e.hp0;k++){g.beginPath();g.arc(X-12*(e.hp0-1)/2+k*12,Y+(e.down?26:-H-22),4,0,7);g.fillStyle=k<e.hp?ink:paper;g.fill();g.strokeStyle=ink;g.lineWidth=1.5;g.stroke()}   // what it has left
-        // the runner (the spike is the part that hurts), the bead, the bead in flight
-        if(e.run){const q=e.run,w=Math.sin(time*16);g.strokeStyle=ink;g.fillStyle=paper;g.lineWidth=2.4;g.beginPath();g.arc(q.x,q.y-11,11,Math.PI,0);g.closePath();g.fill();g.stroke();
-          g.beginPath();g.moveTo(q.x-7,q.y);g.lineTo(q.x-7-3*w,q.y+1);g.moveTo(q.x+7,q.y);g.lineTo(q.x+7+3*w,q.y+1);g.stroke();
-          g.fillStyle=red;g.beginPath();g.moveTo(q.x-15,q.y-9);g.lineTo(q.x-27,q.y-5);g.lineTo(q.x-15,q.y-2);g.closePath();g.fill()}
-        if(e.bead){const b=e.bead,pu=2*Math.sin(time*9);g.fillStyle=gold;g.strokeStyle=ink;g.lineWidth=2.5;g.beginPath();g.arc(b.x,b.y-10,10+pu,0,7);g.fill();g.stroke()}
-        if(e.fly){const k=e.fly.t/0.45,bx=e.fly.x0+(head[0]-e.fly.x0)*k,by=e.fly.y0+(head[1]+90-e.fly.y0)*k-120*Math.sin(Math.PI*k);g.fillStyle=gold;g.strokeStyle=ink;g.lineWidth=2.5;g.beginPath();g.arc(bx,by,10,0,7);g.fill();g.stroke()}
-        // the missile: its path is drawn first, then it comes down it; a small mushroom where it lands
-        if(e.mis){const m=e.mis,k=Math.min(1,m.t/1.6),tx=m.hit?m.x:r.x,ty=m.hit?m.y:r.y,pt=u=>[gun[0]+(tx-gun[0])*u,gun[1]+(ty-gun[1])*u-420*Math.sin(Math.PI*u)];
-          if(!m.hit){g.strokeStyle=red;g.lineWidth=2;g.setLineDash([4,10]);g.beginPath();for(let u=0;u<=1.001;u+=0.05){const q=pt(u);if(u)g.lineTo(q[0],q[1]);else g.moveTo(q[0],q[1])}g.stroke();g.setLineDash([]);
-            const q=pt(k);g.fillStyle=red;g.beginPath();g.arc(q[0],q[1],7,0,7);g.fill()}
-          else{const a=Math.min(1,(m.t-1.6)/0.5),f=Math.max(0,1-(m.t-1.6)/1.2);g.globalAlpha=f;g.fillStyle=ink;g.fillRect(m.x-7,m.y-60*a,14,60*a);g.beginPath();g.ellipse(m.x,m.y-60*a,44*a,22*a,0,0,7);g.fill();g.fillStyle=red;g.beginPath();g.ellipse(m.x,m.y-60*a,26*a,11*a,0,0,7);g.fill();g.globalAlpha=1}}}};
-    D.bossN++;D.warned=0;D.bossSeen.seven=1;D.nextBoss='knot';api.encounter(e)}
+        const held=e.st==='call'&&e.ramp;
+        if(!held){const want=e.st==='fall'?Math.max(520,r.speed*0.9):cl(r.speed,800,1400);e.gap+=(want-e.gap)*Math.min(1,dt*1.5);e.x=r.x+e.gap}
+        e.y=gy(e.x);e.top=e.y-260;e.lift+=((held?0:1)-e.lift)*Math.min(1,dt*4);
+        if(D.idle)return;e.t+=dt;e.stT+=dt;
+        if(e.t>DRAGON_T&&e.st!=='fall'&&!(held&&e.left)){if(e.ramp)e.ramp.bossUsed=true;e.ramp=null;e.dead=1;e.deadT=r.time;say('IT FLEW OFF');note('boss',0,'escaped');return}
+        if(e.st==='enter'){if(e.stT>1.4){e.st='call';e.stT=0;e.rampDealt=0;e.ramp=null;e.need=Math.max(1,e.round+1-(e.fails>>1))}}
+        else if(e.st==='fall'){if(e.stT>0.9){e.down=1;e.wx=e.x;e.hitT=r.time;e.launched=false;say('THE DRAGON FALLS')}}
+        else if(!e.ramp){
+          for(let k=Math.max(0,r.pi);k<pieces.length&&!e.ramp;k++){const p=pieces[k];if(p.bossRamp&&!p.bossUsed){if(p.tracks[0].x1>r.x+200)e.ramp=p;else p.bossUsed=true}}
+          if(e.ramp){e.lip=e.ramp.tracks[0].x1;e.fx0=e.lip+40;e.fx1=e.fx0+60;e.fN=0;e.x=e.fx1+190;e.gap=e.x-r.x;e.burnt=false;e.left=0;e.fireT=r.time}
+          else if(e.stT>9){e.rampDealt=0;e.stT=0}}
+        else{
+          // the fire reaches a part of the way to where a half-charged jump off the lip, at the speed they are bringing, would come down:
+          // a real jump clears it whatever the speed, rolling off the lip does not, and it is longer by the round
+          if(!e.left&&r.x<e.lip-60&&(e.fN++%6)===0){const kt=e.ramp.tracks[0];let v=r.on?r.v:r.speed,x=r.x,lx=e.lip+200;
+            try{for(let i=0;i<6000&&x<e.lip;i++){const m=x>=kt.x0?tS(kt,x):cl((groundY(x+12)-groundY(x))/12,-1,1),q=Math.sqrt(1+m*m);v=Math.max(40,v+ease(v,gPen()*m/q-drag(v))/60);x+=Math.max(1,v/q/60)}   // the speed they will have left at the lip (as coast() reckons it)
+              lx=arcLand(e.ramp.tracks[1],e.lip,kt.y[kt.n],v,tS(kt,e.lip-2),0.5*P.pop).x}catch(_){}
+            const want=e.fx0+Math.max(60,(lx-e.fx0)*DR_FIRE[Math.min(2,e.round)]*Math.max(0.6,1-0.1*e.fails));e.fx1+=(want-e.fx1)*0.35;e.x=e.fx1+190}
+          if(!e.left&&r.x>=e.lip-6)e.left=r.time;
+          if(e.left){const L=r.lastLand,landed=L&&L.t>e.left;
+            if(r.on&&r.x>e.fx0&&r.x<e.fx1&&!e.burnt){e.burnt=true;
+              if(r.safeT<=0){if(r.own.shield>0){r.own.shield--;r.shT=r.time;r.safeT=1;say('SHIELD')}
+                else{r.hits++;r.hitT=0.45;r.safeT=1.2;r.v=Math.min(r.v,P.vmin*1.2);r.vx=Math.min(r.vx,P.vmin*1.2);lose('hit');r.sqv+=8;say('BURNT')}}}
+            if(landed||(r.on&&r.x>e.fx1)){
+              const sh=landed?L.shapes:[],fresh=[],all=[];for(const c of sh){if(all.indexOf(c)<0)all.push(c);if(e.known.indexOf(c)<0&&fresh.indexOf(c)<0)fresh.push(c)}
+              if(landed)e.landD.push(+((r.x-e.lip)/Math.max(1,e.fx1-e.fx0)).toFixed(2));
+              if(!e.burnt&&fresh.length>=e.need){const sw=r.sword>0,dmg=sw?2:1;e.hp-=dmg;e.hitT=r.time;e.round++;e.fails=0;r.score+=700*dmg;r.tp+=450*dmg;r.sqv+=6;note('boss',1,'strike');
+                if(sw){e.sw=1;if(--r.sword<=0){r.own.sword=0;say('THE SWORD BREAKS')}else say('NEW TO IT')}else say('NEW TO IT')}
+              else{e.fails++;if(!e.burnt)say('NOTHING NEW');note('boss',0,'answer')}
+              if(all.length)e.known=all;
+              e.ramp.bossUsed=true;e.ramp=null;e.st=e.hp<=0?'fall':'enter';e.stT=0}}}},
+      draw(g,e,time,C,vw){const ink='#12202c',gold='#f2c230',red='#d7263d',paper='#f6f7f9',s=cl((vw||1300)/1300,1,2.3),X=e.x,dtD=time-e.deadT;g.lineCap='round';g.lineJoin='round';
+        const gy=x=>{try{return groundY(x)}catch(_){return e.y}};
+        // the bed of fire, and the breath that lays it
+        if(e.st==='call'&&e.ramp&&!e.dead){const k=cl((time-e.fireT)/0.7,0,1),xa=e.fx1-(e.fx1-e.fx0)*k;g.fillStyle=red;
+          for(let x=e.fx1;x>=xa;x-=20){const y=gy(x),h=(24+10*Math.sin(time*17+x*0.31))*s;g.beginPath();g.moveTo(x-11,y);g.lineTo(x+3*Math.sin(time*9+x),y-h);g.lineTo(x+11,y);g.closePath();g.fill()}}
+        if(e.down){const Y=e.y,up=Math.min(1,(time-e.hitT)/0.35),H=92*up+14;                 // down: its back is the ramp, the head hangs over the far end
+          g.fillStyle=paper;g.strokeStyle=ink;g.lineWidth=5;g.beginPath();g.moveTo(X-30,Y);g.quadraticCurveTo(X+150,Y-H*0.35,X+318,Y-H);g.quadraticCurveTo(X+350,Y-H*0.6,X+338,Y);g.closePath();g.fill();g.stroke();
+          g.lineWidth=2;for(let k=1;k<6;k++){const u=k/6,x=X-30+348*u;g.beginPath();g.moveTo(x,Y-2);g.lineTo(x+8,Y-H*u*u*0.8);g.stroke()}
+          g.strokeStyle=ink;g.lineWidth=26;g.beginPath();g.moveTo(X+322,Y-H+12);g.quadraticCurveTo(X+372,Y-H-6,X+392,Y-26);g.stroke();g.strokeStyle=paper;g.lineWidth=17;g.stroke();
+          g.fillStyle=paper;g.strokeStyle=ink;g.lineWidth=4;g.beginPath();g.moveTo(X+376,Y-40);g.lineTo(X+452,Y-10);g.lineTo(X+378,Y-4);g.closePath();g.fill();g.stroke();
+          g.lineWidth=3;g.beginPath();g.moveTo(X+392,Y-30);g.lineTo(X+402,Y-22);g.moveTo(X+402,Y-30);g.lineTo(X+392,Y-22);g.stroke();
+          g.strokeStyle=ink;g.lineWidth=19;g.beginPath();g.moveTo(X+250,Y-H*0.55);g.lineTo(X+292,Y-22);g.lineTo(X+330,Y-12);g.stroke();g.strokeStyle=paper;g.lineWidth=12;g.stroke();
+          g.strokeStyle=ink;g.lineWidth=1.8;for(const k of[0,2.1,4.2]){const a=time*5+k;g.beginPath();g.arc(X+410+20*Math.cos(a),Y-62+6*Math.sin(a),3,0,7);g.stroke()}
+          return}
+        const leave=e.dead?Math.max(0,1-dtD/1.6):1;if(leave<=0)return;
+        const flap=Math.sin(time*(e.lift>0.3?13:3)),Y=e.y-e.lift*28*s,hurt=time-e.hitT<0.5,Q=(u,v)=>[X+u*s,Y+v*s],L=(a,b)=>{const p=Q(a,b);g.lineTo(p[0],p[1])},M=(a,b)=>{const p=Q(a,b);g.moveTo(p[0],p[1])};
+        g.globalAlpha=leave;
+        const tube=(pts,w)=>{for(const[col,ww]of[[ink,w],[paper,w-7]]){g.strokeStyle=col;g.lineWidth=ww*s;g.beginPath();M(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)L(pts[i][0],pts[i][1]);g.stroke()}};
+        const arm=(sx,sy,a1,a2)=>{const ex=sx+40*Math.cos(a1),ey=sy+40*Math.sin(a1),fx=ex+36*Math.cos(a2),fy=ey+36*Math.sin(a2);tube([[sx,sy],[ex,ey],[fx,fy]],19);const p=Q(fx,fy);g.fillStyle=paper;g.strokeStyle=ink;g.lineWidth=3.5*s;g.beginPath();g.arc(p[0],p[1],11*s,0,7);g.fill();g.stroke()};
+        const a1=hurt?-1.9:-2.5+0.5*Math.sin(time*3.1),a2=hurt?-1.3:a1+0.9+0.9*Math.sin(time*5.3+1);
+        g.strokeStyle=ink;g.lineWidth=9*s;g.beginPath();M(40,-50);const t1=Q(110,-6),t2=Q(160,-50);g.quadraticCurveTo(t1[0],t1[1],t2[0],t2[1]);g.stroke();                 // tail
+        g.lineWidth=5*s;g.beginPath();M(-14,-34);L(-18,0);L(-34,0);M(22,-34);L(20,0);L(4,0);g.stroke();                                                                   // legs
+        g.fillStyle=paper;g.lineWidth=3.5*s;g.beginPath();M(28,-150);L(104,-200-28*flap);L(74,-138);g.closePath();g.fill();g.stroke();                                      // wing
+        arm(26,-128,Math.PI-a1-0.4,Math.PI-a2-0.2);                                                                                                                     // the far arm
+        {const c=Q(5,-95);g.fillStyle=paper;g.strokeStyle=ink;g.lineWidth=5*s;g.beginPath();g.ellipse(c[0],c[1],50*s,72*s,0.12,0,7);g.fill();g.stroke()}                 // body
+        tube([[-12,-150],[-22,-205],[-66,-228]],32);                                                                                                                    // neck
+        {const open=e.st==='call'&&e.ramp?16+4*Math.sin(time*20):hurt?12:3;g.fillStyle=paper;g.strokeStyle=ink;g.lineWidth=4*s;
+          g.beginPath();M(-56,-250);L(-140,-234);L(-62,-224);g.closePath();g.fill();g.stroke();g.beginPath();M(-60,-221);L(-128,-212+open);L(-56,-206);g.closePath();g.fill();g.stroke();
+          g.fillStyle=ink;const ey=Q(-80,-240);g.beginPath();g.arc(ey[0],ey[1],3.2*s,0,7);g.fill();g.lineWidth=3*s;g.beginPath();M(-96,-251);L(-72,-246);g.stroke();
+          if(e.st==='call'&&e.ramp){const m=Q(-134,-222),tx=e.fx1,ty=gy(e.fx1)-10*s;g.strokeStyle=red;g.lineWidth=9*s;g.globalAlpha=leave*(0.7+0.3*Math.sin(time*23));g.beginPath();g.moveTo(m[0],m[1]);g.lineTo(tx,ty);g.stroke();g.globalAlpha=leave}}
+        arm(-26,-122,a1,a2);                                                                                                                                            // the near arm
+        if(!e.dead)for(let k=0;k<3;k++){const p=Q(-18+k*18,-282);g.beginPath();g.arc(p[0],p[1],5*s,0,7);g.fillStyle=k<e.hp?ink:paper;g.fill();g.strokeStyle=ink;g.lineWidth=1.8*s;g.stroke()}   // what it has left
+        g.globalAlpha=1}};
+    D.bossN++;D.warned=0;D.bossSeen.dragon=1;D.nextBoss='knot';api.encounter(e)}
   function startArk(){
     const e={name:'THE ARK',parkour:true,v0:Math.max(380,D.vLong),gap:1000,x:r.x+1000,y:0,t:0,hitT:-9,dead:0,deadT:0,beamT:3,beams:[],
       cores:[{o:-80,need:140,live:1},{o:0,need:160,live:1},{o:80,need:180,live:1}],plain:false,intensity:0.85,exit:'relax',
@@ -594,7 +604,7 @@ function createSim(seed,P,packs){
   // riding (not resting, not held, not inside a course, no boss on stage): BOSS_FIRST seconds for the first, BOSS_EVERY after each.
   // While its turn lasts (D.bossTurn) no fork is laid and the page begins no stop; the boss comes on the next safe piece once it has
   // been announced. The turn lapses after BOSS_WAIT seconds unannounced (a calm rider is not warned), so a town is never shut out for good.
-  const bossLine=(nb,seen)=>nb==='seven'?(seen?'The Seven walks again. Dance and its gunner stares. Stomp what it sends, and take the bead.':'Rider! A tall Seven walks the Line ahead with a gunner in its crown. Dance in the air and his aim goes wide. Come down on what he sends, take the bead it drops, and ride the Seven when it falls.'):nb==='ark'?(seen?'The Ark again! Its cannons are hot. Jump the beams, catch it, and break the last of its gold hearts.':'Rider! A ship hangs above the Line where nothing weighs, cannons lit. Jump its beams, ride fast enough to get beneath it, and leap for its three gold hearts.'):nb==='mirror'?(seen?'The Mirror is back, and it has been practising. Outdo it, trick for trick.':'Rider! A dark twin rides the Line ahead, dancing for coin. It is only what was done, wearing a shape. Watch it, then do better. Copy it exactly and it hurts twice.'):(seen?'It is back. The Knot, dead ahead. Ride faster than you ever have and leap for the gold beneath it.':'Rider! The Line has knotted itself ahead, and something sits in the fold. Outrun yourself to catch it, then leap for the gold beneath it.');   // what the Herald says of a boss: the first time, and when it returns
+  const bossLine=(nb,seen)=>nb==='dragon'?(seen?'The dragon again. It remembers your last jump. Show it something new.':'Rider! A dragon waits past its own fire. Take its ramp, clear the flames, and land a shape it has not seen.'):nb==='ark'?(seen?'The Ark again! Its cannons are hot. Jump the beams, catch it, and break the last of its gold hearts.':'Rider! A ship hangs above the Line where nothing weighs, cannons lit. Jump its beams, ride fast enough to get beneath it, and leap for its three gold hearts.'):nb==='mirror'?(seen?'The Mirror is back, and it has been practising. Outdo it, trick for trick.':'Rider! A dark twin rides the Line ahead, dancing for coin. It is only what was done, wearing a shape. Watch it, then do better. Copy it exactly and it hurts twice.'):(seen?'It is back. The Knot, dead ahead. Ride faster than you ever have and leap for the gold beneath it.':'Rider! The Line has knotted itself ahead, and something sits in the fold. Outrun yourself to catch it, then leap for the gold beneath it.');   // what the Herald says of a boss: the first time, and when it returns
   const BOSS_FIRST=75,BOSS_EVERY=150,BOSS_WAIT=60,BOSS_CAP=150;
   function bossTick(dt){if(!P.bossTurn||D.enc){if(D.enc)D.bossClock=0;D.bossDue=D.bossTurn=false;return}
     if(!(D.rest||D.textHold||D.course||D.idle))D.bossClock+=dt;
@@ -1298,7 +1308,8 @@ function createSim(seed,P,packs){
   card('knot',{kind:'encounter',first:40,rare:1,intensity:0.6,weight:c=>c.D.nextBoss==='knot'&&c.D.warned>1&&c.D.phase==='build'&&!c.calm&&!c.D.landing&&!c.zone&&bossFree()?6:0,build(){if(!D.enc)startKnot();return F.flow()}});
   card('mirror',{kind:'encounter',first:40,rare:1,intensity:0.6,weight:c=>c.D.nextBoss==='mirror'&&c.D.warned>1&&c.D.phase==='build'&&!c.calm&&!c.D.landing&&!c.zone&&bossFree()?6:0,build(){if(!D.enc)startMirror();return F.flow()}});
   card('ark',{kind:'encounter',first:40,rare:1,intensity:0.7,weight:c=>c.D.nextBoss==='ark'&&c.D.warned>1&&c.D.phase==='build'&&!c.calm&&!c.D.landing&&!c.zone&&bossFree()?6:0,build(){if(!D.enc)startArk();return F.flow()}});
-  card('seven',{kind:'encounter',first:40,rare:1,intensity:0.7,weight:c=>c.D.nextBoss==='seven'&&c.D.warned>1&&c.D.phase==='build'&&!c.calm&&!c.D.landing&&!c.zone&&bossFree()?6:0,build(){if(!D.enc)startSeven();return F.flow()}});
+  card('dragon',{kind:'encounter',first:40,rare:1,intensity:0.7,weight:c=>c.D.nextBoss==='dragon'&&c.D.warned>1&&c.D.phase==='build'&&!c.calm&&!c.D.landing&&!c.zone&&bossFree()?6:0,build(){if(!D.enc)startDragon();return F.flow()}});
+  card('firekick',{air:true,intensity:0.5,weight:()=>0,build(){const p=F.kicker({big:cl((D.v-300)/900,0.12,0.45),c:cl(0.005*Math.pow(650/Math.max(300,D.v),2),0.0011,0.005)});p.bossRamp=true;return p}});   // the dragon's ramp: lower than the finale's, so the rider keeps their speed and the jump is long
   card('bigkick',{air:true,intensity:0.5,weight:()=>0,build(){const p=F.kicker({big:1,c:cl(0.005*Math.pow(650/Math.max(300,D.v),2),0.0011,0.005)});p.bossRamp=true;return p}});   // the finale's ramp: dealt only by a boss
   // PHRASES (build 58): cards that come in a planned run, so the course reads in sentences, not single words. Each step is a card and
   // a hint: size 0 to 1 (whoop, bowl, dive, kicker) or a flow shape. A phrase is dealt like a card, with its own weight and phase odds
@@ -1468,7 +1479,7 @@ function createSim(seed,P,packs){
     D.power=(r.rush>0?1:0)+(r.ult?1:0)+(r.yoJ>0?0.5:0)+zones.reduce((q,z)=>q+(gx>=z.x0&&gx<z.x1?z.power||0:0),0);
     // weights: every card says how well it suits this moment. The director never looks at what a card is.
     const c={att,S,D,gs,hz,fast,cOK,ramp,fin,ult:ultReady,power:D.power,calm,r,P,zone:zones.some(z=>z.x1>gx-200&&z.x0<gx+900),since:k=>D.sinceCard[k]},w={};
-    if(!D.rest&&!tk&&att>0.6&&(P.bossTurn?D.bossDue&&!D.course&&!D.forkP&&!D.courseAhead&&!(D.courseDue&&D.courseQ.length):Math.min(D.sinceCard.knot,D.sinceCard.mirror,D.sinceCard.ark,D.sinceCard.seven)>=150)){   // build 122: by the boss's own clock, in any phase
+    if(!D.rest&&!tk&&att>0.6&&(P.bossTurn?D.bossDue&&!D.course&&!D.forkP&&!D.courseAhead&&!(D.courseDue&&D.courseQ.length):Math.min(D.sinceCard.knot,D.sinceCard.mirror,D.sinceCard.ark,D.sinceCard.dragon)>=150)){   // build 122: by the boss's own clock, in any phase
       if((ph==='relax'||P.bossTurn)&&!D.warned){D.warned=1;D.warnT=r.time;const nb=D.nextBoss,seen=D.bossSeen[nb];
         told.push({key:'herald'+D.bossN,who:'herald',boss:nb,text:bossLine(nb,seen)})}
       else if((ph==='build'||P.bossTurn)&&D.warned===1&&r.time-D.warnT>30)D.warned=2}                 // the page sets this as soon as the warning has been read; this is only the fallback when story text is off
@@ -2734,11 +2745,11 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // points, best per minute, course bests) is not a setting and is kept until "Reset progress" in Tune (build 95) erases it. "Reset to defaults" in Tune puts every setting back mid-game.
 // BUILD is the one place the page keeps its build number (build 100): the Tune label and bug reports read it. tests/build1.js fails
 // if README.md disagrees or docs/builds has no note for it.
-const BUILD=124;P.townHigh=true;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.removeItem('shapeRider.music');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=125;P.townHigh=true;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.removeItem('shapeRider.music');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
-  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(P.lowgShort)out.push('short low gravity');if(P.pedlarWall)out.push('pedlar behind a wall');if(bossCam!=='gentle')out.push('boss camera '+bossCam);if(P.forkLift)out.push('lifted onto a road from below');if(!forkPath)out.push('no dotted path at a fork');if(!P.townHigh)out.push('town marks as build 117');if(!showBeads)out.push('no progress line');if(P.repeatJumps)out.push('repeats counted by jumps');if(!P.townCosts)out.push('time in town is free');if(!P.bossTurn)out.push('bosses wait for a gap');if(!P.farTowns)out.push('towns as close as build 121');if(!P.moreHaz)out.push('hazards as build 121');if(!P.midPedlar)out.push('no pedlar between towns');if(!talkStops)out.push('speakers on the open line');if(P.arkOld)out.push('the ark in place of the seven');if(P.clockReal)out.push('real clock');if(keepSave)out.push('carries on from the stored save');if(P.mirrorOff)out.push('no mirror bonus');if(P.clockHeavy!=null&&P.clockHeavy!==1.5)out.push('heavy on the clock x'+P.clockHeavy);if(!showGate)out.push('gate hidden');if(!quietTalk)out.push('speakers any time');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldClock)out.push('steady clocks');if(!showRod)out.push('pendulum rod off');if(P.town)out.push('next town '+P.town);
+  for(const k in MOD0)if(MOD[k]!==MOD0[k])out.push('sound.'+k);if(!showCard)out.push('trick card');if(showDir)out.push('director readout');if(!tutorial)out.push('story');if(!showScene)out.push('scenery off');if(P.lowgShort)out.push('short low gravity');if(P.pedlarWall)out.push('pedlar behind a wall');if(bossCam!=='gentle')out.push('boss camera '+bossCam);if(P.forkLift)out.push('lifted onto a road from below');if(!forkPath)out.push('no dotted path at a fork');if(!P.townHigh)out.push('town marks as build 117');if(!showBeads)out.push('no progress line');if(P.repeatJumps)out.push('repeats counted by jumps');if(!P.townCosts)out.push('time in town is free');if(!P.bossTurn)out.push('bosses wait for a gap');if(!P.farTowns)out.push('towns as close as build 121');if(!P.moreHaz)out.push('hazards as build 121');if(!P.midPedlar)out.push('no pedlar between towns');if(!talkStops)out.push('speakers on the open line');if(P.arkOld)out.push('the ark in place of the dragon');if(P.clockReal)out.push('real clock');if(keepSave)out.push('carries on from the stored save');if(P.mirrorOff)out.push('no mirror bonus');if(P.clockHeavy!=null&&P.clockHeavy!==1.5)out.push('heavy on the clock x'+P.clockHeavy);if(!showGate)out.push('gate hidden');if(!quietTalk)out.push('speakers any time');if(bgMode!=='field')out.push('background '+bgMode);if(fieldRest!==0.15)out.push('field at rest '+fieldRest);if(!fieldClock)out.push('steady clocks');if(!showRod)out.push('pendulum rod off');if(P.town)out.push('next town '+P.town);
   if((document.body.dataset.lay||'A')!=='A')out.push('buttons '+document.body.dataset.lay);const n=soundsEdited();if(n)out.push(n+' sounds edited');return out}
 function resetDefaults(){
   for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail']){P[k]=DEF[k];document.getElementById('s_'+k).value=DEF[k];document.getElementById('o_'+k).textContent=DEF[k]}
@@ -3495,7 +3506,7 @@ function draw(dt){
   {const who=noteUp&&noteUp.who&&!tipEl.hidden?noteUp.who:null;if(who&&(!npcW||npcW.who!==who))npcW={who,off:900};
     if(npcW){const tgo=who?165:1500;npcW.off+=(tgo-npcW.off)*(1-Math.exp(-dt*(who?3:1.6)));if(!who&&npcW.off>1200)npcW=null;
       else{const ax=r.x+npcW.off;let ay=null;try{ay=sim.groundY(ax)}catch(e){}if(ay!=null&&isFinite(ay)){ctx.save();const fr=shopFear&&isKeeper(npcW.who);drawNPC(ctx,npcW.who,ax+(fr?2.2*Math.sin(r.time*53):0),ay-2+1.5*Math.sin(r.time*9),1.15,-r.time*14);if(fr){ctx.fillStyle=C.ink;ctx.font='700 12px '+FONT;ctx.textAlign='center';ctx.fillText('FEAR',ax,ay-82)}if(npcIcon&&isKeeper(who)){const k=(performance.now()-npcIcon.t)/2600;if(k>=1)npcIcon=null;else{ctx.globalAlpha=Math.min(1,5*(1-k));drawIcon(ctx,npcIcon.key,ax+34,ay-104-6*Math.sin(k*9));ctx.globalAlpha=1}}ctx.restore()}}}}
-  for(const e of sim.ents)if(e.draw&&e.x>camX-300&&e.x<camX+viewW+300){ctx.save();e.draw(ctx,e,r.time,C);ctx.restore()}
+  for(const e of sim.ents)if(e.draw&&e.x>camX-300&&e.x<camX+viewW+300){ctx.save();e.draw(ctx,e,r.time,C,viewW);ctx.restore()}
   for(let i=startIdx;i<ps.length&&ps[i].x0<camX+viewW+60;i++){const yb=ps[i].yobox;if(!yb||yb.got)continue;                    // the yo-yo crate: a yo-yo on a curl of string
     const pu=0.5+0.5*Math.sin(r.time*5),by2=yb.y+Math.sin(r.time*4+yb.x)*5;ctx.strokeStyle=C.air;ctx.lineWidth=4;ctx.globalAlpha=0.35+0.3*pu;ctx.beginPath();ctx.arc(yb.x,by2,34+8*pu,0,7);ctx.stroke();ctx.globalAlpha=1;
     ctx.strokeStyle=C.ink;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(yb.x,by2-14);ctx.quadraticCurveTo(yb.x+16,by2-34,yb.x-4,by2-40);ctx.stroke();
@@ -3586,6 +3597,12 @@ function draw(dt){
     ctx.fillStyle=cb.grade?C.coin:'#fff';ctx.font='700 14px '+FONT;ctx.textAlign='right';ctx.fillText('+'+cb.pts,MX+wd/2-8,cy+1);if(rp){const w0=ctx.measureText('+'+cb.pts).width;ctx.fillStyle='#9aa7b4';ctx.font='700 12px '+FONT;ctx.fillText(rp,MX+wd/2-14-w0,cy+1)}ctx.restore();
   }else if(r.msgT>0){ctx.globalAlpha=Math.min(1,r.msgT*2);const lost=r.time-r.lossT<1.6&&r.lossAmt>=0.005?'   \u2212\u00d7'+r.lossAmt.toFixed(2):'';ctx.fillStyle=lost||/hit|crash|rough|hard landing|fell|slipped/.test(r.msg)?C.hot:/misfire|need|no room|recharging/.test(r.msg)?C.mute:C.ink;ctx.textAlign='center';ctx.textBaseline='top';
     ctx.font='700 15px '+FONT;ctx.fillText(r.msg+lost,MX+topShift(ctx.measureText(r.msg+lost).width,53),68);ctx.globalAlpha=1}
+  // THE DRAGON KNOWS (build 125): the shapes of your last answer, struck through, and a ring for each new shape it wants over the fire
+  {const e=sim.D.enc;if(e&&e.known&&e.st==='call'&&!e.dead&&!e.down){const kn=e.known.slice(0,6),n=kn.length,bw=n*54+e.need*26+22,bx=W/2-bw/2,by=106,pu=0.5+0.5*Math.sin(r.time*6);
+    ctx.save();ctx.globalAlpha=0.88;ctx.fillStyle=C.ink;ctx.beginPath();ctx.rect(bx,by,bw,46);ctx.fill();
+    for(let i=0;i<n;i++){const cx=bx+12+27+i*54;ctx.globalAlpha=0.55;mini(cx,by+23,34,kn[i],C.paper,3);ctx.globalAlpha=1;ctx.strokeStyle=C.paper;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-19,by+38);ctx.lineTo(cx+19,by+8);ctx.stroke()}
+    ctx.strokeStyle=C.coin;ctx.lineWidth=3;ctx.globalAlpha=0.6+0.4*pu;for(let k=0;k<e.need;k++){ctx.beginPath();ctx.arc(bx+n*54+24+k*26,by+23,8,0,7);ctx.stroke()}
+    ctx.restore()}}
   // THE MIRROR'S ROUTINE, on the screen: its shapes appear one by one as it performs them, then wait, pulsing, with the score to beat
   {const e=sim.D.enc;if(e&&e.seq&&e.seq.length&&(e.st==='show'||e.st==='turn')){const n=e.seq.length,shown=e.st==='turn'?n:Math.min(n,Math.floor(e.stT/0.42)+1),bw=n*54+(e.st==='turn'?96:16),bx=W/2-bw/2,by=106,pu=e.st==='turn'?0.5+0.5*Math.sin(r.time*6):1;
     ctx.save();ctx.globalAlpha=0.88;ctx.fillStyle=C.ink;ctx.beginPath();ctx.rect(bx,by,bw,46);ctx.fill();ctx.globalAlpha=1;
