@@ -1,22 +1,20 @@
 # What to try next on the phone
 
-Updated 21 Dec 2026 for build 126. Justin played build 122 and answered the whole list that stood here; his answers, in his words, are in `docs/game-design.md` section 20, and the questions he settled have come off.
+Updated 21 Dec 2026 for build 127. Justin played build 122 and answered the whole list that stood here; his answers, in his words, are in `docs/game-design.md` section 20, and the questions he settled have come off.
 
 Claude keeps this file current: an answered question comes off, and each new build adds its own.
 
-## Build 125: the dragon
+## Build 127: the dragon, simpler
 
-From build 126 it comes first in the round of bosses, for testing (then the Knot, then the Mirror). The Seven is out. Every number is Claude's guess.
+It is first in the round of bosses for testing (then the Knot, then the Mirror). Every number is Claude's guess.
 
-1. **Can you read it at your speed?** The dragon is drawn larger the further out the view is. The ramp, the fire, the dark strip of struck-through shapes with gold rings.
-2. **The rule.** The strip shows the shapes of your last answer, struck through; each gold ring is one new shape wanted. Did you understand that without being told? (The Herald's line at a stop gives it away, and is placeholder.)
-3. **Harder than the Mirror?** One new shape, then two, then three, none of them in the jump before. After two failures it asks for one fewer.
-4. **The fire.** It reaches part of the way to where a jump at your speed comes down, longer each round. Is it a real threat, or only decoration? Was a burn ever unfair?
-5. **The ramp it lays.** Lower than the Mirror's last ramp, so you keep your speed. A good jump?
-6. **The fall.** Its back as a ramp for the last jump: does that read, and is it a good throw?
-7. **Length.** The script beats it in about 25 seconds when it never fails. It flies off after 110.
-8. **The look.** Ink and paper, only the fire red. Does it read as a dragon with a man's arms? The arms only wave; they do not yet trace your shapes.
-9. **The Ark** is still off behind Tune. Say when it can be deleted.
+1. **Is the number fair for you?** It is 60%, 75%, 90%, then 105% of what your trick landings have been scoring lately, and a tenth less after each failure. Too easy, too hard, or right? What numbers did you see?
+2. **Four jumps.** You said three to five. Is four right?
+3. **The fire** now grows over four rounds (45% to 75% of a jump at your speed). Still proportional and fair?
+4. **Beaten, it flies off.** Enough of an ending?
+5. **The look.** The arms only wave.
+6. **Where in the order should it go** once testing is done?
+7. **The Ark** is still off behind Tune. Say when it can be deleted.
 
 ## Build 123: still waiting
 
