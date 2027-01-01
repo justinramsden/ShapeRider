@@ -1,8 +1,12 @@
 # What to try next on the phone
 
-Updated 21 Dec 2026 for build 127. Justin played build 122 and answered the whole list that stood here; his answers, in his words, are in `docs/game-design.md` section 20, and the questions he settled have come off.
+Updated 1 Jan 2027 for build 128. Justin played build 122 and answered the whole list that stood here; his answers, in his words, are in `docs/game-design.md` section 20, and the questions he settled have come off.
 
 Claude keeps this file current: an answered question comes off, and each new build adds its own.
+
+## Build 128: the Knot
+
+1. **Can you catch it now when you meet it at high momentum?** It tires after six seconds: holding your speed brings you under it in about 12 to 20 seconds (scripts). Too easy now at low speed?
 
 ## Build 127: the dragon, simpler
 
