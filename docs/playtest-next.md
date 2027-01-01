@@ -1,6 +1,6 @@
 # What to try next on the phone
 
-Updated 1 Jan 2027 for build 128. Justin played build 122 and answered the whole list that stood here; his answers, in his words, are in `docs/game-design.md` section 20, and the questions he settled have come off.
+Updated 1 Jan 2027 for build 129. Justin played build 122 and answered the whole list that stood here; his answers, in his words, are in `docs/game-design.md` section 20, and the questions he settled have come off.
 
 Claude keeps this file current: an answered question comes off, and each new build adds its own.
 
@@ -8,17 +8,12 @@ Claude keeps this file current: an answered question comes off, and each new bui
 
 1. **Can you catch it now when you meet it at high momentum?** It tires after six seconds: holding your speed brings you under it in about 12 to 20 seconds (scripts). Too easy now at low speed?
 
-## Build 127: the dragon, simpler
+## Build 129: the bosses
 
-It is first in the round of bosses for testing (then the Knot, then the Mirror). Every number is Claude's guess.
+The dragon is out. The round is the Knot, then the Mirror, and round again. The Ark is off behind Tune.
 
-1. **Is the number fair for you?** It is 60%, 75%, 90%, then 105% of what your trick landings have been scoring lately, and a tenth less after each failure. Too easy, too hard, or right? What numbers did you see?
-2. **Four jumps.** You said three to five. Is four right?
-3. **The fire** now grows over four rounds (45% to 75% of a jump at your speed). Still proportional and fair?
-4. **Beaten, it flies off.** Enough of an ending?
-5. **The look.** The arms only wave.
-6. **Where in the order should it go** once testing is done?
-7. **The Ark** is still off behind Tune. Say when it can be deleted.
+1. **What should the next boss be?** Two replacements for the Ark have been tried and dropped. Nothing will be built until one is agreed in words.
+2. **The Ark**: delete it, or keep it behind its switch?
 
 ## Build 123: still waiting
 
