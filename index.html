@@ -384,7 +384,7 @@ function createSim(seed,P,packs){
         e.need=r.sword>0?95:140;e.x=r.x+e.gap;let gy=e.y+e.need;try{gy=groundY(e.x)}catch(_){}e.y+=(gy-e.need-e.y)*Math.min(1,dt*6);e.top=e.y-95;
         if(D.idle)return;e.t+=dt;
         // measured against the speed you were riding when it appeared: ride as usual and it drifts back slowly, ride faster and it comes quickly
-        const vRef=0.9*e.v0+30*(3-e.hp);e.gap=cl(e.gap-(r.speed-vRef)*0.9*dt,0,1100);
+        const vRef=(0.9*e.v0+30*(3-e.hp))*cl(1-(e.t-6)/36,0.55,1);e.gap=cl(e.gap-(r.speed-vRef)*0.9*dt,0,1100);   // build 128: met at full speed there was no faster to ride, so it could not be caught; after six seconds it tires, down to 55% by twenty-two
         if(e.gap<55&&!r.on&&r.time-e.hitT>0.8&&r.y-R<=e.y+12){                             // the jump reached the weak point
           const sw=r.sword>0;e.hp-=sw?2:1;e.hitT=r.time;r.score+=600;r.tp+=600;r.vy=Math.min(r.vy,-120);r.sqv+=6;note('boss',1,'strike');
           if(sw&&--r.sword<=0){r.own.sword=0;say('THE SWORD BREAKS')}else say('STRIKE');
@@ -2732,7 +2732,7 @@ var lastSound='coin';let edSound='coin',edPair=0,edPlayT=0;const SOUNDS0=JSON.pa
 // points, best per minute, course bests) is not a setting and is kept until "Reset progress" in Tune (build 95) erases it. "Reset to defaults" in Tune puts every setting back mid-game.
 // BUILD is the one place the page keeps its build number (build 100): the Tune label and bug reports read it. tests/build1.js fails
 // if README.md disagrees or docs/builds has no note for it.
-const BUILD=127;P.townHigh=true;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.removeItem('shapeRider.music');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
+const BUILD=128;P.townHigh=true;document.getElementById('buildTag').textContent='build '+BUILD;try{if(localStorage.getItem('shapeRider.build')!==String(BUILD)){localStorage.removeItem('shapeRider.sounds');localStorage.removeItem('shapeRider.music');localStorage.setItem('shapeRider.build',String(BUILD))}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('shapeRider.sounds'));if(q)for(const k in q)if(SOUNDS[k])Object.assign(SOUNDS[k],q[k])}catch(e){}
 function soundsEdited(){let n=0;for(const k in SOUNDS0)if(JSON.stringify(SOUNDS[k])!==JSON.stringify(SOUNDS0[k]))n++;return n}
 function settingsChanged(){const out=[];for(const k of['challenge','cycle','wear','g','heavy','float','pop','hold','spin','rail'])if(P[k]!==DEF[k])out.push(k);
